@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build a Simple Weekly Cash Flow Forecast in Excel | DigiCafe</title><meta name="description" content="A practical weekly cash flow forecast using opening cash, expected receipts, planned payments and SUMIFS in Excel.">
+<meta name="author" content="DigiCafe"><meta name="robots" content="index,follow">
+<link rel="canonical" href="https://vikashpathak-in.github.io/Digicafe/blog-weekly-cash-flow-forecast-excel-2026-11-29.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Build a Simple Weekly Cash Flow Forecast in Excel">
+<meta property="og:description" content="A practical weekly cash flow forecast using opening cash, expected receipts, planned payments and SUMIFS in Excel."><meta property="og:url" content="https://vikashpathak-in.github.io/Digicafe/blog-weekly-cash-flow-forecast-excel-2026-11-29.html">
+<meta property="article:published_time" content="2026-11-29"><meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Build a Simple Weekly Cash Flow Forecast in Excel","description":"A practical weekly cash flow forecast using opening cash, expected receipts, planned payments and SUMIFS in Excel.","datePublished":"2026-11-29","dateModified":"2026-11-29","author":{"@type":"Organization","name":"DigiCafe"},"publisher":{"@type":"Organization","name":"DigiCafe"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://vikashpathak-in.github.io/Digicafe/blog-weekly-cash-flow-forecast-excel-2026-11-29.html"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#172b4d;font:16px/1.72 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{background:linear-gradient(125deg,#102a43,#1b5680);color:#fff;padding:25px 18px 34px}
+.wrap{width:min(100% - 32px,850px);margin:auto}.top a{color:#e3f2f7;text-decoration:none;font-weight:700}.top a:hover{text-decoration:underline}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:#c7e5ec;font-weight:800;margin-top:25px}
+h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.14;margin:9px 0 12px;max-width:780px}.meta{font-size:13px;color:#e2edf4}
+.content{background:#fff;border:1px solid #dce5ef;border-radius:18px;padding:clamp(22px,4vw,38px);margin:-10px auto 42px;box-shadow:0 12px 34px #102a430c}
+.content p{margin:0 0 17px}.content .lead{font-size:18px;line-height:1.7;color:#344b63}
+.content h2{font-size:23px;line-height:1.3;margin:30px 0 12px;color:#102a43}
+.content ul,.content ol{padding-left:23px;margin:0 0 20px}.content li{margin:7px 0;padding-left:2px}
+.content a{color:#1459a6;text-underline-offset:3px}.content pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe4ed;border-radius:10px;padding:14px;margin:12px 0 18px}
+.content code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}
+.takeaway{background:#f2f7fa;border-left:4px solid #1b5680;border-radius:10px;padding:17px 19px;margin:28px 0 22px}.takeaway p{margin:6px 0 0}
+.source{border-top:1px solid #e2e8f0;padding-top:17px;color:#526579;font-size:14px}.foot{padding:0 0 32px;color:#64748b;font-size:13px}.foot a{color:#1459a6}
+@media(max-width:600px){.top{padding:22px 16px 28px}.wrap{width:min(100% - 24px,850px)}.content{padding:21px 18px;border-radius:14px}.content h2{font-size:21px}.content .lead{font-size:17px}}
+</style></head><body>
+<header class="top"><div class="wrap"><a href="blogs.html">← Back to DigiCafe guides</a><div class="eyebrow">Cash Flow Planning · DigiCafe Knowledge Centre</div><h1>Build a Simple Weekly Cash Flow Forecast in Excel</h1><div class="meta">Published 29 November 2026 · 6 min read</div></div></header>
+<main class="wrap"><article class="content"><p class="lead">A business can report a profit and still face a cash shortage if customer payments arrive after supplier bills, salaries or other commitments fall due. A weekly cash flow forecast helps a finance team see the timing of expected money in and money out.</p>
+<p>This guide shows how to build a simple Excel forecast. It is a planning tool, not a promise that every receipt or payment will happen on the expected date.</p>
+<h2>1. Choose a practical forecast period</h2><p>Start with the next eight weeks. A shorter view is easier to maintain when the business is new to forecasting. Extend the period when you have reliable information about longer-term receipts and commitments. Use one row per week and keep the week-start date consistent.</p>
+<h2>2. Create a transaction register</h2><p>Use one row per expected receipt or payment, with these columns:</p><ul><li><strong>Expected date:</strong> when cash should arrive or leave.</li><li><strong>Type:</strong> Receipt or Payment.</li><li><strong>Category:</strong> customer collection, supplier, payroll, rent, tax or another relevant group.</li><li><strong>Description/reference:</strong> invoice number, payment reference or short note.</li><li><strong>Amount:</strong> enter as a positive number.</li><li><strong>Status:</strong> Expected, Confirmed or Actual.</li></ul>
+<p>Do not treat an issued sales invoice as cash received. Use the expected collection date, then update the row when the bank credit actually appears.</p>
+<h2>3. Total each week's receipts in Excel</h2><p>Assume column A contains Expected Date, B contains Type, E contains Amount and F contains Status. If H1 contains the first day of a forecast week, this formula totals expected receipts for that seven-day period:</p>
+<pre><code>=SUMIFS($E$2:$E$200,$A$2:$A$200,">="&amp;H$1,$A$2:$A$200,"&lt;"&amp;H$1+7,$B$2:$B$200,"Receipt",$F$2:$F$200,"Expected")</code></pre>
+<p>For payments, change the Type criterion to <code>Payment</code>. SUMIFS adds values only when all specified criteria are met. Keep every criteria range aligned to the same rows as the amount range.</p>
+<h2>4. Build the weekly cash summary</h2><p>Use columns for Week Starting, Opening Cash, Expected Receipts, Expected Payments, Net Movement and Closing Cash. Net movement is receipts minus payments. Closing cash is opening cash plus net movement. Carry one week's closing balance into the next week's opening balance.</p>
+<h2>5. Compare the forecast with actual bank activity</h2><p>At the end of each week, compare the forecast with bank activity and accounting records. Mark cleared items as Actual, replace estimates with known dates and amounts, and investigate material differences. Do not count the same transaction twice when moving it from Expected to Actual.</p>
+<p>Review overdue customer invoices, supplier due dates, payroll, rent, loan instalments and statutory payments that apply to the business. If a future week shows a low closing balance, check the assumptions and discuss timing options with the relevant customer, supplier or approver.</p>
+<h2>Illustrative example</h2><p>If opening cash is ₹50,000, expected receipts are ₹30,000 and planned payments are ₹42,000, forecast closing cash is ₹38,000. These are example figures only. Use the business's verified opening balance and dated commitments.</p>
+<div class="takeaway"><strong>DigiCafe takeaway</strong><p>Keep the forecast simple enough to update weekly. Reconcile the opening balance, use realistic collection dates, record payment commitments and compare estimates with actual bank movements.</p></div>
+<div class="source"><strong>Further reading</strong><ul><li><a href="https://support.microsoft.com/en-us/excel/functions/sumifs-function" target="_blank" rel="noopener noreferrer">Microsoft Support: SUMIFS function</a></li></ul><p>General accounting education. Adapt the workbook to the organisation's approval and reporting controls.</p></div></article></main>
+<footer class="wrap foot">© 2026 DigiCafe. Content is provided for general information. <a href="./">Return to homepage</a>.</footer>
+</body></html>
