@@ -866,7 +866,6 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 #digicafe-template-promo a{display:inline-block;padding:11px 15px;border-radius:9px;background:#102f55;color:#fff;text-decoration:none;font-weight:700}
 #digicafe-template-promo a.dctp-later{background:#edf2f7;color:#24384f}
 </style>
-<style id="remove-old-daily-greeting">#dc-morning-popup{display:none!important}</style>
 </head>
 <body class="digicafe-public">
 
@@ -3202,7 +3201,7 @@ function sendRequestOnWhatsApp(){
  </div></div>
 <script id="digicafe-template-promo-script">
 function closeDigiCafeTemplatePromo(){const el=document.getElementById('digicafe-template-promo');if(el)el.classList.remove('open');try{sessionStorage.setItem('dctp-dismissed','1')}catch(e){}}
-(function(){function launch(){let dismissed=false;try{dismissed=sessionStorage.getItem('dctp-dismissed')==='1'}catch(e){}if(!dismissed){setTimeout(()=>document.getElementById('digicafe-template-promo')?.classList.add('open'),900)}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch);else launch();})();
+(function(){function launch(){let dismissed=false;try{dismissed=sessionStorage.getItem('dctp-dismissed')==='1'}catch(e){}if(dismissed)return;const showWhenFree=()=>{let oldOpen=false;try{oldOpen=!!document.querySelector('.dc-welcome-overlay.open')}catch(e){}if(oldOpen){setTimeout(showWhenFree,700);return}document.getElementById('digicafe-template-promo')?.classList.add('open')};setTimeout(showWhenFree,1200)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch);else launch();})();
 </script>
 </body>
 </html>
