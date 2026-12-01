@@ -1160,17 +1160,24 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   </div>
 </div>
 
-<!-- AI TOOLS PAGE -->
+<!-- AI ASSISTANT SERVICES PAGE -->
 <div class="page" id="page-ai" style="padding:80px 20px">
   <div class="c">
     <div class="sh">
-      <h2>DigiCafe <span class="g-text">AI Tools</span></h2>
-      <p>Intelligent assistants for tax, GST, compliance, and business needs.</p>
+      <span class="badge badge-blue"><i class="fas fa-wand-magic-sparkles"></i> DigiCafe AI Assistant</span>
+      <h2>AI-Assisted <span class="g-text">Business Services</span></h2>
+      <p>Get practical help with tax, GST, notices, documents and everyday finance work. Choose a service to send your requirement to DigiCafe on WhatsApp.</p>
     </div>
     <div class="tools-grid" id="ai-full"></div>
-    <div style="text-align:center;margin-top:3rem">
-      <button class="btn btn-primary btn-lg" onclick="showPage('login')"><i class="fas fa-robot"></i> Try AI Assistant</button>
+    <div style="margin:3rem 0 1.5rem;padding:1.6rem;border:1px solid var(--bdr);border-radius:var(--r2);background:var(--surf)">
+      <div style="text-align:center;max-width:760px;margin:auto">
+        <span class="badge badge-teal">Coming Soon · Enquiries Open</span>
+        <h2 class="s" style="font-size:1.5rem;margin:.8rem 0">More Business Information Services</h2>
+        <p style="color:var(--txt2);margin-bottom:1.2rem">Company details and trademark information services are being planned. If you need a company profile, registration details, trademark name search or preliminary brand information, message us on WhatsApp. We will confirm the available scope, source and charges before taking up your request.</p>
+        <a class="btn btn-primary btn-lg" href="https://wa.me/918539979271?text=Hi%20DigiCafe%2C%20I%20need%20help%20with%20company%20details%20or%20trademark%20information." target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Enquire on WhatsApp</a>
+      </div>
     </div>
+    <p style="text-align:center;color:var(--txt3);font-size:.8rem">AI-assisted outputs are drafts and guidance, not a substitute for professional review or official verification. DigiCafe will confirm the service and scope before starting work.</p>
   </div>
 </div>
 
@@ -2207,14 +2214,15 @@ const allServices = [
 ];
 
 const aiTools = [
-  {icon:'🧠',name:'AI Tax Assistant',desc:'ITR guidance, tax planning, deduction tips'},
-  {icon:'📊',name:'AI GST Assistant',desc:'GST classification, ITC optimization, GSTR help'},
-  {icon:'📝',name:'Notice Reply Generator',desc:'Draft professional IT/GST notice replies instantly'},
-  {icon:'📧',name:'Email Generator',desc:'Professional client emails for all situations'},
-  {icon:'📱',name:'WhatsApp Generator',desc:'Client reminders and compliance messages'},
-  {icon:'🔍',name:'Document Review AI',desc:'AI verifies PAN, Aadhaar, GST documents'},
-  {icon:'💼',name:'Business Consultant',desc:'AI business advice, strategy, growth tips'},
-  {icon:'💰',name:'Loan Advisor AI',desc:'Loan eligibility, EMI calculation, advisory'},
+  {icon:'🧾',name:'Income Tax & ITR Assistant',desc:'Understand ITR requirements, tax-regime differences, deductions and filing document checklists.',service:'Income Tax & ITR Assistance'},
+  {icon:'📊',name:'GST Assistant',desc:'Get help understanding GST, return requirements, ITC checks, reconciliations and compliance notices.',service:'GST Guidance & Return Support'},
+  {icon:'📝',name:'Notice Reply Drafting',desc:'Prepare a structured first draft for income-tax or GST notices using the facts and documents you provide.',service:'Income Tax / GST Notice Reply Draft'},
+  {icon:'📚',name:'TDS & Form 26AS Assistant',desc:'Understand TDS entries, Form 16, Form 26AS, AIS and common tax-credit mismatches.',service:'TDS and Tax Credit Assistance'},
+  {icon:'📑',name:'Document Checklist & Review',desc:'Organise the documents needed for tax, GST and business applications and identify missing information.',service:'Document Checklist and Review'},
+  {icon:'📈',name:'Accounting & Reconciliation Assistant',desc:'Get help with ledger checks, bank/vendor/customer reconciliation and month-end accounting queries.',service:'Accounting and Reconciliation Assistance'},
+  {icon:'📊',name:'Excel & Data Assistant',desc:'Get help with formulas, data cleaning, reports, PivotTables and reconciliation formats.',service:'Excel and Data Assistance'},
+  {icon:'✉️',name:'Business Email & WhatsApp Drafts',desc:'Prepare clear client follow-ups, payment reminders, service messages and professional business emails.',service:'Business Email and WhatsApp Drafting'},
+  {icon:'💡',name:'Small Business Guidance',desc:'Get practical starting guidance on registrations, basic records, compliance calendars and business processes.',service:'Small Business Guidance'}
 ];
 
 const courses = [
@@ -2451,13 +2459,18 @@ function scrollSvcSlider(dir){
 }
 
 function renderAI(cont){
-  cont.innerHTML=aiTools.map(a=>`
-    <div class="tool-card">
-      <div class="t-icon">${a.icon}</div>
-      <div class="t-name">${a.name}</div>
-      <div class="t-desc">${a.desc}</div>
-    </div>
-  `).join('');
+  cont.innerHTML=aiTools.map(a=>{
+    const message='Hi DigiCafe, I would like assistance with: '+a.service+'. Please share the process, required documents and charges.';
+    const href='https://wa.me/918539979271?text='+encodeURIComponent(message);
+    return `
+      <article class="tool-card" style="display:flex;flex-direction:column;align-items:center;gap:.55rem">
+        <div class="t-icon">${a.icon}</div>
+        <div class="t-name">${a.name}</div>
+        <div class="t-desc" style="flex:1">${a.desc}</div>
+        <a class="btn btn-primary btn-sm" href="${href}" target="_blank" rel="noopener" style="margin-top:.6rem"><i class="fab fa-whatsapp"></i> Request Assistance</a>
+      </article>
+    `;
+  }).join('');
 }
 
 function renderCourses(cont){
