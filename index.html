@@ -1172,6 +1172,33 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 #digicafe-template-promo a.dctp-later{background:#edf2f7;color:#24384f}
 </style>
 
+<style id="digicafe-mobile-dashboard-gap-fix">
+/* Keep the customer dashboard compact on phones. */
+@media (max-width:1024px){
+  body:has(#page-dashboard.active) .ticker-wrap,
+  body:has(#page-dashboard.active) .announcement-ticker,
+  body:has(#page-dashboard.active) .updates-ticker{display:none!important}
+  #page-dashboard.active{min-height:0!important;height:auto!important}
+  #page-dashboard.active .dash-layout{
+    display:block!important;
+    min-height:0!important;
+    height:auto!important;
+    align-content:start!important;
+    padding-top:0!important;
+    margin-top:0!important
+  }
+  #page-dashboard.active .d-main{
+    display:block!important;
+    min-height:0!important;
+    height:auto!important;
+    overflow:visible!important;
+    padding-top:.75rem!important;
+    margin-top:0!important
+  }
+  #page-dashboard.active .dash-home-shortcut{margin-top:0!important;margin-bottom:.75rem!important}
+  #page-dashboard.active .d-content.active{display:block!important;margin-top:0!important}
+}
+</style>
 <style id="digicafe-navigation-fixes">/* Contrast and spacing fixes for the public navigation */
 #nav{background:rgba(255,255,255,.98);color:#172b45}
 .nav-wrap{gap:.35rem}
