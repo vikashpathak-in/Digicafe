@@ -1564,82 +1564,13 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       <div class="trust-item"><i class="fas fa-check-circle"></i><p>Government fees and DigiCafe service charges are separate, where applicable.</p></div>
     </div>
 
-    <!-- REQUEST HELP FORM -->
+    <!-- WHATSAPP-FIRST SERVICE CONTACT -->
     <div class="sh" id="request-help">
-      <span class="badge badge-blue">Get Help</span>
-      <h2>Request <span class="g-text">Assistance</span></h2>
-      <p>Fill in your details and we'll get back to you — or send it straight to us on WhatsApp.</p>
+      <span class="badge badge-teal">WhatsApp Support</span>
+      <h2>Request Service on <span class="g-text">WhatsApp</span></h2>
+      <p>Choose any service above and tap its WhatsApp button. Tell us what you need, share documents directly in WhatsApp when requested, and our team will guide you on the next steps and charges.</p>
+      <a href="https://wa.me/918539979271?text=Hi%20DigiCafe%2C%20I%20would%20like%20to%20know%20about%20your%20services." target="_blank" rel="noopener" class="btn btn-lg" style="background:#25D366;color:#fff"><i class="fab fa-whatsapp"></i> Chat with DigiCafe</a>
     </div>
-    <div class="glass" style="max-width:760px;margin:0 auto;padding:2rem;border-radius:var(--r2)">
-      <form id="request-help-form" onsubmit="return submitRequestHelp(event)">
-        <div class="rh-grid">
-          <div class="rh-group">
-            <label>Service Category</label>
-            <select id="rh-category" onchange="updateSpecificServices()" required>
-              <option value="">Select category</option>
-              <option value="Income Tax & TDS">Income Tax &amp; TDS Assistance</option>
-              <option value="GST & Business Compliance">GST &amp; Business Compliance</option>
-              <option value="Accounting & Tally">Accounting &amp; Tally Services</option>
-              <option value="Job & Career">Job &amp; Career Assistance</option>
-              <option value="Digital Documents">Digital Document Services</option>
-              <option value="Voter / SIR">SIR &amp; Voter Service Assistance</option>
-              <option value="Travel">Travel Assistance</option>
-              <option value="Insurance">Insurance Guidance &amp; Expert Connect</option>
-            </select>
-          </div>
-          <div class="rh-group">
-            <label>Specific Service</label>
-            <select id="rh-service" required><option value="">Select category first</option></select>
-          </div>
-          <div class="rh-group">
-            <label>Full Name</label>
-            <input type="text" id="rh-name" placeholder="Your full name" required>
-          </div>
-          <div class="rh-group">
-            <label>Mobile Number</label>
-            <input type="tel" id="rh-mobile" placeholder="+91 98765 43210" required>
-          </div>
-          <div class="rh-group">
-            <label>Email</label>
-            <input type="email" id="rh-email" placeholder="you@example.com">
-          </div>
-          <div class="rh-group">
-            <label>Deadline / Urgency</label>
-            <select id="rh-urgency">
-              <option value="Not Urgent">Not Urgent</option>
-              <option value="Within a Week">Within a Week</option>
-              <option value="Within 2-3 Days">Within 2-3 Days</option>
-              <option value="Urgent / Today">Urgent / Today</option>
-            </select>
-          </div>
-        </div>
-        <div class="rh-group">
-          <label>Notes</label>
-          <textarea id="rh-notes" placeholder="Any additional details about your request"></textarea>
-        </div>
-        <div class="rh-actions">
-          <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-paper-plane"></i> Send Request</button>
-          <button type="button" class="btn btn-lg" style="background:#25D366;color:#fff" onclick="sendRequestOnWhatsApp()"><i class="fab fa-whatsapp"></i> Send Request on WhatsApp</button>
-        </div>
-      </form>
-    </div>
-
-    <!--
-      FUTURE FIREBASE INTEGRATION (do not remove):
-      - Firebase Authentication: connect here for client registration/login specific to the
-        Digital Assistance Centre (reuse the existing Firebase app initialised above in <head>).
-      - Firestore: create a "serviceRequests" collection and write each Request Help form
-        submission here (category, service, name, mobile, email, urgency, notes, timestamp, status).
-      - Firestore: create a "clients" collection linked to the authenticated user's UID for the
-        Client Dashboard (request history, status tracking).
-      - Firebase Storage: enable document upload (e.g. for Voter/SIR document uploads and
-        Accounting bank-statement uploads) and store the file reference against the relevant
-        serviceRequests document.
-      - Admin Dashboard: read from "serviceRequests" (all clients) with status update controls
-        (Received / In Progress / Completed) and push Firestore-based Notifications to clients.
-      No backend calls are implemented yet — this section is intentionally static/demo until
-      Firebase is wired in.
-    -->
 
     <!-- AI CREATIVE PROMPT: PERSONALIZED CALENDAR -->
     <section id="ai-calendar-prompt-section" class="sec" style="padding:55px 0 20px">
@@ -3223,5 +3154,36 @@ function sendRequestOnWhatsApp(){
 function closeDigiCafeTemplatePromo(){const el=document.getElementById('digicafe-template-promo');if(el)el.classList.remove('open');try{sessionStorage.setItem('dctp-dismissed','1')}catch(e){}}
 // Promotional modal launcher intentionally disabled. The greeting popup is the only automatic popup.
 </script>
+
+<script>
+(function () {
+  function addWhatsAppServiceLinks() {
+    document.querySelectorAll('.dac-card').forEach(function (card) {
+      if (card.querySelector('.dac-whatsapp-link')) return;
+      var title = card.querySelector('.dac-name');
+      if (!title) return;
+      var serviceName = title.textContent.trim();
+      var message = 'Hi DigiCafe, I need assistance with: ' + serviceName + '. Please share the required documents, process and service charges.';
+      var link = document.createElement('a');
+      link.className = 'dac-whatsapp-link';
+      link.href = 'https://wa.me/918539979271?text=' + encodeURIComponent(message);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.style.cssText = 'display:inline-flex;align-items:center;gap:.45rem;margin-top:.85rem;padding:.55rem .8rem;border-radius:9px;background:#25D366;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none';
+      link.innerHTML = '<i class="fab fa-whatsapp"></i> Enquire on WhatsApp';
+      card.appendChild(link);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addWhatsAppServiceLinks);
+  } else {
+    addWhatsAppServiceLinks();
+  }
+  document.addEventListener('click', function (event) {
+    if (event.target.closest('.qs-chip')) setTimeout(addWhatsAppServiceLinks, 100);
+  });
+})();
+</script>
+
 </body>
 </html>
