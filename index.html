@@ -1025,7 +1025,18 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       const fileRef = storageRef(storage, path);
       await uploadBytes(fileRef, file, {contentType:file.type, customMetadata:{requestId:requestId, customerUid:request.userId}});
       await updateDoc(doc(db, 'serviceRequests', requestId), {documents:arrayUnion({name:file.name,path:path,size:file.size,contentType:file.type,uploadedAt:new Date().toISOString(),uploadedBy:auth.currentUser.email}),updatedAt:serverTimestamp()});
-      showToast('✓ Document uploaded and shared with customer');
+      const customerEmail = String(request.userEmail || request.email || '').trim();
+      if (customerEmail) {
+        await addDoc(collection(db, 'mail'), {
+          to: [customerEmail],
+          message: {
+            subject: 'A document is ready in your DigiCafe account',
+            text: 'Hello ' + (request.name || 'Customer') + ',\\n\\nDigiCafe has uploaded a document for your ' + (request.service || request.category || 'service request') + '.\\nFile: ' + file.name + '\\nPlease sign in to your DigiCafe account and open Documents to view or download it.\\n\\nDigiCafe Support'
+          },
+          createdAt: serverTimestamp()
+        });
+      }
+      showToast(customerEmail ? '✓ Document shared; customer email notification queued' : '✓ Document uploaded. No customer email is recorded for this request.');
     } catch(e) { showToast('⚠ Upload failed: ' + e.message); }
     finally { input.value=''; }
   };
@@ -1033,9 +1044,26 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   window._updateRequestStatus = async function(id, status) {
     if (!window._isAdmin) { showToast('⚠ Admin sign-in required'); return; }
     try {
+      const request = (window._adminRequests || []).find(r => r.id === id);
+      if (!request) { showToast('⚠ Request not found. Refresh and try again.'); return; }
+      const previousStatus = request.status || 'Received';
+      if (previousStatus === status) return;
       await updateDoc(doc(db, 'serviceRequests', id), { status, updatedAt: serverTimestamp() });
-      showToast('✓ Status updated');
-    } catch (e) { showToast('⚠ Could not update status: ' + e.message); }
+      const customerEmail = String(request.userEmail || request.email || '').trim();
+      if (customerEmail) {
+        await addDoc(collection(db, 'mail'), {
+          to: [customerEmail],
+          message: {
+            subject: 'DigiCafe service request status updated',
+            text: 'Hello ' + (request.name || 'Customer') + ',\\n\\nThe status of your DigiCafe request has been updated.\\nService: ' + (request.service || request.category || 'DigiCafe service') + '\\nPrevious status: ' + previousStatus + '\\nNew status: ' + status + '\\n\\nYou can sign in to your DigiCafe account to view the latest progress.\\n\\nDigiCafe Support'
+          },
+          createdAt: serverTimestamp()
+        });
+        showToast('✓ Status updated and customer email notification queued');
+      } else {
+        showToast('✓ Status updated. No customer email is recorded for this request.');
+      }
+    } catch (e) { showToast('⚠ Could not update status or queue customer email: ' + e.message); }
   };
 
   // ═══ CLIENT ANNOUNCEMENTS (Section 8) — public-read, admin-write ═══
