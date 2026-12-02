@@ -529,8 +529,9 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js";
   import {
     getFirestore, collection, addDoc, deleteDoc, doc, setDoc, getDoc, getDocs, updateDoc,
-    onSnapshot, query, where, orderBy, serverTimestamp
+    onSnapshot, query, where, orderBy, serverTimestamp, arrayUnion
   } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+  import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-storage.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDcdR-ba5Lh-DfG-wuABRntQm1sSYSr3Kk",
@@ -545,6 +546,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
+  const storage = getStorage(app);
 
   // Public monthly newsletter signup. Stores consent and subscriber preferences in Firestore.
   // Email delivery is handled separately by a trusted server-side email provider.
@@ -683,6 +685,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       window.loadClientDashboard(user);
       window.initFilingStatus(user);
       showPage('dashboard');
+      window.scrollTo(0,0);
     }
   }
 
@@ -704,6 +707,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       if(vals[2]) vals[2].textContent = pendingDocs;
       if(vals[3]) vals[3].textContent = completed;
       const tbody = document.querySelector('#dash-overview .table tbody');
+      window._clientServiceRows = rows;
       if (tbody) {
         if (!rows.length) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--txt3);padding:2rem">No services availed yet. Explore DigiCafe services below.</td></tr>';
         else tbody.innerHTML = rows.slice(0,10).map(r => {
@@ -714,6 +718,9 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
           return `<tr><td>${escapeHtml(service)}</td><td>${dt}</td><td><span style="background:rgba(59,130,246,.15);color:var(--blue2);padding:.2rem .6rem;border-radius:4px;font-size:.8rem">${escapeHtml(status)}</span></td><td>${amount ? '₹'+amount.toLocaleString('en-IN') : '—'}</td></tr>`;
         }).join('');
       }
+      if (window.renderClientDocuments) window.renderClientDocuments(rows);
+      const welcome = document.querySelector('#dash-overview .d-title');
+      if (welcome) welcome.textContent = 'Welcome, ' + ((window._currentFirebaseUser?.displayName || user.displayName || user.email || 'Client').split(' ')[0]) + '!';
     }, err => console.warn('Client requests load failed:', err));
   };
 
@@ -931,6 +938,38 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     window._adminRequests = []; window._adminClients = []; window._adminUsersCount = null; window._adminSignupsThisMonth = null;
     if (window.renderAdminClients) window.renderAdminClients();
   }
+
+  window.renderClientDocuments = async function(rows) {
+    const target = document.getElementById('client-documents-list');
+    if (!target) return;
+    const docs = (rows || []).flatMap(r => (Array.isArray(r.documents) ? r.documents : []).map(d => ({...d, requestId:r.id, service:r.service || r.category || 'Service request'})));
+    if (!docs.length) { target.innerHTML = '<p style="padding:1rem;color:var(--txt3)">No documents have been shared with you yet.</p>'; return; }
+    target.innerHTML = docs.map((d,i) => '<div class="glass" style="padding:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><div><strong>' + escapeHtml(d.name || 'Document') + '</strong><div style="font-size:.8rem;color:var(--txt3)">' + escapeHtml(d.service) + '</div></div><button class="btn btn-primary btn-sm" type="button" data-doc-index="' + i + '">Download</button></div>').join('');
+    target.querySelectorAll('[data-doc-index]').forEach(btn => btn.addEventListener('click', async () => {
+      const d = docs[Number(btn.dataset.docIndex)];
+      try { const url = await getDownloadURL(storageRef(storage, d.path)); window.open(url, '_blank', 'noopener'); }
+      catch(e) { showToast('⚠ Could not open document: ' + e.message); }
+    }));
+  };
+
+  window._uploadClientDocument = async function(requestId, input) {
+    if (!window._isAdmin || !auth.currentUser) { showToast('⚠ Admin sign-in required'); return; }
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const request = (window._adminRequests || []).find(r => r.id === requestId);
+    if (!request || !request.userId) { showToast('⚠ This request is not linked to a customer login. Link the request to a customer account before sharing private files.'); input.value=''; return; }
+    const allowed = ['application/pdf','image/jpeg','image/png','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+    if (file.size > 15 * 1024 * 1024 || !allowed.includes(file.type)) { showToast('⚠ Choose PDF, JPG, PNG, DOC, DOCX, XLS or XLSX up to 15 MB.'); input.value=''; return; }
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = 'clientDocuments/' + request.userId + '/' + requestId + '/' + Date.now() + '_' + safeName;
+      const fileRef = storageRef(storage, path);
+      await uploadBytes(fileRef, file, {contentType:file.type, customMetadata:{requestId:requestId, customerUid:request.userId}});
+      await updateDoc(doc(db, 'serviceRequests', requestId), {documents:arrayUnion({name:file.name,path:path,size:file.size,contentType:file.type,uploadedAt:new Date().toISOString(),uploadedBy:auth.currentUser.email}),updatedAt:serverTimestamp()});
+      showToast('✓ Document uploaded and shared with customer');
+    } catch(e) { showToast('⚠ Upload failed: ' + e.message); }
+    finally { input.value=''; }
+  };
 
   window._updateRequestStatus = async function(id, status) {
     if (!window._isAdmin) { showToast('⚠ Admin sign-in required'); return; }
@@ -1765,7 +1804,7 @@ Optional style enhancement: subtle vintage risograph print texture, gentle paper
         </div>
       </div>
 
-      <div class="d-content" id="dash-documents"><p style="padding:2rem;color:var(--txt2)">Document upload and management here...</p></div>
+      <div class="d-content" id="dash-documents"><div class="d-title">My Documents</div><p style="color:var(--txt2);margin-bottom:1.25rem">Documents shared securely by the DigiCafe team for your service requests.</p><div id="client-documents-list" class="tools-grid" style="grid-template-columns:1fr"><p style="padding:1rem;color:var(--txt3)">Your shared documents will appear here.</p></div></div>
       <div class="d-content" id="dash-invoices"><p style="padding:2rem;color:var(--txt2)">Your invoices and payment history here...</p></div>
       <div class="d-content" id="dash-messages"><p style="padding:2rem;color:var(--txt2)">Messages from support team here...</p></div>
       <div class="d-content" id="dash-support"><p style="padding:2rem;color:var(--txt2)">Support tickets and help center here...</p></div>
@@ -1859,7 +1898,7 @@ Optional style enhancement: subtle vintage risograph print texture, gentle paper
         <!-- Shown only when signed in as the admin account -->
         <div id="requests-admin-panel" class="hidden">
           <table class="table">
-            <thead><tr><th>Client</th><th>Contact</th><th>Category / Service</th><th>Urgency</th><th>Date</th><th>Status</th></tr></thead>
+            <thead><tr><th>Client</th><th>Contact</th><th>Category / Service</th><th>Urgency</th><th>Date</th><th>Status</th><th>Documents</th></tr></thead>
             <tbody id="admin-requests-list"></tbody>
           </table>
         </div>
@@ -2227,7 +2266,8 @@ function showDash(s){
   document.querySelectorAll('#page-dashboard .d-content').forEach(x=>x.classList.remove('active'));
   document.getElementById('dash-'+s).classList.add('active');
   document.querySelectorAll('#page-dashboard .side-nav a').forEach(x=>x.classList.remove('active'));
-  event.target.closest('a').classList.add('active');
+  if (event && event.target && event.target.closest('a')) event.target.closest('a').classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
 // ═══ ADMIN ═══
@@ -2710,7 +2750,7 @@ window.renderAdminRequests = function(){
 
   if(list){
     if(!rows.length){
-      list.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--txt3);padding:2rem">No service requests yet.</td></tr>';
+      list.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--txt3);padding:2rem">No service requests yet.</td></tr>';
     } else {
       list.innerHTML = rows.map(r=>{
         const dt = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString('en-IN') : '—';
@@ -2722,6 +2762,7 @@ window.renderAdminRequests = function(){
           <td>${esc(r.urgency||'—')}</td>
           <td>${dt}</td>
           <td><select onchange="window._updateRequestStatus('${r.id}', this.value)" style="background:${statusBg(r.status)};color:${statusColor(r.status)};border:none;border-radius:4px;padding:.25rem .5rem;font-size:.8rem">${statusOpts}</select></td>
+          <td><label class="btn btn-ghost btn-sm" style="cursor:pointer">Upload file<input type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" style="display:none" onchange="window._uploadClientDocument('${r.id}',this)"></label><div style="font-size:.72rem;color:var(--txt3)">${(Array.isArray(r.documents)?r.documents.length:0)} shared</div></td>
         </tr>`;
       }).join('');
     }
