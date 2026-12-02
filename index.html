@@ -1001,14 +1001,58 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   window.renderClientDocuments = async function(rows) {
     const target = document.getElementById('client-documents-list');
     if (!target) return;
-    const docs = (rows || []).flatMap(r => (Array.isArray(r.documents) ? r.documents : []).map(d => ({...d, requestId:r.id, service:r.service || r.category || 'Service request'})));
-    if (!docs.length) { target.innerHTML = '<p style="padding:1rem;color:var(--txt3)">No documents have been shared with you yet.</p>'; return; }
-    target.innerHTML = docs.map((d,i) => '<div class="glass" style="padding:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><div><strong>' + escapeHtml(d.name || 'Document') + '</strong><div style="font-size:.8rem;color:var(--txt3)">' + escapeHtml(d.service) + '</div></div><button class="btn btn-primary btn-sm" type="button" data-doc-index="' + i + '">Download</button></div>').join('');
+    const requests = rows || [];
+    const docs = requests.flatMap(r => (Array.isArray(r.documents) ? r.documents : []).map(d => ({...d, requestId:r.id, service:r.service || r.category || 'Service request'})));
+    if (!requests.length) {
+      target.innerHTML = '<div class="glass" style="padding:1.25rem;border-radius:12px"><strong>No service requests yet</strong><p style="color:var(--txt2);margin:.5rem 0">Submit a service request first. You can then upload supporting documents against that request.</p><button type="button" class="btn btn-primary btn-sm" onclick="showDash(\'services\')">Browse services</button></div>';
+      return;
+    }
+    const requestCards = requests.map(r => {
+      const service = escapeHtml(r.service || r.serviceName || r.category || 'Service request');
+      const status = escapeHtml(r.status || 'Received');
+      const count = Array.isArray(r.documents) ? r.documents.length : 0;
+      return '<article class="glass" style="padding:1rem;border-radius:12px;margin-bottom:.8rem"><div style="display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;align-items:center"><div><strong>' + service + '</strong><div style="font-size:.8rem;color:var(--txt3);margin-top:.25rem">Status: ' + status + ' · ' + count + ' document(s)</div></div><label class="btn btn-primary btn-sm" style="cursor:pointer"><i class="fas fa-upload"></i> Upload document<input type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" style="display:none" onchange="window._uploadCustomerDocument(\'' + r.id + '\',this)"></label></div></article>';
+    }).join('');
+    const documentCards = docs.length ? '<h3 style="font-weight:700;margin:1.2rem 0 .7rem">Available documents</h3>' + docs.map((d,i) => '<div class="glass" style="padding:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.6rem"><div><strong>' + escapeHtml(d.name || 'Document') + '</strong><div style="font-size:.8rem;color:var(--txt3)">' + escapeHtml(d.service) + ' · ' + escapeHtml(d.uploadedBy === 'customer' ? 'Uploaded by you' : 'Shared by DigiCafe') + '</div></div><button class="btn btn-primary btn-sm" type="button" data-doc-index="' + i + '">Download</button></div>').join('') : '<p style="padding:.6rem 0;color:var(--txt3)">No documents uploaded or shared yet.</p>';
+    target.innerHTML = '<h3 style="font-weight:700;margin-bottom:.7rem">Upload documents for a service</h3>' + requestCards + documentCards;
     target.querySelectorAll('[data-doc-index]').forEach(btn => btn.addEventListener('click', async () => {
       const d = docs[Number(btn.dataset.docIndex)];
       try { const url = await getDownloadURL(storageRef(storage, d.path)); window.open(url, '_blank', 'noopener'); }
       catch(e) { showToast('⚠ Could not open document: ' + e.message); }
     }));
+  };
+
+  window._uploadCustomerDocument = async function(requestId, input) {
+    const user = auth.currentUser;
+    if (!user) { showToast('⚠ Please sign in to upload documents'); return; }
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const request = (window._clientServiceRows || []).find(r => r.id === requestId);
+    if (!request || request.userId !== user.uid) { showToast('⚠ This service request does not belong to your account'); input.value=''; return; }
+    const allowed = ['application/pdf','image/jpeg','image/png','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+    if (file.size > 15 * 1024 * 1024 || !allowed.includes(file.type)) { showToast('⚠ Choose PDF, JPG, PNG, DOC, DOCX, XLS or XLSX up to 15 MB.'); input.value=''; return; }
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = 'clientDocuments/' + user.uid + '/' + requestId + '/' + Date.now() + '_customer_' + safeName;
+      await uploadBytes(storageRef(storage, path), file, {contentType:file.type, customMetadata:{requestId, customerUid:user.uid, uploadedBy:'customer'}});
+      await updateDoc(doc(db, 'serviceRequests', requestId), {
+        documents: arrayUnion({name:file.name,path,size:file.size,contentType:file.type,uploadedAt:new Date().toISOString(),uploadedBy:'customer',uploadedByEmail:user.email || ''}),
+        updatedAt: serverTimestamp()
+      });
+      await addDoc(collection(db, 'mail'), {
+        to: ['digicafe.admin@gmail.com'],
+        message: {
+          subject: 'Customer uploaded documents - DigiCafe',
+          text: 'A customer has uploaded a document for a DigiCafe service request.\\nCustomer: ' + (request.name || user.displayName || '-') + '\\nEmail: ' + (user.email || '-') + '\\nService: ' + (request.service || request.category || '-') + '\\nFile: ' + file.name + '\\nPlease review it in the DigiCafe Admin dashboard.'
+        },
+        createdAt: serverTimestamp()
+      });
+      showToast('✓ Document uploaded and DigiCafe has been notified');
+    } catch(e) {
+      showToast('⚠ Upload failed: ' + e.message);
+    } finally {
+      input.value = '';
+    }
   };
 
   window._uploadClientDocument = async function(requestId, input) {
