@@ -789,6 +789,23 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   };
 
   onAuthStateChanged(auth, (user) => {
+    const loginBtn = document.getElementById('nav-login-btn');
+    const startBtn = document.getElementById('nav-get-started-btn');
+    const logoutBtn = document.getElementById('nav-logout-btn');
+    const userLabel = document.getElementById('nav-auth-user');
+    if (loginBtn) loginBtn.style.display = user ? 'none' : '';
+    if (startBtn) startBtn.style.display = user ? 'none' : '';
+    if (logoutBtn) logoutBtn.style.display = user ? '' : 'none';
+    if (userLabel) {
+      userLabel.style.display = user ? '' : 'none';
+      userLabel.textContent = user ? ('Logged in: ' + (user.displayName || user.email || 'Account')) : '';
+      userLabel.title = user ? (user.email || '') : '';
+    }
+    const mobileLogin = document.querySelector('#mobile-nav a[onclick*="showPage(\'login\')"]');
+    if (mobileLogin) {
+      mobileLogin.textContent = user ? 'Logout' : 'Log In';
+      mobileLogin.setAttribute('onclick', user ? 'firebaseSignOut();toggleMobileNav()' : "showPage('login');toggleMobileNav()");
+    }
     if (user) {
       console.log('✓ Firebase user:', user.email);
       handleUser(user);
@@ -1063,8 +1080,10 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       <li><a href="careers.html">Careers</a></li>
     </ul>
     <div class="nav-right">
-      <button class="btn btn-ghost btn-sm" onclick="showPage('login')">Log In</button>
-      <button class="btn btn-primary btn-sm nav-hideable" onclick="showPage('login')">Get Started</button>
+      <span id="nav-auth-user" style="display:none;font-size:.78rem;color:var(--txt2);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" aria-live="polite"></span>
+      <button id="nav-login-btn" class="btn btn-ghost btn-sm" onclick="showPage('login')">Log In</button>
+      <button id="nav-get-started-btn" class="btn btn-primary btn-sm nav-hideable" onclick="showPage('login')">Get Started</button>
+      <button id="nav-logout-btn" class="btn btn-ghost btn-sm" style="display:none" onclick="firebaseSignOut()"><i class="fas fa-sign-out-alt"></i> Logout</button>
       <button class="hamburger" onclick="toggleMobileNav()" aria-label="Menu"><i class="fas fa-bars"></i></button>
     </div>
   </div>
