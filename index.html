@@ -636,8 +636,14 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     try { await addDoc(collection(db, 'authEvents'), eventData); } catch (e) { console.warn('Auth event log failed:', e); }
     try {
       const label = type === 'register' ? 'New DigiCafe Registration' : 'DigiCafe Login Alert';
-      const text = `${label}\nName: ${eventData.displayName || '-'}\nEmail: ${eventData.email || '-'}\nUser ID: ${eventData.userId}`;
+      const loginTime = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'medium' });
+      const method = user.providerData?.some(p => p.providerId === 'google.com') ? 'Google' : 'Email and password';
+      const text = label + '\nName: ' + (eventData.displayName || '-') + '\nEmail: ' + (eventData.email || '-') + '\nUser ID: ' + eventData.userId + '\nLogin time (IST): ' + loginTime + '\nLogin method: ' + method;
       await window.queueAdminEmail(label + (eventData.email ? ' - ' + eventData.email : ''), text);
+      if (type === 'login' && eventData.email) {
+        const customerText = 'Hello ' + (eventData.displayName || 'there') + ',\n\nA successful login to your DigiCafe account was detected.\nDate and time: ' + loginTime + ' (IST)\nLogin method: ' + method + '\n\nIf this was you, no action is needed. If you do not recognise this activity, reset your password and contact DigiCafe support.\n\nDigiCafe';
+        await addDoc(collection(db, 'mail'), { to: [eventData.email], message: { subject: 'New login to your DigiCafe account', text: customerText }, createdAt: serverTimestamp() });
+      }
     } catch (e) { console.warn('Email queue unavailable. Configure Firebase Trigger Email extension:', e); }
   };
 
