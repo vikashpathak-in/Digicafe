@@ -360,6 +360,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:60px 0 30px
 .nav-right{position:relative}
 #nav-auth-panel{display:none;position:absolute;right:0;top:calc(100% + 12px);width:min( min(340px, calc(100vw - 24px)), 340px);padding:1.15rem;background:var(--bg2);border:1px solid var(--bdr2);border-radius:14px;box-shadow:0 16px 44px rgba(0,0,0,.24);z-index:25000}
 #nav-auth-panel.open{display:block}
+#nav-auth-panel.authenticated{display:none!important}
 #nav-auth-panel label{display:block;font-size:.78rem;font-weight:600;color:var(--txt2);margin:0 0 .3rem}
 #nav-auth-panel input{width:100%;box-sizing:border-box;padding:.7rem .8rem;border-radius:8px;background:var(--surf);border:1px solid var(--bdr2);color:var(--txt);font:inherit;margin-bottom:.75rem}
 #nav-auth-panel .nav-auth-title{font-weight:700;margin-bottom:.8rem;color:var(--txt)}
@@ -734,6 +735,10 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         }).join('');
       }
       if (window.renderClientDocuments) window.renderClientDocuments(rows);
+      const apps=document.getElementById('client-applications-list');
+      if(apps) apps.innerHTML=rows.length ? rows.map(r=>{const dt=r.createdAt?.toDate?r.createdAt.toDate().toLocaleDateString('en-IN'):'Date pending';return '<article class="glass" style="padding:1rem;border-radius:12px;margin:.7rem 0"><strong>'+escapeHtml(r.service||r.serviceName||r.category||'Service request')+'</strong><p style="color:var(--txt3);font-size:.85rem;margin-top:.35rem">Submitted: '+dt+' · Status: '+escapeHtml(r.status||'Received')+'</p></article>';}).join('') : '<div class="glass" style="padding:1.5rem;border-radius:12px"><strong>No applications yet</strong><p style="color:var(--txt2);margin:.5rem 0 1rem">Your requests will appear here after you apply for a DigiCafe service.</p><button class="btn btn-primary" type="button" onclick="showPage(\'services\')">Explore services</button></div>';
+      const invoices=document.getElementById('client-invoices-list');
+      if(invoices){const billed=rows.filter(r=>Number(r.amount||r.totalAmount||r.paidAmount||r.amountPaid||0)>0);invoices.innerHTML=billed.length?billed.map(r=>'<article class="glass" style="padding:1rem;border-radius:12px;margin:.7rem 0"><strong>'+escapeHtml(r.service||r.serviceName||'DigiCafe service')+'</strong><p style="color:var(--txt2);margin-top:.4rem">Amount recorded: ₹'+Number(r.amount||r.totalAmount||r.paidAmount||r.amountPaid||0).toLocaleString('en-IN')+'</p></article>').join(''):'<div class="glass" style="padding:1.5rem;border-radius:12px"><strong>No invoices available</strong><p style="color:var(--txt2);margin-top:.5rem">Your bills will appear here when DigiCafe records an invoice.</p></div>';}
       const welcome = document.querySelector('#dash-overview .d-title');
       if (welcome) welcome.textContent = 'Welcome, ' + ((window._currentFirebaseUser?.displayName || user.displayName || user.email || 'Client').split(' ')[0]) + '!';
     }, err => console.warn('Client requests load failed:', err));
@@ -810,7 +815,8 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     window._firebaseUser = !!user;
     if (loginBtn) loginBtn.style.display = user ? 'none' : '';
     if (logoutBtn) logoutBtn.style.display = user ? '' : 'none';
-    if (user) document.getElementById('nav-auth-panel')?.classList.remove('open');
+    const authPanel=document.getElementById('nav-auth-panel');
+    if(authPanel){authPanel.classList.remove('open');authPanel.classList.toggle('authenticated',!!user);}
     if (userLabel) {
       userLabel.style.display = user ? '' : 'none';
       userLabel.textContent = user ? ('Logged in: ' + (user.displayName || user.email || 'Account')) : '';
@@ -1775,13 +1781,13 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
           </table>
         </div>
       </div>
-      <div class="d-content" id="dash-applications"><p style="padding:2rem;color:var(--txt2)">Your applications here...</p></div>
+      <div class="d-content" id="dash-applications"><div class="d-title">My Applications</div><p style="color:var(--txt2);margin-bottom:1.25rem">Track the services you have requested from DigiCafe.</p><div id="client-applications-list"><div class="glass" style="padding:1.5rem;border-radius:12px">Loading your applications…</div></div></div>
 
       <!-- ═══ AVAILABLE DIGICAFE SERVICES (Section 4) ═══ -->
       <div class="d-content" id="dash-services">
         <div class="d-title">DigiCafe Services Available for You</div>
         <p style="color:var(--txt2);margin-bottom:1.5rem">Tap a service to send a request — we'll pre-fill the form for you.</p>
-        <div class="tools-grid" id="dash-services-grid"></div>
+        <div class="tools-grid" id="dash-services-grid"><article class="glass" style="padding:1.2rem;border-radius:12px"><h3>GST &amp; Taxation</h3><p style="color:var(--txt2);margin:.5rem 0 1rem">GST registration, return filing assistance, TDS and income-tax support.</p><button class="btn btn-primary" type="button" onclick="showPage('services')">View services</button></article><article class="glass" style="padding:1.2rem;border-radius:12px"><h3>Business Compliance</h3><p style="color:var(--txt2);margin:.5rem 0 1rem">Company information and business compliance assistance.</p><button class="btn btn-primary" type="button" onclick="showPage('services')">View services</button></article><article class="glass" style="padding:1.2rem;border-radius:12px"><h3>Accounting Support</h3><p style="color:var(--txt2);margin:.5rem 0 1rem">Bookkeeping, reconciliation and Excel-based finance support.</p><button class="btn btn-primary" type="button" onclick="showPage('services')">View services</button></article></div>
       </div>
 
       <!-- ═══ MY FILING & TASK STATUS (Section 6 — PAN-linked, via authenticated profile) ═══ -->
@@ -1813,9 +1819,9 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       </div>
 
       <div class="d-content" id="dash-documents"><div class="d-title">My Documents</div><p style="color:var(--txt2);margin-bottom:1.25rem">Documents shared securely by the DigiCafe team for your service requests.</p><div id="client-documents-list" class="tools-grid" style="grid-template-columns:1fr"><p style="padding:1rem;color:var(--txt3)">Your shared documents will appear here.</p></div></div>
-      <div class="d-content" id="dash-invoices"><p style="padding:2rem;color:var(--txt2)">Your invoices and payment history here...</p></div>
-      <div class="d-content" id="dash-messages"><p style="padding:2rem;color:var(--txt2)">Messages from support team here...</p></div>
-      <div class="d-content" id="dash-support"><p style="padding:2rem;color:var(--txt2)">Support tickets and help center here...</p></div>
+      <div class="d-content" id="dash-invoices"><div class="d-title">Invoices &amp; Payments</div><p style="color:var(--txt2);margin-bottom:1rem">Bills and payment records linked to your DigiCafe service requests.</p><div id="client-invoices-list"><div class="glass" style="padding:1.5rem;border-radius:12px">Your invoice records will appear here when available.</div></div></div>
+      <div class="d-content" id="dash-messages"><div class="d-title">Messages</div><div class="glass" style="padding:1.5rem;border-radius:12px"><p style="color:var(--txt2)">There are no messages for your account yet. Updates about your service requests will appear here when messaging is enabled.</p><p style="margin-top:1rem"><a href="mailto:digicafe.admin@gmail.com?subject=DigiCafe%20Customer%20Query">Email DigiCafe support</a></p></div></div>
+      <div class="d-content" id="dash-support"><div class="d-title">Customer Support</div><div class="glass" style="padding:1.5rem;border-radius:12px"><p style="color:var(--txt2)">Need help? Contact DigiCafe and include your registered email address so the team can locate your request.</p><p style="margin-top:1rem"><a class="btn btn-primary" href="mailto:digicafe.admin@gmail.com?subject=DigiCafe%20Customer%20Support">Contact support</a></p></div></div>
 
       <!-- ═══ DIGICAFE ANNOUNCEMENTS (Section 8) ═══ -->
       <div class="d-content" id="dash-announcements">
@@ -2262,10 +2268,12 @@ async function copyDigiCafeCalendarPrompt(){
 function toggleNavAuthPanel(e){
   e?.stopPropagation();
   const panel=document.getElementById('nav-auth-panel');
+  if(window._firebaseUser){panel?.classList.remove('open');showPage('dashboard');return;}
   if(panel) panel.classList.toggle('open');
 }
 function handleNavLogin(e){
   e.preventDefault();
+  if(window._firebaseUser){document.getElementById('nav-auth-panel')?.classList.remove('open');showPage('dashboard');return false;}
   const email=document.getElementById('nav-login-email').value.trim();
   const password=document.getElementById('nav-login-password').value;
   if(!window._firebaseLogin){showToast('⚠ Firebase login is not ready.');return false;}
@@ -2280,8 +2288,10 @@ document.addEventListener('click',function(e){
 });
 
 function showPage(p){
+  if(window._firebaseUser && (p==='login' || p==='register')) p='dashboard';
+  document.getElementById('nav-auth-panel')?.classList.remove('open');
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
-  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('page-'+p)?.classList.add('active');
   document.querySelectorAll('[data-p]').forEach(x=>x.classList.remove('active'));
   document.querySelector('[data-p="'+p+'"]')?.classList.add('active');
   window.scrollTo(0,0);
