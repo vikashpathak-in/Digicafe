@@ -100,3 +100,11 @@ body.digicafe-public{background:#f1f5fa!important;color:#101d2d!important}
 .dc-announcement-date{font-size:.78rem;color:#52677e}
 .dc-announcement-empty{color:#40536a;background:#fff;border:1px dashed #9aabc0;border-radius:12px;padding:1rem}
 
+/* Homepage hero contrast: keep white copy readable over the dark blue hero */
+.digicafe-public .dc2-hero-copy h1,
+.digicafe-public .dc2-hero-copy h1:not(em){color:#fff!important}
+.digicafe-public .dc2-hero-copy h1 em{color:#9bd0ff!important}
+.digicafe-public .dc2-hero-copy>p{color:#e4edf8!important}
+.digicafe-public .dc2-kicker{color:#b9dcff!important}
+.digicafe-public .dc2-trust{color:#d9e6f5!important}
+
