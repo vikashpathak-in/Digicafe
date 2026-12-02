@@ -1758,12 +1758,14 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         <li><a onclick="showDash('messages')"><i class="fas fa-envelope"></i> Messages</a></li>
         <li><a onclick="showDash('support')"><i class="fas fa-headset"></i> Support</a></li>
         <li><a onclick="showDash('announcements')"><i class="fas fa-bullhorn"></i> Announcements</a></li>
-        <li><a onclick="showPage('home')"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        <li><a onclick="showPage('home')"><i class="fas fa-globe"></i> Visit Website</a></li>
+        <li><a onclick="firebaseSignOut()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
       </ul>
     </div>
     <div class="d-main">
       <div class="dash-home-shortcut" style="display:flex;justify-content:flex-end;gap:.6rem;margin:0 0 1rem">
         <button type="button" class="btn btn-ghost btn-sm" onclick="showDash('overview')"><i class="fas fa-home"></i> Dashboard Home</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="showPage('home')"><i class="fas fa-globe"></i> Visit Website</button>
       </div>
       <div class="d-content active" id="dash-overview">
         <div class="d-title">Welcome back, Client!</div>
