@@ -93,6 +93,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
 .hidden{display:none!important}
 .page{display:none}
 .page.active{display:block;animation:fadeIn .4s ease}
+.page#page-login.active{display:flex}
 @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 .glass{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);backdrop-filter:blur(16px)}
 .glass:hover{border-color:var(--bdr2);transition:all .3s}
@@ -1677,7 +1678,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 </div>
 
 <!-- LOGIN PAGE -->
-<div class="page" id="page-login" style="padding:80px 5vw;min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:flex-end">
+<div class="page" id="page-login" style="padding:80px 5vw;min-height:calc(100vh - 64px);align-items:center;justify-content:flex-end">
   <div class="c" style="max-width:420px;margin:0 0 0 auto;width:100%">
     <div class="glass" style="padding:2.5rem;border-radius:24px">
       <div style="text-align:center;margin-bottom:1.5rem">
