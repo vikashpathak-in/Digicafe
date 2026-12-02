@@ -767,12 +767,31 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   // Admin > Requests, and feeds the Overview KPIs with real numbers instead of
   // hard-coded demo figures.
   window._adminRequests = [];
+  window._adminClients = [];
   window._adminUsersCount = null;
   window._adminSignupsThisMonth = null;
-  let _adminRequestsUnsub = null, _adminUsersUnsub = null, _adminAuthEventsUnsub = null;
+  let _adminRequestsUnsub = null, _adminClientsUnsub = null, _adminUsersUnsub = null, _adminAuthEventsUnsub = null;
+
+  async function seedKnownRentCustomer() {
+    if (!window._isAdmin) return;
+    const customerRef = doc(db, 'clients', 'rent-priya-20261104');
+    try {
+      const existing = await getDoc(customerRef);
+      if (existing.exists()) return;
+      await setDoc(customerRef, {
+        name: 'Priya', mobile: '7070372958', service: 'Rent Agreement', serviceDate: '2026-11-04', status: 'Draft Prepared',
+        property: 'Sagar Vatika, B Block, Flat 804, Moharda, Jamshedpur',
+        agreementParties: 'Landlord: Saurav Sinha; Tenant: Smruti Prangya Sahu',
+        rent: 9500, securityDeposit: 25000, paintingCleaningDeduction: 10000, term: '11 months', noticePeriod: '1 month',
+        notes: 'Electricity, water and maintenance payable by tenant. Signing/notarisation not confirmed. Customer email not found.',
+        marketingConsent: false, source: 'Recovered DigiCafe chat record', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+    } catch (e) { console.warn('Could not add recovered rent-agreement customer to Firebase:', e.message); }
+  }
 
   function startAdminListeners() {
     if (_adminRequestsUnsub) return; // already running
+    seedKnownRentCustomer();
     _adminRequestsUnsub = onSnapshot(collection(db, 'serviceRequests'), (snap) => {
       const rows = [];
       snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
@@ -781,6 +800,18 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       if (window.renderAdminRequests) window.renderAdminRequests();
       if (window.updateAdminOverviewKpis) window.updateAdminOverviewKpis();
     }, err => console.warn('Admin requests sync unavailable:', err.message));
+
+    _adminClientsUnsub = onSnapshot(collection(db, 'clients'), (snap) => {
+      const rows = [];
+      snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+      rows.sort((a,b) => String(b.serviceDate || '').localeCompare(String(a.serviceDate || '')));
+      window._adminClients = rows;
+      if (window.renderAdminClients) window.renderAdminClients();
+    }, err => {
+      console.warn('Admin clients sync unavailable:', err.message);
+      const list = document.getElementById('admin-clients-list');
+      if (list) list.innerHTML = '<tr><td colspan="6" style="color:var(--red);padding:1.5rem">Could not load customer records. Check Firestore security rules and permissions.</td></tr>';
+    });
 
     _adminUsersUnsub = onSnapshot(collection(db, 'users'), (snap) => {
       window._adminUsersCount = snap.size;
@@ -802,9 +833,11 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 
   function stopAdminListeners() {
     if (_adminRequestsUnsub) { _adminRequestsUnsub(); _adminRequestsUnsub = null; }
+    if (_adminClientsUnsub) { _adminClientsUnsub(); _adminClientsUnsub = null; }
     if (_adminUsersUnsub) { _adminUsersUnsub(); _adminUsersUnsub = null; }
     if (_adminAuthEventsUnsub) { _adminAuthEventsUnsub(); _adminAuthEventsUnsub = null; }
-    window._adminRequests = []; window._adminUsersCount = null; window._adminSignupsThisMonth = null;
+    window._adminRequests = []; window._adminClients = []; window._adminUsersCount = null; window._adminSignupsThisMonth = null;
+    if (window.renderAdminClients) window.renderAdminClients();
   }
 
   window._updateRequestStatus = async function(id, status) {
@@ -1826,7 +1859,20 @@ Optional style enhancement: subtle vintage risograph print texture, gentle paper
           </table>
         </div>
       </div>
-      <div class="admin-content" id="admin-clients"><p style="padding:2rem;color:var(--txt2)">Client management here...</p></div>
+      <div class="admin-content" id="admin-clients">
+        <div class="d-title">Customer CRM</div>
+        <p style="color:var(--txt2);margin-bottom:1rem">Customer records and service history stored in DigiCafe Firebase. Access is restricted in the interface to the admin account.</p>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem">
+          <input id="admin-client-search" type="search" placeholder="Search customer, phone or service" oninput="renderAdminClients()" style="max-width:360px;padding:.7rem .9rem;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt)">
+          <span id="admin-client-count" style="color:var(--txt3);font-size:.85rem">Loading customers…</span>
+        </div>
+        <div class="glass" style="padding:1rem;border-radius:var(--r2);overflow-x:auto">
+          <table class="table" style="min-width:850px">
+            <thead><tr><th>Customer</th><th>Phone</th><th>Service</th><th>Service date</th><th>Status</th><th>Notes</th></tr></thead>
+            <tbody id="admin-clients-list"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--txt3)">Sign in with the DigiCafe admin account to load customer records.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
       <div class="admin-content" id="admin-services"><p style="padding:2rem;color:var(--txt2)">Service management here...</p></div>
       <div class="admin-content" id="admin-payments"><p style="padding:2rem;color:var(--txt2)">Payment analytics here...</p></div>
       <div class="admin-content" id="admin-requests">
@@ -2639,6 +2685,31 @@ window.renderAdminNewsList = function(){
       <button type="button" class="btn btn-ghost btn-sm" onclick="deleteAdminNews('${n.id}')"><i class="fas fa-trash"></i></button>
     </div>
   `).join('');
+};
+
+// ═══ ADMIN: CUSTOMER CRM (Firestore-backed, admin-only) ═══
+window.renderAdminClients = function(){
+  const esc = window.escapeHtml || (v=>String(v ?? ''));
+  const body = document.getElementById('admin-clients-list');
+  const count = document.getElementById('admin-client-count');
+  if (!body) return;
+  if (!window._isAdmin) { body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--txt3)">Admin sign-in required.</td></tr>'; if(count) count.textContent=''; return; }
+  const term = String(document.getElementById('admin-client-search')?.value || '').toLowerCase().trim();
+  const all = window._adminClients || [];
+  const rows = all.filter(c => [c.name,c.mobile,c.email,c.service,c.status,c.notes,c.property].some(v=>String(v||'').toLowerCase().includes(term)));
+  if (count) count.textContent = rows.length + ' of ' + all.length + ' customers';
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--txt3)">'+(all.length?'No matching customers.':'No customer records yet.')+'</td></tr>'; return; }
+  const statuses = ['Draft Prepared','In Progress','Completed','Pending Confirmation'];
+  body.innerHTML = rows.map(c => {
+    const options = statuses.map(st=>'<option value="'+esc(st)+'" '+(c.status===st?'selected':'')+'>'+esc(st)+'</option>').join('');
+    const notes = [c.property,c.notes].filter(Boolean).join(' · ');
+    return '<tr><td>'+esc(c.name||'—')+(c.email?'<div style="font-size:.75rem;color:var(--txt3)">'+esc(c.email)+'</div>':'')+'</td><td>'+esc(c.mobile||'—')+'</td><td>'+esc(c.service||'—')+'</td><td>'+esc(c.serviceDate||'—')+'</td><td><select onchange="window._updateClientStatus(\''+esc(c.id)+'\',this.value)" style="max-width:170px;background:var(--surf);color:var(--txt);border:1px solid var(--bdr);border-radius:6px;padding:.35rem">'+options+'</select></td><td style="max-width:330px;white-space:normal">'+esc(notes||'—')+'</td></tr>';
+  }).join('');
+};
+window._updateClientStatus = async function(id,status){
+  if(!window._isAdmin) { showToast('⚠ Admin sign-in required'); return; }
+  try { await updateDoc(doc(db,'clients',id),{status,updatedAt:serverTimestamp()}); showToast('✓ Customer status updated'); }
+  catch(e) { showToast('⚠ Could not update customer: '+e.message); }
 };
 
 // ═══ ADMIN: SERVICE REQUESTS PANEL (Firestore-backed, admin-only) ═══
