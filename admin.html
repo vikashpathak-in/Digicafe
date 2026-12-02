@@ -211,6 +211,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
         <a onclick="showAdminPage('clients')"><i class="fas fa-users"></i> Clients</a>
         <a onclick="showAdminPage('companies')"><i class="fas fa-building"></i> Company Directory</a>
         <a onclick="showAdminPage('services')"><i class="fas fa-cogs"></i> Services</a>
+        <a onclick="showAdminPage('news')"><i class="fas fa-bullhorn"></i> Announcements</a>
         <a onclick="showAdminPage('payments')"><i class="fas fa-credit-card"></i> Payments</a>
       </div>
       <h4>Operations</h4>
@@ -322,12 +323,24 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
       </div>
 
       <div class="admin-content" id="admin-services">
-        <div class="s" style="font-size:1.6rem;font-weight:900;margin-bottom:1.5rem">⚙️ Service Management</div>
-        <button class="btn btn-primary btn-lg" style="margin-bottom:1.5rem"><i class="fas fa-plus"></i> Add Service</button>
-        <div style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:3rem;text-align:center;color:var(--txt3)">
-          <i class="fas fa-cogs" style="font-size:3rem;opacity:.5;margin-bottom:1rem;display:block"></i>
-          <p>Manage all services, pricing, documents required, and processing timelines.</p>
-        </div>
+        <div class="s" style="font-size:1.6rem;font-weight:900;margin-bottom:1rem">⚙️ Service Management</div>
+        <p style="color:var(--txt3);margin-bottom:1.25rem">Add, edit, publish or hide services. Published services sync to the public website.</p>
+        <form id="service-form" onsubmit="return saveAdminService(event)" style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:1.5rem;margin-bottom:1.5rem">
+          <input type="hidden" id="service-edit-id">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem">
+            <div class="form-group"><label>Service name *</label><input id="svc-name" required></div>
+            <div class="form-group"><label>Category</label><input id="svc-category" placeholder="GST / Income Tax / Accounting"></div>
+            <div class="form-group"><label>Icon / Emoji</label><input id="svc-icon" value="📌"></div>
+            <div class="form-group"><label>Price / Fee</label><input id="svc-price" placeholder="Starting from ₹499"></div>
+            <div class="form-group"><label>Short description *</label><input id="svc-desc" required></div>
+            <div class="form-group"><label>Required documents (comma-separated)</label><input id="svc-docs"></div>
+            <div class="form-group"><label>Portal URL</label><input id="svc-url" type="url" placeholder="https://..."></div>
+          </div>
+          <label style="display:flex;gap:.5rem;align-items:center;margin:.5rem 0 1rem"><input type="checkbox" id="svc-published" checked> Publish on public website</label>
+          <button class="btn btn-primary" type="submit"><i class="fas fa-save"></i> Save Service</button>
+          <button class="btn btn-ghost" type="button" onclick="resetServiceForm()">Clear</button>
+        </form>
+        <div style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);overflow:auto"><table class="table"><thead><tr><th>Service</th><th>Category</th><th>Price</th><th>Visibility</th><th>Actions</th></tr></thead><tbody id="admin-services-list"><tr><td colspan="5">Loading services…</td></tr></tbody></table></div>
       </div>
 
       <div class="admin-content" id="admin-payments">
@@ -339,12 +352,16 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
       </div>
 
       <div class="admin-content" id="admin-news">
-        <div class="s" style="font-size:1.6rem;font-weight:900;margin-bottom:1.5rem">📰 News Management</div>
-        <button class="btn btn-primary btn-lg" style="margin-bottom:1.5rem"><i class="fas fa-plus"></i> Publish News</button>
-        <div style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:3rem;text-align:center;color:var(--txt3)">
-          <i class="fas fa-newspaper" style="font-size:3rem;opacity:.5;margin-bottom:1rem;display:block"></i>
-          <p>Publish tax updates, government notifications, and compliance news to all clients.</p>
-        </div>
+        <div class="s" style="font-size:1.6rem;font-weight:900;margin-bottom:1rem">📢 Announcements & News</div>
+        <p style="color:var(--txt3);margin-bottom:1.25rem">Publish announcements that appear in the DigiCafe customer dashboard.</p>
+        <form id="announcement-form" onsubmit="return saveAdminAnnouncement(event)" style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:1.5rem;margin-bottom:1.5rem">
+          <input type="hidden" id="announcement-edit-id">
+          <div class="form-group"><label>Title *</label><input id="announcement-title" required></div>
+          <div class="form-group"><label>Announcement details *</label><textarea id="announcement-body" required rows="4" style="width:100%;padding:.9rem 1.2rem;border-radius:var(--r);background:var(--bg2);border:1.5px solid var(--bdr);color:var(--txt);font:inherit"></textarea></div>
+          <button class="btn btn-primary" type="submit"><i class="fas fa-bullhorn"></i> Publish</button>
+          <button class="btn btn-ghost" type="button" onclick="resetAnnouncementForm()">Clear</button>
+        </form>
+        <div style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);overflow:auto"><table class="table"><thead><tr><th>Title</th><th>Details</th><th>Actions</th></tr></thead><tbody id="admin-announcements-list"><tr><td colspan="3">Loading announcements…</td></tr></tbody></table></div>
       </div>
 
       <!-- REQUESTS MANAGEMENT -->
@@ -422,6 +439,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
   window.fsUpdateDoc = updateDoc;
   window.fsQuery = query;
   window.fsOrderBy = orderBy;
+  window.fsSetDoc = (await import("https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js")).setDoc;
 
   function escapeHtml(str){
     return String(str ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -630,10 +648,28 @@ function showAdminPage(section) {
   if(section === 'requests') {
     loadRequests();
   }
-  if(section === 'companies') {
-    loadAdminCompanies();
-  }
+  if(section === 'companies') { loadAdminCompanies(); }
+  if(section === 'services') { loadAdminServices(); }
+  if(section === 'news') { loadAdminAnnouncements(); }
 }
+
+// ═══ ADMIN CONTENT MANAGEMENT ═══
+let _adminServices = [], _adminAnnouncements = [];
+async function loadAdminServices(){
+ const body=document.getElementById('admin-services-list'); if(!body)return;
+ try{const snap=await window.fsGetDocs(window.fsCollection(window.db,'siteServices'));_adminServices=[];snap.forEach(d=>_adminServices.push({id:d.id,...d.data()}));
+ body.innerHTML=_adminServices.length?_adminServices.map(x=>'<tr><td>'+escapeHtml(x.icon||'📌')+' '+escapeHtml(x.name||'')+'</td><td>'+escapeHtml(x.category||'-')+'</td><td>'+escapeHtml(x.price||'-')+'</td><td>'+((x.published!==false)?'Published':'Hidden')+'</td><td><button class="btn btn-ghost btn-sm" onclick="editAdminService(\''+x.id+'\')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="toggleAdminService(\''+x.id+'\')">'+(x.published===false?'Publish':'Hide')+'</button> <button class="btn btn-ghost btn-sm" onclick="deleteAdminService(\''+x.id+'\')">Delete</button></td></tr>').join(''):'<tr><td colspan="5">No custom services added yet. Existing built-in services remain available.</td></tr>';
+ }catch(e){body.innerHTML='<tr><td colspan="5">Could not load: '+escapeHtml(e.message)+'</td></tr>';}}
+function resetServiceForm(){document.getElementById('service-form').reset();document.getElementById('service-edit-id').value='';document.getElementById('svc-icon').value='📌';document.getElementById('svc-published').checked=true;}
+async function saveAdminService(e){e.preventDefault();const id=document.getElementById('service-edit-id').value;const data={name:document.getElementById('svc-name').value.trim(),category:document.getElementById('svc-category').value.trim(),icon:document.getElementById('svc-icon').value.trim()||'📌',price:document.getElementById('svc-price').value.trim(),desc:document.getElementById('svc-desc').value.trim(),docs:document.getElementById('svc-docs').value.split(',').map(x=>x.trim()).filter(Boolean),portalUrl:document.getElementById('svc-url').value.trim(),published:document.getElementById('svc-published').checked,updatedAt:window.fsServerTimestamp()};try{if(id)await window.fsUpdateDoc(window.fsDoc(window.db,'siteServices',id),data);else await window.fsAddDoc(window.fsCollection(window.db,'siteServices'),{...data,createdAt:window.fsServerTimestamp()});showToast('Service saved','success');resetServiceForm();loadAdminServices();}catch(err){showToast('Could not save service: '+err.message,'error');}return false;}
+function editAdminService(id){const x=_adminServices.find(v=>v.id===id);if(!x)return;document.getElementById('service-edit-id').value=id;document.getElementById('svc-name').value=x.name||'';document.getElementById('svc-category').value=x.category||'';document.getElementById('svc-icon').value=x.icon||'📌';document.getElementById('svc-price').value=x.price||'';document.getElementById('svc-desc').value=x.desc||'';document.getElementById('svc-docs').value=(x.docs||[]).join(', ');document.getElementById('svc-url').value=x.portalUrl||'';document.getElementById('svc-published').checked=x.published!==false;document.getElementById('service-form').scrollIntoView({behavior:'smooth'});}
+async function toggleAdminService(id){const x=_adminServices.find(v=>v.id===id);if(!x)return;try{await window.fsUpdateDoc(window.fsDoc(window.db,'siteServices',id),{published:x.published===false,updatedAt:window.fsServerTimestamp()});loadAdminServices();}catch(e){showToast('Update failed: '+e.message,'error');}}
+async function deleteAdminService(id){if(!confirm('Permanently delete this service?'))return;try{await window.fsDeleteDoc(window.fsDoc(window.db,'siteServices',id));loadAdminServices();showToast('Service deleted','success');}catch(e){showToast('Delete failed: '+e.message,'error');}}
+async function loadAdminAnnouncements(){const body=document.getElementById('admin-announcements-list');if(!body)return;try{const snap=await window.fsGetDocs(window.fsCollection(window.db,'announcements'));_adminAnnouncements=[];snap.forEach(d=>_adminAnnouncements.push({id:d.id,...d.data()}));_adminAnnouncements.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));body.innerHTML=_adminAnnouncements.length?_adminAnnouncements.map(x=>'<tr><td>'+escapeHtml(x.title||'')+'</td><td>'+escapeHtml(x.body||'').slice(0,180)+'</td><td><button class="btn btn-ghost btn-sm" onclick="editAdminAnnouncement(\''+x.id+'\')">Edit</button> <button class="btn btn-ghost btn-sm" onclick="deleteAdminAnnouncement(\''+x.id+'\')">Delete</button></td></tr>').join(''):'<tr><td colspan="3">No announcements published.</td></tr>';}catch(e){body.innerHTML='<tr><td colspan="3">Could not load: '+escapeHtml(e.message)+'</td></tr>';}}
+function resetAnnouncementForm(){document.getElementById('announcement-form').reset();document.getElementById('announcement-edit-id').value='';}
+async function saveAdminAnnouncement(e){e.preventDefault();const id=document.getElementById('announcement-edit-id').value;const data={title:document.getElementById('announcement-title').value.trim(),body:document.getElementById('announcement-body').value.trim(),updatedAt:window.fsServerTimestamp()};try{if(id)await window.fsUpdateDoc(window.fsDoc(window.db,'announcements',id),data);else await window.fsAddDoc(window.fsCollection(window.db,'announcements'),{...data,createdAt:window.fsServerTimestamp()});showToast('Announcement saved','success');resetAnnouncementForm();loadAdminAnnouncements();}catch(e){showToast('Could not save announcement: '+e.message,'error');}return false;}
+function editAdminAnnouncement(id){const x=_adminAnnouncements.find(v=>v.id===id);if(!x)return;document.getElementById('announcement-edit-id').value=id;document.getElementById('announcement-title').value=x.title||'';document.getElementById('announcement-body').value=x.body||'';document.getElementById('announcement-form').scrollIntoView({behavior:'smooth'});}
+async function deleteAdminAnnouncement(id){if(!confirm('Delete this announcement?'))return;try{await window.fsDeleteDoc(window.fsDoc(window.db,'announcements',id));loadAdminAnnouncements();showToast('Announcement deleted','success');}catch(e){showToast('Delete failed: '+e.message,'error');}}
 
 // ═══ COMPANY DIRECTORY MANAGEMENT ═══
 async function loadAdminCompanies() {
