@@ -813,7 +813,12 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     const logoutBtn = document.getElementById('nav-logout-btn');
     const userLabel = document.getElementById('nav-auth-user');
     window._firebaseUser = !!user;
-    if (loginBtn) loginBtn.style.display = user ? 'none' : '';
+    if (loginBtn) {
+      loginBtn.style.display = '';
+      loginBtn.innerHTML = user ? '<i class="fas fa-gauge-high"></i> Dashboard' : 'Log In';
+      loginBtn.setAttribute('onclick', user ? "showPage('dashboard')" : 'toggleNavAuthPanel(event)');
+      loginBtn.setAttribute('aria-label', user ? 'Open customer dashboard' : 'Log in to DigiCafe');
+    }
     if (logoutBtn) logoutBtn.style.display = user ? '' : 'none';
     const authPanel=document.getElementById('nav-auth-panel');
     if(authPanel){authPanel.classList.remove('open');authPanel.classList.toggle('authenticated',!!user);}
@@ -2314,8 +2319,10 @@ function updateNav(){
   const onLoginPage = active === 'login';
   const loginBtn = document.getElementById('nav-login-btn');
   const startBtn = document.getElementById('nav-get-started-btn');
-  if (loginBtn && loginBtn.style.display !== 'none' || loginBtn && !window._firebaseUser) {
-    if (loginBtn) loginBtn.style.display = onLoginPage ? 'none' : '';
+  if (loginBtn) {
+    loginBtn.style.display = onLoginPage && !window._firebaseUser ? 'none' : '';
+    loginBtn.innerHTML = window._firebaseUser ? '<i class="fas fa-gauge-high"></i> Dashboard' : 'Log In';
+    loginBtn.setAttribute('onclick', window._firebaseUser ? "showPage('dashboard')" : 'toggleNavAuthPanel(event)');
   }
   if (startBtn) startBtn.style.display = onLoginPage ? 'none' : (window._firebaseUser ? 'none' : '');
 }
