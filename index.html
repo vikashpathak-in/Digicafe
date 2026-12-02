@@ -355,7 +355,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:60px 0 30px
 .newsletter-form input[type=email],.newsletter-form input[type=text]{flex:1;min-width:180px;padding:.8rem 1rem;border:1px solid var(--bdr2);border-radius:8px;background:var(--bg2);color:var(--txt);font:inherit}
 .newsletter-consent{display:flex;align-items:flex-start;gap:.55rem;color:var(--txt3);font-size:.75rem;line-height:1.5;margin:.7rem 0}
 .newsletter-consent input{margin-top:.2rem;accent-color:var(--teal)}
-#newsletter-modal{display:none;position:fixed;inset:0;z-index:12000;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem}
+#newsletter-modal{display:none;position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem}
 #newsletter-modal.open{display:flex}
 .newsletter-modal-card{position:relative;width:min(100%,480px);padding:2rem;background:var(--bg2);border:1px solid var(--bdr2);border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.5)}
 .newsletter-modal-close{position:absolute;right:1rem;top:.7rem;background:none;border:0;color:var(--txt2);font-size:1.7rem;cursor:pointer}
@@ -476,7 +476,8 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       });
       form.reset();
       if (status) status.textContent = 'Subscription saved. Thank you for subscribing to DigiCafe updates.';
-      localStorage.setItem('digicafeNewsletterDismissed', '1');
+      localStorage.setItem('digicafeNewsletterSubscribed', '1');
+      sessionStorage.setItem('digicafeNewsletterDismissedSession', '1');
       if (source === 'popup') setTimeout(() => window.closeNewsletterPopup(false), 1800);
     } catch (error) {
       console.error('Newsletter subscription failed:', error);
@@ -489,13 +490,23 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 
   window.closeNewsletterPopup = function(markDismissed = true) {
     document.getElementById('newsletter-modal')?.classList.remove('open');
-    if (markDismissed) localStorage.setItem('digicafeNewsletterDismissed', '1');
+    if (markDismissed) sessionStorage.setItem('digicafeNewsletterDismissedSession', '1');
   };
 
   document.addEventListener('DOMContentLoaded', () => {
-    if (!localStorage.getItem('digicafeNewsletterDismissed')) {
+    const alreadySubscribed = localStorage.getItem('digicafeNewsletterSubscribed') === '1';
+    const dismissedThisSession = sessionStorage.getItem('digicafeNewsletterDismissedSession') === '1';
+    if (!alreadySubscribed && !dismissedThisSession) {
       setTimeout(() => {
-        if (!localStorage.getItem('digicafeNewsletterDismissed')) document.getElementById('newsletter-modal')?.classList.add('open');
+        const showWhenClear = () => {
+          if (localStorage.getItem('digicafeNewsletterSubscribed') === '1' ||
+              sessionStorage.getItem('digicafeNewsletterDismissedSession') === '1') return;
+          const otherPopupOpen = [...document.querySelectorAll('.dc-welcome-overlay.open, #digicafe-template-promo.open')]
+            .some(el => el.id !== 'newsletter-modal');
+          if (otherPopupOpen) { setTimeout(showWhenClear, 700); return; }
+          document.getElementById('newsletter-modal')?.classList.add('open');
+        };
+        showWhenClear();
       }, 9000);
     }
     document.getElementById('newsletter-modal')?.addEventListener('click', event => {
