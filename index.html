@@ -2584,8 +2584,14 @@ function renderDashboardServices(){
   const grid = document.getElementById('dash-services-grid');
   if(!grid) return;
   grid.innerHTML = DASHBOARD_SERVICES.map(s=>{
-    const clickFn = s.service ? `openServiceRequest('${s.service.replace(/'/g,"\\'")}','${s.category.replace(/'/g,"\\'")}')` : `openServiceRequest('','')`;
-    return `<div class="tool-card" onclick="${clickFn}"><div class="t-icon">${s.icon}</div><div class="t-name">${s.name}</div><div class="t-desc">Tap to request</div></div>`;
+    const detailIndex = s.service ? allServices.findIndex(item => item.name.toLowerCase() === s.service.toLowerCase()) : -1;
+    const clickFn = detailIndex >= 0
+      ? `openServiceModal(${detailIndex})`
+      : s.service
+        ? `openServiceRequest('${s.service.replace(/'/g,"\\'")}','${s.category.replace(/'/g,"\\'")}')`
+        : `openServiceRequest('','')`;
+    const actionLabel = detailIndex >= 0 ? 'View details' : 'Tap to request';
+    return `<div class="tool-card" role="button" tabindex="0" onclick="${clickFn}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${clickFn}}"><div class="t-icon">${s.icon}</div><div class="t-name">${s.name}</div><div class="t-desc">${actionLabel}</div></div>`;
   }).join('');
 }
 
