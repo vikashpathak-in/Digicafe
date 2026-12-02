@@ -2041,7 +2041,13 @@ Optional style enhancement: subtle vintage risograph print texture, gentle paper
       <li><strong style="color:var(--txt)">Business tools:</strong> registrations, useful resources and DigiCafe updates</li>
     </ul>
     <p style="color:var(--txt3);font-size:.78rem;margin-bottom:1rem">We aim to share useful updates regularly. The frequency may vary depending on important updates. No spam; unsubscribe at any time.</p>
-    <a class="btn btn-primary btn-full" href="https://forms.gle/LhxnpuAmMBbeMXps6" target="_blank" rel="noopener noreferrer">Subscribe to DigiCafe Newsletter</a>
+    <form class="newsletter-form" onsubmit="return window.subscribeNewsletter(event,'popup')" style="display:grid;grid-template-columns:1fr;gap:.65rem">
+      <input type="text" name="name" autocomplete="name" maxlength="100" placeholder="Your name (optional)" aria-label="Your name">
+      <input type="email" name="email" autocomplete="email" required placeholder="Your email address" aria-label="Your email address">
+      <label class="newsletter-consent"><input type="checkbox" name="consent" required> I agree to receive DigiCafe business, GST, tax and compliance updates by email.</label>
+      <button type="submit" class="btn btn-primary btn-full">Subscribe to DigiCafe Updates</button>
+      <p id="newsletter-popup-status" class="newsletter-status" role="status" aria-live="polite"></p>
+    </form>
     <button type="button" onclick="window.closeNewsletterPopup(true)" class="btn btn-ghost btn-full" style="margin-top:.6rem">Maybe later</button>
     <p style="font-size:.7rem;color:var(--txt3);margin-top:1rem">No spam. Your email will only be used for DigiCafe updates.</p>
   </div>
