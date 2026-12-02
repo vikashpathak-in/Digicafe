@@ -7,7 +7,10 @@ service firebase.storage {
     }
     match /clientDocuments/{clientUid}/{requestId}/{fileName} {
       allow read: if signedIn() && (isAdmin() || request.auth.uid == clientUid);
-      allow create, update: if isAdmin()
+      allow create: if signedIn() && request.auth.uid == clientUid
+        && request.resource.size <= 15 * 1024 * 1024
+        && request.resource.contentType.matches('(application/pdf|image/jpeg|image/png|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)');
+      allow update: if isAdmin()
         && request.resource.size <= 15 * 1024 * 1024
         && request.resource.contentType.matches('(application/pdf|image/jpeg|image/png|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)');
       allow delete: if isAdmin();
