@@ -3165,7 +3165,7 @@ function sendRequestOnWhatsApp(){
   const now = new Date();
   const dateKey = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
   const diwaliKey = 'digicafe_diwali_2026_seen';
-  const welcomeKey = 'digicafe_welcome_seen_v2_'+dateKey;
+  const welcomeKey = 'digicafe_welcome_seen_session_v3';
   function open(id){ document.getElementById(id)?.classList.add('open'); }
   const aiToolsKey = 'digicafe_ai_tools_intro_v1';
   window.closeDigiCafeAiPopup = function(){
@@ -3197,12 +3197,12 @@ function sendRequestOnWhatsApp(){
     if(kind==='ai'){ window.closeDigiCafeAiPopup(); return; }
     const id = kind === 'diwali' ? 'dc-diwali-popup' : 'dc-morning-popup';
     document.getElementById(id)?.classList.remove('open');
-    try { localStorage.setItem(kind === 'diwali' ? diwaliKey : welcomeKey,'1'); } catch(e) {}
+    try { (kind === 'diwali' ? localStorage : sessionStorage).setItem(kind === 'diwali' ? diwaliKey : welcomeKey,'1'); } catch(e) {}
     if(kind === 'diwali') setTimeout(showWelcome,350);
   };
   function showWelcome(){
     setTimeGreeting();
-    try { if(localStorage.getItem(welcomeKey)) return; } catch(e) {}
+    try { if(sessionStorage.getItem(welcomeKey)) return; } catch(e) {}
     open('dc-morning-popup');
   }
   document.addEventListener('DOMContentLoaded',function(){
