@@ -1109,6 +1109,18 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     } catch (e) { showToast('⚠ Could not update status or queue customer email: ' + e.message); }
   };
 
+  // Admin-managed service catalogue. Built-in services remain as fallback; published custom entries are appended.
+  onSnapshot(collection(db, 'siteServices'), (snap) => {
+    const custom = [];
+    snap.forEach(d => { const x=d.data(); if(x.published !== false && x.name) custom.push({...x, _firestoreId:d.id, statLabel:x.statLabel||'Available Now', docs:Array.isArray(x.docs)?x.docs:[]}); });
+    window._customServices = custom;
+    if (typeof allServices !== 'undefined') {
+      allServices = [...allServices.filter(x=>!x._firestoreId), ...custom];
+      document.querySelectorAll('.svc-grid').forEach(renderServices);
+      if (typeof renderServiceSlider === 'function') renderServiceSlider();
+    }
+  }, err => console.warn('Service catalogue sync unavailable:', err.message));
+
   // ═══ CLIENT ANNOUNCEMENTS (Section 8) — public-read, admin-write ═══
   window._announcements = [];
   onSnapshot(collection(db, 'announcements'), (snap) => {
@@ -2232,7 +2244,7 @@ function getNewsData(){
   return news;
 }
 
-const allServices = [
+let allServices = [
   {icon:'🧾',name:'ITR Filing Assistance',desc:'Help preparing and filing your Income Tax Return correctly and on time.',category:'Income Tax & TDS Assistance',price:'₹499 (salaried) – ₹3,000 (business & other)',statLabel:'Expert Assistance',docs:['PAN card','Aadhaar card','Form 16 (if salaried)','Bank statements','Investment/deduction proofs (80C, 80D, etc.)'],portalLabel:'Income Tax e-Filing Portal',portalUrl:'https://www.incometax.gov.in'},
   {icon:'📄',name:'AIS & Form 26AS Review',desc:'Cross-checking your AIS and Form 26AS for accuracy before filing.',category:'Income Tax & TDS Assistance',price:'Starting from ₹99',statLabel:'Online Service',docs:['PAN card','Login credentials for e-filing portal'],portalLabel:'Income Tax e-Filing Portal (AIS/TIS section)',portalUrl:'https://www.incometax.gov.in'},
   {icon:'🔄',name:'TDS Credit Reconciliation',desc:'Matching TDS deducted with credit reflecting in your tax records.',category:'Income Tax & TDS Assistance',price:'Price on Request',statLabel:'Expert Assistance',docs:['PAN card','Form 26AS','TDS certificates (Form 16/16A)','Bank statements showing deductions'],portalLabel:'TRACES Portal',portalUrl:'https://www.tdscpc.gov.in'},
