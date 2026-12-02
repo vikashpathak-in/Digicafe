@@ -1760,7 +1760,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         <li><a onclick="showDash('filing')"><i class="fas fa-tasks"></i> Filing &amp; Task Status</a></li>
         <li><a onclick="showDash('documents')"><i class="fas fa-folder"></i> Documents</a></li>
         <li><a onclick="showDash('invoices')"><i class="fas fa-receipt"></i> Invoices</a></li>
-        <li><a onclick="showDash('messages')"><i class="fas fa-envelope"></i> Messages</a></li>
+        
         <li><a onclick="showDash('support')"><i class="fas fa-headset"></i> Support</a></li>
         <li><a onclick="showDash('announcements')"><i class="fas fa-bullhorn"></i> Announcements</a></li>
         <li><a onclick="showPage('home')"><i class="fas fa-globe"></i> Visit Website</a></li>
@@ -1797,13 +1797,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       <div class="d-content" id="dash-services">
         <div class="d-title">DigiCafe Services Available for You</div>
         <p style="color:var(--txt2);margin-bottom:1.5rem">Tap a service to send a request — we'll pre-fill the form for you.</p>
-        <div class="tools-grid" id="dash-services-grid">
-          <article class="glass" style="padding:1.2rem;border-radius:12px"><h3>GST &amp; Taxation</h3><p style="color:var(--txt2);margin:.5rem 0 1rem">GST registration, return filing, GSTR-2B reconciliation and notice assistance.</p><button class="btn btn-primary" type="button" onclick="openServiceModal(9)">View GST details</button></article>
-          <article class="glass" style="padding:1.2rem;border-radius:12px"><h3>Business Compliance</h3><p style="color:var(--txt2);margin:.5rem 0 1rem">Udyam/MSME, FSSAI, trade licence and business registration support.</p><button class="btn btn-primary" type="button" onclick="openServiceModal(13)">View compliance details</button></article>
-          <article class="glass" style="padding:1.2rem;border-radius:12px"><h3>Accounting Support</h3><p style="color:var(--txt2);margin:.5rem 0 1rem">Bookkeeping, bank reconciliation, ledger reconciliation and Tally support.</p><button class="btn btn-primary" type="button" onclick="openServiceModal(18)">View accounting details</button></article>
-        </div>
-      </div>
-
+        <div class="tools-grid" id="dash-services-grid"></div>
       <!-- ═══ MY FILING & TASK STATUS (Section 6 — PAN-linked, via authenticated profile) ═══ -->
       <div class="d-content" id="dash-filing">
         <div class="d-title">My Filing &amp; Task Status</div>
@@ -1835,7 +1829,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       <div class="d-content" id="dash-documents"><div class="d-title">My Documents</div><p style="color:var(--txt2);margin-bottom:1.25rem">Documents shared securely by the DigiCafe team for your service requests.</p><div id="client-documents-list" class="tools-grid" style="grid-template-columns:1fr"><div class="glass" style="padding:1.5rem;border-radius:12px"><strong>No documents shared yet</strong><p style="color:var(--txt2);margin:.5rem 0 1rem">After you submit a service request, DigiCafe will share relevant documents here when they are ready.</p><button type="button" class="btn btn-primary btn-sm" onclick="showDash('services')">Browse services</button></div></div></div>
       <div class="d-content" id="dash-invoices"><div class="d-title">Invoices &amp; Payments</div><p style="color:var(--txt2);margin-bottom:1rem">Bills and payment records linked to your DigiCafe service requests.</p><div id="client-invoices-list"><div class="glass" style="padding:1.5rem;border-radius:12px"><strong>No invoices available yet</strong><p style="color:var(--txt2);margin:.5rem 0 1rem">An invoice will appear here after DigiCafe records a bill against one of your service requests. For a payment or billing question, contact support.</p><a class="btn btn-primary btn-sm" href="mailto:digicafe.admin@gmail.com?subject=DigiCafe%20Billing%20Query">Ask about billing</a></div></div></div>
       <div class="d-content" id="dash-messages"><div class="d-title">Messages</div><div class="glass" style="padding:1.5rem;border-radius:12px"><strong>Customer inbox is not active yet</strong><p style="color:var(--txt2);margin:.5rem 0 1rem">DigiCafe has not enabled in-dashboard messaging yet. Until then, contact the team by email or WhatsApp. Include the email address used to sign in and your service request details.</p><p style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="mailto:digicafe.admin@gmail.com?subject=DigiCafe%20Customer%20Query">Email DigiCafe</a><a class="btn btn-ghost btn-sm" href="https://wa.me/918539979271" target="_blank" rel="noopener">WhatsApp support</a></p></div></div>
-      <div class="d-content" id="dash-support"><div class="d-title">Customer Support</div><div class="glass" style="padding:1.5rem;border-radius:12px"><p style="color:var(--txt2)">Need help? Contact DigiCafe and include your registered email address so the team can locate your request.</p><p style="margin-top:1rem"><a class="btn btn-primary" href="mailto:digicafe.admin@gmail.com?subject=DigiCafe%20Customer%20Support">Contact support</a></p></div></div>
+      <div class="d-content" id="dash-support"><div class="d-title">Customer Support</div><p style="color:var(--txt2);margin-bottom:1.25rem">One place for all questions about services, applications, documents and payments.</p><div class="glass" style="padding:1.5rem;border-radius:12px"><strong>How can we help?</strong><p style="color:var(--txt2);margin:.5rem 0 1rem">Contact DigiCafe using your registered email address and include your service request details so our team can assist you.</p><p style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="mailto:digicafe.admin@gmail.com?subject=DigiCafe%20Customer%20Support"><i class="fas fa-envelope"></i> Email Support</a><a class="btn btn-ghost btn-sm" href="https://wa.me/918539979271" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp Support</a></p></div></div>
 
       <!-- ═══ DIGICAFE ANNOUNCEMENTS (Section 8) ═══ -->
       <div class="d-content" id="dash-announcements">
@@ -2621,19 +2615,15 @@ const DASHBOARD_SERVICES = [
   {icon:'➕', name:'Other Digital Assistance', service:'', category:''}
 ];
 function renderDashboardServices(){
-  const grid = document.getElementById('dash-services-grid');
+  const grid=document.getElementById('dash-services-grid');
   if(!grid) return;
-  grid.innerHTML = DASHBOARD_SERVICES.map(s=>{
-    const detailIndex = s.service ? allServices.findIndex(item => item.name.toLowerCase() === s.service.toLowerCase()) : -1;
-    const clickFn = detailIndex >= 0
-      ? `openServiceModal(${detailIndex})`
-      : s.service
-        ? `openServiceRequest('${s.service.replace(/'/g,"\\'")}','${s.category.replace(/'/g,"\\'")}')`
-        : `openServiceRequest('','')`;
-    const actionLabel = detailIndex >= 0 ? 'View details' : 'Tap to request';
-    return `<div class="tool-card" role="button" tabindex="0" onclick="${clickFn}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${clickFn}}"><div class="t-icon">${s.icon}</div><div class="t-name">${s.name}</div><div class="t-desc">${actionLabel}</div></div>`;
-  }).join('');
+  const query=(document.getElementById('client-service-search')?.value||'').trim().toLowerCase();
+  const filtered=allServices.map((service,index)=>({...service,index})).filter(item=>!query||[item.name,item.desc,item.category].join(' ').toLowerCase().includes(query));
+  const count=document.getElementById('client-service-count');
+  if(count) count.textContent=filtered.length+' of '+allServices.length+' services';
+  grid.innerHTML=filtered.length?filtered.map(item=>`<article class="tool-card client-service-card" role="button" tabindex="0" onclick="openServiceModal(${item.index})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openServiceModal(${item.index})}"><div class="t-icon">${item.icon}</div><div class="t-name">${item.name}</div><div class="t-desc">${item.desc}</div><div style="margin-top:.55rem;font-weight:700;color:var(--blue2);font-size:.82rem">${item.price} · View details</div></article>`).join(''):'<p class="dc-announcement-empty">No services match your search. Try another keyword.</p>';
 }
+function filterClientServices(value){renderDashboardServices();}
 
 function renderNewsCats(){
   const cats=[...new Set(getNewsData().map(n=>n.cat))];
@@ -2987,12 +2977,14 @@ window.renderClientAnnouncements = function(){
   const list = document.getElementById('dash-announcements-list');
   if (!list) return;
   const rows = window._announcements || [];
-  const featuredService = `<article class="dc-announcement-feature">
-    <div class="dc-announcement-kicker"><i class="fas fa-sparkles"></i> DigiCafe service spotlight</div>
-    <h3>Digital Signature Certificate (DSC) Assistance</h3>
-    <p>Need a Digital Signature Certificate for business or authorised online filing? DigiCafe can guide you through the application process and help you understand the documentation and next steps.</p>
-    <button type="button" class="btn btn-primary btn-sm" onclick="openServiceModal(43)">View DSC service details</button>
-  </article>`;
+  const newServiceHighlights=[
+    {index:43,title:'Digital Signature Certificate (DSC) Assistance',text:'Guidance on DSC application, documentation and next steps for authorised online filings.'},
+    {index:44,title:'SIR / Enumeration Form Assistance',text:'Help understanding the enumeration form process and organising the required information.'},
+    {index:45,title:'Voter Record & Registration Assistance',text:'Support with voter record search, new voter registration guidance and correction requests.'},
+    {index:51,title:'Travel Booking Assistance',text:'Flight and hotel booking assistance, itinerary planning, cancellation guidance and refund follow-up.'},
+    {index:57,title:'Health Insurance Guidance',text:'Help comparing policy features, waiting periods, co-payment and claim process information.'}
+  ];
+  const featuredService=newServiceHighlights.map(item=>`<article class="dc-announcement-feature"><div class="dc-announcement-kicker"><i class="fas fa-sparkles"></i> New service spotlight</div><h3>${item.title}</h3><p>${item.text}</p><button type="button" class="btn btn-primary btn-sm" onclick="openServiceModal(${item.index})">View service details</button></article>`).join('');
   const announcementCards = rows.map(a => {
     const dt = a.createdAt?.toDate ? a.createdAt.toDate().toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'}) : '';
     return `<article class="dc-announcement-card">
