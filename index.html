@@ -1762,6 +1762,9 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       </ul>
     </div>
     <div class="d-main">
+      <div class="dash-home-shortcut" style="display:flex;justify-content:flex-end;gap:.6rem;margin:0 0 1rem">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="showDash('overview')"><i class="fas fa-home"></i> Dashboard Home</button>
+      </div>
       <div class="d-content active" id="dash-overview">
         <div class="d-title">Welcome back, Client!</div>
         <p style="color:var(--txt2);margin-bottom:2rem">Your compliance status and pending applications.</p>
@@ -1822,15 +1825,15 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         </div>
       </div>
 
-      <div class="d-content" id="dash-documents"><div class="d-title">My Documents</div><p style="color:var(--txt2);margin-bottom:1.25rem">Documents shared securely by the DigiCafe team for your service requests.</p><div id="client-documents-list" class="tools-grid" style="grid-template-columns:1fr"><p style="padding:1rem;color:var(--txt3)">Your shared documents will appear here.</p></div></div>
-      <div class="d-content" id="dash-invoices"><div class="d-title">Invoices &amp; Payments</div><p style="color:var(--txt2);margin-bottom:1rem">Bills and payment records linked to your DigiCafe service requests.</p><div id="client-invoices-list"><div class="glass" style="padding:1.5rem;border-radius:12px">Your invoice records will appear here when available.</div></div></div>
-      <div class="d-content" id="dash-messages"><div class="d-title">Messages</div><div class="glass" style="padding:1.5rem;border-radius:12px"><p style="color:var(--txt2)">There are no messages for your account yet. Updates about your service requests will appear here when messaging is enabled.</p><p style="margin-top:1rem"><a href="mailto:digicafe.admin@gmail.com?subject=DigiCafe%20Customer%20Query">Email DigiCafe support</a></p></div></div>
+      <div class="d-content" id="dash-documents"><div class="d-title">My Documents</div><p style="color:var(--txt2);margin-bottom:1.25rem">Documents shared securely by the DigiCafe team for your service requests.</p><div id="client-documents-list" class="tools-grid" style="grid-template-columns:1fr"><div class="glass" style="padding:1.5rem;border-radius:12px"><strong>No documents shared yet</strong><p style="color:var(--txt2);margin:.5rem 0 1rem">After you submit a service request, DigiCafe will share relevant documents here when they are ready.</p><button type="button" class="btn btn-primary btn-sm" onclick="showDash('services')">Browse services</button></div></div></div>
+      <div class="d-content" id="dash-invoices"><div class="d-title">Invoices &amp; Payments</div><p style="color:var(--txt2);margin-bottom:1rem">Bills and payment records linked to your DigiCafe service requests.</p><div id="client-invoices-list"><div class="glass" style="padding:1.5rem;border-radius:12px"><strong>No invoices available yet</strong><p style="color:var(--txt2);margin:.5rem 0 1rem">An invoice will appear here after DigiCafe records a bill against one of your service requests. For a payment or billing question, contact support.</p><a class="btn btn-primary btn-sm" href="mailto:digicafe.admin@gmail.com?subject=DigiCafe%20Billing%20Query">Ask about billing</a></div></div></div>
+      <div class="d-content" id="dash-messages"><div class="d-title">Messages</div><div class="glass" style="padding:1.5rem;border-radius:12px"><strong>Customer inbox is not active yet</strong><p style="color:var(--txt2);margin:.5rem 0 1rem">DigiCafe has not enabled in-dashboard messaging yet. Until then, contact the team by email or WhatsApp. Include the email address used to sign in and your service request details.</p><p style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="mailto:digicafe.admin@gmail.com?subject=DigiCafe%20Customer%20Query">Email DigiCafe</a><a class="btn btn-ghost btn-sm" href="https://wa.me/918539979271" target="_blank" rel="noopener">WhatsApp support</a></p></div></div>
       <div class="d-content" id="dash-support"><div class="d-title">Customer Support</div><div class="glass" style="padding:1.5rem;border-radius:12px"><p style="color:var(--txt2)">Need help? Contact DigiCafe and include your registered email address so the team can locate your request.</p><p style="margin-top:1rem"><a class="btn btn-primary" href="mailto:digicafe.admin@gmail.com?subject=DigiCafe%20Customer%20Support">Contact support</a></p></div></div>
 
       <!-- ═══ DIGICAFE ANNOUNCEMENTS (Section 8) ═══ -->
       <div class="d-content" id="dash-announcements">
         <div class="d-title">What's New at DigiCafe</div>
-        <p style="color:var(--txt2);margin-bottom:1.5rem">Deadline reminders, new services, and important compliance updates.</p>
+        <p style="color:var(--txt2);margin-bottom:1.5rem">Deadline reminders, new services, and important compliance updates published by DigiCafe.</p>
         <div id="dash-announcements-list" class="tools-grid" style="grid-template-columns:1fr">
           <p style="color:var(--txt3);padding:1rem">No announcements yet.</p>
         </div>
@@ -2319,10 +2322,14 @@ function goHome(){showPage('home')}
 
 // ═══ DASHBOARD ═══
 function showDash(s){
+  const target=document.getElementById('dash-'+s);
+  if(!target) return;
   document.querySelectorAll('#page-dashboard .d-content').forEach(x=>x.classList.remove('active'));
-  document.getElementById('dash-'+s).classList.add('active');
-  document.querySelectorAll('#page-dashboard .side-nav a').forEach(x=>x.classList.remove('active'));
-  if (event && event.target && event.target.closest('a')) event.target.closest('a').classList.add('active');
+  target.classList.add('active');
+  document.querySelectorAll('#page-dashboard .side-nav a').forEach(x=>{
+    const handler=x.getAttribute('onclick')||'';
+    x.classList.toggle('active',handler.includes("showDash('"+s+"')"));
+  });
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
