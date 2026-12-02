@@ -793,8 +793,10 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     const startBtn = document.getElementById('nav-get-started-btn');
     const logoutBtn = document.getElementById('nav-logout-btn');
     const userLabel = document.getElementById('nav-auth-user');
-    if (loginBtn) loginBtn.style.display = user ? 'none' : '';
-    if (startBtn) startBtn.style.display = user ? 'none' : '';
+    window._firebaseUser = !!user;
+    const onLoginPage = document.getElementById('page-login')?.classList.contains('active');
+    if (loginBtn) loginBtn.style.display = user || onLoginPage ? 'none' : '';
+    if (startBtn) startBtn.style.display = user || onLoginPage ? 'none' : '';
     if (logoutBtn) logoutBtn.style.display = user ? '' : 'none';
     if (userLabel) {
       userLabel.style.display = user ? '' : 'none';
@@ -2244,6 +2246,14 @@ function showPage(p){
 function updateNav(){
   const active = document.querySelector('.page.active').id.replace('page-','');
   document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('active',x.dataset.p===active));
+  // The login form itself is the single login entry point on the login page.
+  const onLoginPage = active === 'login';
+  const loginBtn = document.getElementById('nav-login-btn');
+  const startBtn = document.getElementById('nav-get-started-btn');
+  if (loginBtn && loginBtn.style.display !== 'none' || loginBtn && !window._firebaseUser) {
+    if (loginBtn) loginBtn.style.display = onLoginPage ? 'none' : '';
+  }
+  if (startBtn) startBtn.style.display = onLoginPage ? 'none' : (window._firebaseUser ? 'none' : '');
 }
 
 function goHome(){showPage('home')}
