@@ -874,6 +874,9 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
  .digicafe-slide{position:absolute;inset:0;display:block;opacity:0;visibility:hidden;transition:opacity .65s ease;pointer-events:none}
  .digicafe-slide.is-active{opacity:1;visibility:visible;pointer-events:auto}
  .digicafe-slide img{display:block;width:100%;height:100%;object-fit:cover}
+ .digicafe-slide-cta{position:absolute;right:clamp(14px,3vw,34px);bottom:clamp(14px,3vw,28px);z-index:1;display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border-radius:999px;background:#fff;color:#102f55;font:800 14px/1.1 Inter,Arial,sans-serif;box-shadow:0 5px 20px rgba(0,0,0,.22);pointer-events:none}
+ .digicafe-slide-cta span{font-size:19px;line-height:12px}
+ @media(max-width:640px){.digicafe-slide-cta{right:12px;bottom:12px;padding:9px 13px;font-size:12px}}
  .digicafe-arrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:1px solid rgba(255,255,255,.6);border-radius:50%;background:rgba(8,20,38,.5);color:#fff;font-size:20px;cursor:pointer;z-index:2}
  .digicafe-prev{left:16px}.digicafe-next{right:16px}
  .digicafe-dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
@@ -888,9 +891,9 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 <!-- DigiCafe branded homepage banner -->
 <section class="digicafe-home-banner digicafe-slideshow" aria-label="DigiCafe featured services" aria-roledescription="carousel">
  <div class="digicafe-slides">
-  <a class="digicafe-slide is-active" href="#services" aria-label="Tax & GST Support"><img src="assets/digicafe-slideshow-1.svg" alt="DigiCafe: Tax & GST Support. ITR filing support, GST returns and TDS assistance" fetchpriority="high"><span class="digicafe-sr">Tax & GST Support</span></a>
-  <a class="digicafe-slide" href="#services" aria-label="Accounting That Adds Clarity"><img src="assets/digicafe-slideshow-2.svg" alt="DigiCafe: Accounting That Adds Clarity. Bookkeeping, reconciliations and finance operations" loading="lazy"><span class="digicafe-sr">Accounting That Adds Clarity</span></a>
-  <a class="digicafe-slide" href="#contact" aria-label="Business Compliance, Made Simpler"><img src="assets/digicafe-slideshow-3.svg" alt="DigiCafe: Business Compliance, Made Simpler. Practical support for company and business compliance" loading="lazy"><span class="digicafe-sr">Business Compliance, Made Simpler</span></a>
+  <a class="digicafe-slide is-active" href="https://vikashpathak-in.github.io/Digicafe/" onclick="showPage('services');return false" aria-label="Tax & GST Support"><img src="assets/digicafe-slideshow-1.svg" alt="DigiCafe: Tax & GST Support. ITR filing support, GST returns and TDS assistance" fetchpriority="high"><span class="digicafe-slide-cta">Click here <span aria-hidden="true">→</span></span><span class="digicafe-sr">Tax & GST Support</span></a>
+  <a class="digicafe-slide" href="https://vikashpathak-in.github.io/Digicafe/" onclick="showPage('services');return false" aria-label="Accounting That Adds Clarity"><img src="assets/digicafe-slideshow-2.svg" alt="DigiCafe: Accounting That Adds Clarity. Bookkeeping, reconciliations and finance operations" loading="lazy"><span class="digicafe-slide-cta">Click here <span aria-hidden="true">→</span></span><span class="digicafe-sr">Accounting That Adds Clarity</span></a>
+  <a class="digicafe-slide" href="https://vikashpathak-in.github.io/Digicafe/" onclick="showPage('digital');return false" aria-label="Business Compliance, Made Simpler"><img src="assets/digicafe-slideshow-3.svg" alt="DigiCafe: Business Compliance, Made Simpler. Practical support for company and business compliance" loading="lazy"><span class="digicafe-slide-cta">Click here <span aria-hidden="true">→</span></span><span class="digicafe-sr">Business Compliance, Made Simpler</span></a>
  </div>
  <button class="digicafe-arrow digicafe-prev" type="button" aria-label="Previous slide">&#10094;</button><button class="digicafe-arrow digicafe-next" type="button" aria-label="Next slide">&#10095;</button>
  <div class="digicafe-dots" aria-label="Choose slide"><button type="button" class="digicafe-dot is-active" aria-label="Show slide 1" aria-current="true"></button><button type="button" class="digicafe-dot" aria-label="Show slide 2" aria-current="false"></button><button type="button" class="digicafe-dot" aria-label="Show slide 3" aria-current="false"></button></div>
@@ -944,13 +947,13 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   </div>
 </nav>
 
-<!-- NOVEMBER 2026 CALENDAR BANNER + COMPLETE YEAR DOWNLOAD -->
+<!-- DECEMBER 2026 CALENDAR BANNER + COMPLETE YEAR DOWNLOAD -->
 <section id="december-calendar-banner" aria-label="DigiCafe December 2026 calendar" style="padding:82px 16px 22px;background:#f5f9ff">
   <div style="max-width:1400px;margin:0 auto">
     <img src="assets/december-2026-banner.svg" alt="DigiCafe December 2026 calendar banner" loading="eager" style="display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 12px 34px rgba(16,48,83,.12)">
     <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin:16px auto 0">
-      <a href="assets/2026-complete-calendar.svg" download="DigiCafe-Complete-2026-Calendar.svg" class="btn btn-primary"><i class="fas fa-calendar-days"></i> View / Download Complete 2026 Calendar</a>
-      <a href="assets/2026-complete-calendar.svg" target="_blank" rel="noopener" class="btn btn-ghost"><i class="fas fa-up-right-from-square"></i> Open Full-Year Calendar</a>
+      <a href="https://vikashpathak-in.github.io/Digicafe/assets/2026-complete-calendar.svg" download="DigiCafe-Complete-2026-Calendar.svg" class="btn btn-primary"><i class="fas fa-download"></i> Download 2026 Calendar</a>
+      <a href="https://vikashpathak-in.github.io/Digicafe/assets/2026-complete-calendar.svg" target="_blank" rel="noopener" class="btn btn-ghost"><i class="fas fa-up-right-from-square"></i> Preview Full-Year Calendar</a>
       <a href="due-dates.html" class="btn btn-ghost"><i class="fas fa-bell"></i> Statutory Due-Date Reminders</a>
     </div>
     <p style="text-align:center;color:#52647a;font-size:.82rem;margin-top:.55rem">All 12 months • Sunday–Saturday layout • Print-friendly SVG</p>
