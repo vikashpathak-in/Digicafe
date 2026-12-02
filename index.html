@@ -715,7 +715,6 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       if (window.showAdminSection) window.showAdminSection('overview');
     } else {
       window.loadClientDashboard(user);
-      window.initFilingStatus(user);
       showPage('dashboard');
       window.scrollTo(0,0);
     }
@@ -1846,7 +1845,6 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         <li><a onclick="showDash('overview')" class="active"><i class="fas fa-home"></i> Overview</a></li>
         <li><a onclick="showDash('applications')"><i class="fas fa-file-alt"></i> My Applications</a></li>
         <li><a onclick="showDash('services')"><i class="fas fa-th-large"></i> Available Services</a></li>
-        <li><a onclick="showDash('filing')"><i class="fas fa-tasks"></i> Filing &amp; Task Status</a></li>
         <li><a onclick="showDash('documents')"><i class="fas fa-folder"></i> Documents</a></li>
         <li><a onclick="showDash('invoices')"><i class="fas fa-receipt"></i> Invoices</a></li>
         
@@ -1891,34 +1889,6 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
           <input id="client-service-search" type="search" placeholder="Search all DigiCafe services..." oninput="filterClientServices(this.value)" style="max-width:420px;width:100%;padding:.75rem 1rem;border:1px solid var(--bdr2);border-radius:10px;background:#fff;color:#17263d">
           <span id="client-service-count" style="color:var(--txt2);font-size:.85rem">Loading services...</span>
         </div><div class="tools-grid" id="dash-services-grid"></div></div>
-      <!-- ═══ MY FILING & TASK STATUS (Section 6 — PAN-linked, via authenticated profile) ═══ -->
-      <div class="d-content" id="dash-filing">
-        <div class="d-title">My Filing &amp; Task Status</div>
-        <p style="color:var(--txt2);margin-bottom:1.5rem">Live compliance/task tracking from DigiCafe's records, matched to your account.</p>
-
-        <div id="filing-pan-setup" class="hidden" style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:1.5rem;max-width:420px">
-          <p style="color:var(--txt2);margin-bottom:1rem;font-size:.9rem"><i class="fas fa-info-circle"></i> Link your PAN once to see your filing status here. This is saved privately to your account only.</p>
-          <label style="display:block;font-size:.85rem;font-weight:600;color:var(--txt2);margin-bottom:.4rem">PAN Number</label>
-          <input type="text" id="filing-pan-input" placeholder="e.g. ABCDE1234F" maxlength="10" style="width:100%;padding:.75rem 1rem;border-radius:var(--r);background:var(--bg2);border:1px solid var(--bdr2);color:var(--txt);font-family:inherit;font-size:.9rem;text-transform:uppercase;margin-bottom:1rem">
-          <button type="button" class="btn btn-primary" onclick="saveMyPan()"><i class="fas fa-save"></i> Save &amp; Load Status</button>
-          <div id="filing-pan-error" class="hidden" style="color:var(--red);font-size:.82rem;margin-top:.75rem"></div>
-        </div>
-
-        <div id="filing-status-view" class="hidden">
-          <div class="kpi-grid" id="filing-stats"></div>
-          <div style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:1.5rem;margin-top:1.5rem">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
-              <h3 class="s" style="font-weight:700">Your Compliance Tasks</h3>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="editMyPan()"><i class="fas fa-pen"></i> Change PAN</button>
-            </div>
-            <table class="table">
-              <thead><tr><th>Service</th><th>Period / FY</th><th>Due Date</th><th>Status</th><th>Reference</th><th>Remarks</th></tr></thead>
-              <tbody id="filing-tasks-body"><tr><td colspan="6" style="text-align:center;color:var(--txt3);padding:2rem">Loading...</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
       <div class="d-content" id="dash-documents"><div class="d-title">My Documents</div><p style="color:var(--txt2);margin-bottom:1.25rem">Documents shared securely by the DigiCafe team for your service requests.</p><div id="client-documents-list" class="tools-grid" style="grid-template-columns:1fr"><div class="glass" style="padding:1.5rem;border-radius:12px"><strong>No documents shared yet</strong><p style="color:var(--txt2);margin:.5rem 0 1rem">After you submit a service request, DigiCafe will share relevant documents here when they are ready.</p><button type="button" class="btn btn-primary btn-sm" onclick="showDash('services')">Browse services</button></div></div></div>
       <div class="d-content" id="dash-invoices"><div class="d-title">Invoices &amp; Payments</div><p style="color:var(--txt2);margin-bottom:1rem">Bills and payment records linked to your DigiCafe service requests.</p><div id="client-invoices-list"><div class="glass" style="padding:1.5rem;border-radius:12px"><strong>No invoices available yet</strong><p style="color:var(--txt2);margin:.5rem 0 1rem">An invoice will appear here after DigiCafe records a bill against one of your service requests. For a payment or billing question, contact support.</p><a class="btn btn-primary btn-sm" href="mailto:digicafe.admin@gmail.com?subject=DigiCafe%20Billing%20Query">Ask about billing</a></div></div></div>
       
