@@ -355,6 +355,14 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:60px 0 30px
 .newsletter-form input[type=email],.newsletter-form input[type=text]{flex:1;min-width:180px;padding:.8rem 1rem;border:1px solid var(--bdr2);border-radius:8px;background:var(--bg2);color:var(--txt);font:inherit}
 .newsletter-consent{display:flex;align-items:flex-start;gap:.55rem;color:var(--txt3);font-size:.75rem;line-height:1.5;margin:.7rem 0}
 .newsletter-consent input{margin-top:.2rem;accent-color:var(--teal)}
+/* Top-right account dropdown */
+.nav-right{position:relative}
+#nav-auth-panel{display:none;position:absolute;right:0;top:calc(100% + 12px);width:min( min(340px, calc(100vw - 24px)), 340px);padding:1.15rem;background:var(--bg2);border:1px solid var(--bdr2);border-radius:14px;box-shadow:0 16px 44px rgba(0,0,0,.24);z-index:25000}
+#nav-auth-panel.open{display:block}
+#nav-auth-panel label{display:block;font-size:.78rem;font-weight:600;color:var(--txt2);margin:0 0 .3rem}
+#nav-auth-panel input{width:100%;box-sizing:border-box;padding:.7rem .8rem;border-radius:8px;background:var(--surf);border:1px solid var(--bdr2);color:var(--txt);font:inherit;margin-bottom:.75rem}
+#nav-auth-panel .nav-auth-title{font-weight:700;margin-bottom:.8rem;color:var(--txt)}
+@media(max-width:640px){#nav-auth-panel{right:0;position:fixed;top:72px;width:min(340px,calc(100vw - 20px));right:10px}}
 #newsletter-modal{display:none;position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem}
 #newsletter-modal.open{display:flex}
 .newsletter-modal-card{position:relative;width:min(100%,480px);padding:2rem;background:var(--bg2);border:1px solid var(--bdr2);border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.5)}
@@ -790,14 +798,12 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 
   onAuthStateChanged(auth, (user) => {
     const loginBtn = document.getElementById('nav-login-btn');
-    const startBtn = document.getElementById('nav-get-started-btn');
     const logoutBtn = document.getElementById('nav-logout-btn');
     const userLabel = document.getElementById('nav-auth-user');
     window._firebaseUser = !!user;
-    const onLoginPage = document.getElementById('page-login')?.classList.contains('active');
-    if (loginBtn) loginBtn.style.display = user || onLoginPage ? 'none' : '';
-    if (startBtn) startBtn.style.display = user || onLoginPage ? 'none' : '';
+    if (loginBtn) loginBtn.style.display = user ? 'none' : '';
     if (logoutBtn) logoutBtn.style.display = user ? '' : 'none';
+    if (user) document.getElementById('nav-auth-panel')?.classList.remove('open');
     if (userLabel) {
       userLabel.style.display = user ? '' : 'none';
       userLabel.textContent = user ? ('Logged in: ' + (user.displayName || user.email || 'Account')) : '';
@@ -1083,9 +1089,21 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     </ul>
     <div class="nav-right">
       <span id="nav-auth-user" style="display:none;font-size:.78rem;color:var(--txt2);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" aria-live="polite"></span>
-      <button id="nav-login-btn" class="btn btn-ghost btn-sm" onclick="showPage('login')">Log In</button>
-      <button id="nav-get-started-btn" class="btn btn-primary btn-sm nav-hideable" onclick="showPage('login')">Get Started</button>
+      <button id="nav-login-btn" class="btn btn-ghost btn-sm" onclick="toggleNavAuthPanel(event)">Log In</button>
       <button id="nav-logout-btn" class="btn btn-ghost btn-sm" style="display:none" onclick="firebaseSignOut()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      <div id="nav-auth-panel" aria-label="Account login">
+        <div class="nav-auth-title">Log in to DigiCafe</div>
+        <form id="nav-login-form" onsubmit="return handleNavLogin(event)">
+          <label for="nav-login-email">Email Address</label>
+          <input id="nav-login-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+          <label for="nav-login-password">Password</label>
+          <input id="nav-login-password" type="password" placeholder="Your password" autocomplete="current-password" required>
+          <button type="submit" class="btn btn-primary btn-full">Log In</button>
+        </form>
+        <div style="text-align:center;color:var(--txt3);font-size:.78rem;margin:.7rem 0">or</div>
+        <button type="button" class="btn btn-ghost btn-full" onclick="signInWithGoogle()"><i class="fab fa-google"></i> Sign in with Google</button>
+        <div style="font-size:.78rem;text-align:center;margin-top:.8rem;color:var(--txt3)">New here? <a href="#" onclick="document.getElementById('nav-auth-panel').classList.remove('open');showPage('login');return false" style="color:var(--blue)">Create account</a></div>
+      </div>
       <button class="hamburger" onclick="toggleMobileNav()" aria-label="Menu"><i class="fas fa-bars"></i></button>
     </div>
   </div>
@@ -2234,6 +2252,26 @@ async function copyDigiCafeCalendarPrompt(){
 }
 
 // ═══ PAGE ROUTING ═══
+function toggleNavAuthPanel(e){
+  e?.stopPropagation();
+  const panel=document.getElementById('nav-auth-panel');
+  if(panel) panel.classList.toggle('open');
+}
+function handleNavLogin(e){
+  e.preventDefault();
+  const email=document.getElementById('nav-login-email').value.trim();
+  const password=document.getElementById('nav-login-password').value;
+  if(!window._firebaseLogin){showToast('⚠ Firebase login is not ready.');return false;}
+  window._firebaseLogin(email,password)
+    .then(()=>{showToast('✓ Login successful!');document.getElementById('nav-auth-panel')?.classList.remove('open');})
+    .catch(err=>{showToast(err.code==='auth/invalid-credential'?'⚠ Invalid email or password.':'⚠ '+(err.message||'Login failed'));});
+  return false;
+}
+document.addEventListener('click',function(e){
+  const panel=document.getElementById('nav-auth-panel');
+  if(panel && !panel.contains(e.target) && e.target.id!=='nav-login-btn') panel.classList.remove('open');
+});
+
 function showPage(p){
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
   document.getElementById('page-'+p).classList.add('active');
