@@ -1787,7 +1787,11 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       <div class="d-content" id="dash-services">
         <div class="d-title">DigiCafe Services Available for You</div>
         <p style="color:var(--txt2);margin-bottom:1.5rem">Tap a service to send a request — we'll pre-fill the form for you.</p>
-        <div class="tools-grid" id="dash-services-grid"><article class="glass" style="padding:1.2rem;border-radius:12px"><h3>GST &amp; Taxation</h3><p style="color:var(--txt2);margin:.5rem 0 1rem">GST registration, return filing assistance, TDS and income-tax support.</p><button class="btn btn-primary" type="button" onclick="showPage('services')">View services</button></article><article class="glass" style="padding:1.2rem;border-radius:12px"><h3>Business Compliance</h3><p style="color:var(--txt2);margin:.5rem 0 1rem">Company information and business compliance assistance.</p><button class="btn btn-primary" type="button" onclick="showPage('services')">View services</button></article><article class="glass" style="padding:1.2rem;border-radius:12px"><h3>Accounting Support</h3><p style="color:var(--txt2);margin:.5rem 0 1rem">Bookkeeping, reconciliation and Excel-based finance support.</p><button class="btn btn-primary" type="button" onclick="showPage('services')">View services</button></article></div>
+        <div class="tools-grid" id="dash-services-grid">
+          <article class="glass" style="padding:1.2rem;border-radius:12px"><h3>GST &amp; Taxation</h3><p style="color:var(--txt2);margin:.5rem 0 1rem">GST registration, return filing, GSTR-2B reconciliation and notice assistance.</p><button class="btn btn-primary" type="button" onclick="openServiceModal(9)">View GST details</button></article>
+          <article class="glass" style="padding:1.2rem;border-radius:12px"><h3>Business Compliance</h3><p style="color:var(--txt2);margin:.5rem 0 1rem">Udyam/MSME, FSSAI, trade licence and business registration support.</p><button class="btn btn-primary" type="button" onclick="openServiceModal(13)">View compliance details</button></article>
+          <article class="glass" style="padding:1.2rem;border-radius:12px"><h3>Accounting Support</h3><p style="color:var(--txt2);margin:.5rem 0 1rem">Bookkeeping, bank reconciliation, ledger reconciliation and Tally support.</p><button class="btn btn-primary" type="button" onclick="openServiceModal(18)">View accounting details</button></article>
+        </div>
       </div>
 
       <!-- ═══ MY FILING & TASK STATUS (Section 6 — PAN-linked, via authenticated profile) ═══ -->
@@ -2560,6 +2564,26 @@ function initRender(){
   renderDashboardServices(); // Section 4: Available DigiCafe Services grid
   if (window.renderClientAnnouncements) window.renderClientAnnouncements(); // Section 8
 }
+
+// Keep the public service catalogue rendering independently of unrelated homepage widgets.
+document.addEventListener('DOMContentLoaded', function(){
+  const renderPublicServiceCatalogue = () => {
+    const container = document.getElementById('svc-full');
+    if (!container || !Array.isArray(allServices) || !allServices.length) return;
+    if (container.dataset.rendered === '1') return;
+    container.innerHTML = allServices.map((service, index) => `
+      <div class="svc-card" role="button" tabindex="0" onclick="openServiceModal(${index})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openServiceModal(${index})}" style="cursor:pointer">
+        <div class="s-icon">${service.icon}</div>
+        <div class="s-title">${service.name}</div>
+        <div class="s-desc">${service.desc}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.5rem"><span class="s-price">${service.price}</span><span style="font-size:.78rem;color:var(--blue2)">View details →</span></div>
+      </div>`).join('');
+    container.dataset.rendered = '1';
+  };
+  renderPublicServiceCatalogue();
+  setTimeout(renderPublicServiceCatalogue, 500);
+  setTimeout(renderPublicServiceCatalogue, 1500);
+});
 
 // ═══ DASHBOARD: AVAILABLE DIGICAFE SERVICES (Section 4) ═══
 const DASHBOARD_SERVICES = [
