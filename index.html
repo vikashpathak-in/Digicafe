@@ -255,7 +255,23 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:60px 0 30px
 
 @media(max-width:1024px){
   .dash-layout,.admin-layout{grid-template-columns:1fr}
-  .d-sidebar,.admin-sidebar{display:none}
+  .d-sidebar{display:block;position:fixed;z-index:1200;left:0;top:64px;bottom:0;width:min(82vw,300px);height:auto;overflow-y:auto;transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 12px 35px rgba(0,0,0,.45)}
+  .d-sidebar.mobile-open{transform:translateX(0)}
+  .d-sidebar-backdrop.visible{display:block;position:fixed;inset:64px 0 0;z-index:1100;background:rgba(0,0,0,.55)}
+  .admin-sidebar{display:none}
+  .d-main{padding:1.15rem;overflow:visible;min-width:0}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+  .kpi{padding:1rem}
+  .kpi-val{font-size:1.6rem}
+  .table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+}
+@media(max-width:560px){
+  .d-main{padding:.9rem .75rem}
+  .d-title{font-size:1.2rem}
+  .dash-home-shortcut{justify-content:flex-start!important;flex-wrap:wrap}
+  .dash-home-shortcut .btn{font-size:.76rem;padding:.45rem .65rem}
+  .kpi-label{font-size:.7rem}
+  .kpi-val{font-size:1.4rem}
 }
 
 /* ═══ DIGITAL ASSISTANCE CENTRE (added) ═══ */
@@ -1745,6 +1761,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 <!-- CLIENT DASHBOARD -->
 <div class="page" id="page-dashboard">
   <div class="dash-layout">
+    <div class="d-sidebar-backdrop" id="d-sidebar-backdrop" onclick="closeClientMenu()"></div>
     <div class="d-sidebar">
       <div class="d-user">
         <div class="d-avatar">C</div>
@@ -1769,6 +1786,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     </div>
     <div class="d-main">
       <div class="dash-home-shortcut" style="display:flex;justify-content:flex-end;gap:.6rem;margin:0 0 1rem">
+        <button type="button" class="btn btn-ghost btn-sm client-menu-toggle" onclick="toggleClientMenu()" aria-label="Open dashboard menu" aria-expanded="false"><i class="fas fa-bars"></i> Menu</button>
         <button type="button" class="btn btn-ghost btn-sm" onclick="showDash('overview')"><i class="fas fa-home"></i> Dashboard Home</button>
         <button type="button" class="btn btn-ghost btn-sm" onclick="showPage('home')"><i class="fas fa-globe"></i> Visit Website</button>
       </div>
@@ -2327,6 +2345,18 @@ function updateNav(){
 function goHome(){showPage('home')}
 
 // ═══ DASHBOARD ═══
+function toggleClientMenu(){
+  const sidebar=document.querySelector('#page-dashboard .d-sidebar');
+  const button=document.querySelector('#page-dashboard .client-menu-toggle');
+  const open=sidebar.classList.toggle('mobile-open');
+  button.setAttribute('aria-expanded',String(open));
+  document.getElementById('d-sidebar-backdrop').classList.toggle('visible',open);
+}
+function closeClientMenu(){
+  document.querySelector('#page-dashboard .d-sidebar')?.classList.remove('mobile-open');
+  document.querySelector('#page-dashboard .client-menu-toggle')?.setAttribute('aria-expanded','false');
+  document.getElementById('d-sidebar-backdrop')?.classList.remove('visible');
+}
 function showDash(s){
   const target=document.getElementById('dash-'+s);
   if(!target) return;
@@ -2336,6 +2366,7 @@ function showDash(s){
     const handler=x.getAttribute('onclick')||'';
     x.classList.toggle('active',handler.includes("showDash('"+s+"')"));
   });
+  closeClientMenu();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
