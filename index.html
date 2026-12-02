@@ -113,11 +113,14 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
 #nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(7,9,26,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--bdr)}
 .nav-wrap{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 20px;max-width:1400px;margin:0 auto}
 .logo{font-family:'Sora',sans-serif;font-weight:800;font-size:1.4rem;background:linear-gradient(135deg,var(--blue),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer}
-.nav-center{display:flex;gap:.15rem;list-style:none}
+.nav-center{display:flex;flex:1;min-width:0;gap:.2rem;list-style:none;margin:0 1rem;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
+.nav-center::-webkit-scrollbar{display:none}
+.nav-center li{flex:0 0 auto}
 /* Sections temporarily hidden from the public nav (Section 1 request) — markup/JS kept intact for later re-enable. */
 .nav-hideable{display:none!important}
-.nav-center a{display:block;padding:.4rem .75rem;color:#e5edf7;font-size:.85rem;font-weight:600;text-decoration:none;border-radius:8px;cursor:pointer;transition:all .2s}
-.nav-center a:hover,.nav-center a.active{color:#ffffff;background:rgba(255,255,255,.14)}
+.nav-center a{display:block;padding:.48rem .55rem;color:#20364f;font-size:.76rem;line-height:1.25;font-weight:700;text-decoration:none;border-radius:8px;cursor:pointer;transition:all .2s}
+.nav-center a:hover,.nav-center a.active{color:#123f86;background:#eaf2ff}
+
 .nav-right{display:flex;gap:.75rem;align-items:center}
 @media(max-width:1024px){.nav-center{display:none}}
 
@@ -882,14 +885,23 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
  .digicafe-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
  @media(max-width:640px){.digicafe-slideshow{width:calc(100% - 20px);margin:10px auto 14px;border-radius:12px}.digicafe-slides{aspect-ratio:4/3;min-height:190px}.digicafe-slide img{object-fit:cover}.digicafe-arrow{width:34px;height:34px;font-size:16px}.digicafe-prev{left:8px}.digicafe-next{right:8px}}
  @media(prefers-reduced-motion:reduce){.digicafe-slide{transition:none}}
- </style>
+ /* Contrast and spacing fixes for the public navigation */
+#nav{background:rgba(255,255,255,.98);color:#172b45}
+.nav-wrap{gap:.35rem}
+.nav-center{align-items:center}
+.nav-center a{color:#20364f!important}
+.nav-center a:hover,.nav-center a.active{color:#123f86!important;background:#eaf2ff}
+.nav-right .btn-ghost{color:#173b63;border-color:#9aabbd}
+@media(min-width:1025px){.nav-center{margin:0 .5rem}.nav-center a{font-size:.73rem;padding:.42rem .42rem}}
+@media(max-width:1200px) and (min-width:1025px){.logo img{width:34px!important;height:34px!important}.logo strong{font-size:.98rem!important}.logo small{font-size:.45rem!important}.nav-center a{font-size:.68rem;padding:.38rem .3rem}}
+</style>
 </head>
 <body class="digicafe-public">
 <!-- DigiCafe branded homepage banner -->
 <section class="digicafe-home-banner digicafe-slideshow" aria-label="DigiCafe featured services" aria-roledescription="carousel">
  <div class="digicafe-slides">
   <a class="digicafe-slide is-active" href="https://vikashpathak-in.github.io/Digicafe/" onclick="showPage('services');return false" aria-label="Tax & GST Support"><img src="assets/digicafe-slideshow-1.svg" alt="DigiCafe: Tax & GST Support. ITR filing support, GST returns and TDS assistance" fetchpriority="high"><span class="digicafe-sr">Tax & GST Support</span></a>
-  <a class="digicafe-slide" href="https://vikashpathak-in.github.io/Digicafe/" onclick="showPage('services');return false" aria-label="Accounting That Adds Clarity"><img src="assets/digicafe-slideshow-2.svg" alt="DigiCafe: Accounting That Adds Clarity. Bookkeeping, reconciliations and finance operations" loading="lazy"><span class="digicafe-sr">Accounting That Adds Clarity</span></a>
+  <a class="digicafe-slide" href="https://vikashpathak-in.github.io/Digicafe/" onclick="showPage('services');return false" aria-label="Accounting That Adds Clarity"><img src="assets/digicafe-slideshow-2.svg" alt="DigiCafe: Accounting That Adds Clarity. Bookkeeping, reconciliations and finance operations" loading="eager"><span class="digicafe-sr">Accounting That Adds Clarity</span></a>
   <a class="digicafe-slide" href="https://vikashpathak-in.github.io/Digicafe/" onclick="showPage('digital');return false" aria-label="Business Compliance, Made Simpler"><img src="assets/digicafe-slideshow-3.svg" alt="DigiCafe: Business Compliance, Made Simpler. Practical support for company and business compliance" loading="lazy"><span class="digicafe-sr">Business Compliance, Made Simpler</span></a>
  </div>
  <button class="digicafe-arrow digicafe-prev" type="button" aria-label="Previous slide">&#10094;</button><button class="digicafe-arrow digicafe-next" type="button" aria-label="Next slide">&#10095;</button>
@@ -3238,7 +3250,7 @@ function closeDigiCafeTemplatePromo(){const el=document.getElementById('digicafe
 (function(){function launch(){let dismissed=false;try{dismissed=sessionStorage.getItem('dctp-dismissed')==='1'}catch(e){}if(dismissed)return;const showWhenFree=()=>{let oldOpen=false;try{oldOpen=!!document.querySelector('.dc-welcome-overlay.open')}catch(e){}if(oldOpen){setTimeout(showWhenFree,700);return}document.getElementById('digicafe-template-promo')?.classList.add('open')};setTimeout(showWhenFree,1200)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch);else launch();})();
 </script>
 <script id="digicafe-slideshow-script">
- (()=>{const root=document.querySelector('.digicafe-slideshow');if(!root)return;const slides=[...root.querySelectorAll('.digicafe-slide')],dots=[...root.querySelectorAll('.digicafe-dot')];let index=0,timer=null;const show=n=>{index=(n+slides.length)%slides.length;slides.forEach((el,i)=>el.classList.toggle('is-active',i===index));dots.forEach((el,i)=>{el.classList.toggle('is-active',i===index);el.setAttribute('aria-current',i===index?'true':'false')})};const stop=()=>{if(timer)clearInterval(timer);timer=null};const start=()=>{stop();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(index+1),5000)};root.querySelector('.digicafe-prev').addEventListener('click',()=>{show(index-1);start()});root.querySelector('.digicafe-next').addEventListener('click',()=>{show(index+1);start()});dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);start()}));root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);root.addEventListener('focusin',stop);root.addEventListener('focusout',start);let touchX=0;root.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX},{passive:true});root.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>45){show(index+(dx<0?1:-1));start()}},{passive:true});document.addEventListener('visibilitychange',()=>document.hidden?stop():start());start()})();
+ (()=>{const root=document.querySelector('.digicafe-slideshow');if(!root)return;const slides=[...root.querySelectorAll('.digicafe-slide')],dots=[...root.querySelectorAll('.digicafe-dot')];let index=0,timer=null;slides.forEach(slide=>{const img=slide.querySelector('img');if(img){img.loading='eager';img.decoding='async';}});const show=n=>{index=(n+slides.length)%slides.length;slides.forEach((el,i)=>el.classList.toggle('is-active',i===index));dots.forEach((el,i)=>{el.classList.toggle('is-active',i===index);el.setAttribute('aria-current',i===index?'true':'false')})};const stop=()=>{if(timer)clearInterval(timer);timer=null};const start=()=>{stop();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(index+1),5000)};root.querySelector('.digicafe-prev').addEventListener('click',()=>{show(index-1);start()});root.querySelector('.digicafe-next').addEventListener('click',()=>{show(index+1);start()});dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);start()}));root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);root.addEventListener('focusin',stop);root.addEventListener('focusout',start);let touchX=0;root.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX},{passive:true});root.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>45){show(index+(dx<0?1:-1));start()}},{passive:true});document.addEventListener('visibilitychange',()=>document.hidden?stop():start());start()})();
  </script>
 </body>
 </html>
