@@ -494,24 +494,9 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   };
 
   document.addEventListener('DOMContentLoaded', () => {
-    const alreadySubscribed = localStorage.getItem('digicafeNewsletterSubscribed') === '1';
-    const dismissedThisSession = sessionStorage.getItem('digicafeNewsletterDismissedSession') === '1';
-    if (!alreadySubscribed && !dismissedThisSession) {
-      setTimeout(() => {
-        const showWhenClear = () => {
-          if (localStorage.getItem('digicafeNewsletterSubscribed') === '1' ||
-              sessionStorage.getItem('digicafeNewsletterDismissedSession') === '1') return;
-          const otherPopupOpen = [...document.querySelectorAll('.dc-welcome-overlay.open, #digicafe-template-promo.open')]
-            .some(el => el.id !== 'newsletter-modal');
-          if (otherPopupOpen) { setTimeout(showWhenClear, 700); return; }
-          document.getElementById('newsletter-modal')?.classList.add('open');
-        };
-        showWhenClear();
-      }, 9000);
-    }
-    document.getElementById('newsletter-modal')?.addEventListener('click', event => {
-      if (event.target.id === 'newsletter-modal') window.closeNewsletterPopup(true);
-    });
+    // Newsletter signup is embedded in the single greeting popup.
+    // Do not launch a separate newsletter modal.
+    document.getElementById('newsletter-modal')?.classList.remove('open');
   });
 
   // Exposed so classic (non-module) scripts, like company-search.js, can read
