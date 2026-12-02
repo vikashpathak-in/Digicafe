@@ -745,7 +745,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
           const dt = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString('en-IN') : '—';
           const service = r.service || r.serviceName || r.category || 'Service Request';
           const status = r.status || 'Received';
-          const amount = Number(r.amount || r.totalAmount || 0);
+          const amount = Number(r.amount ?? r.totalAmount ?? r.price ?? 0);
           return `<tr><td>${escapeHtml(service)}</td><td>${dt}</td><td><span style="background:rgba(59,130,246,.15);color:var(--blue2);padding:.2rem .6rem;border-radius:4px;font-size:.8rem">${escapeHtml(status)}</span></td><td>${amount ? '₹'+amount.toLocaleString('en-IN') : '—'}</td></tr>`;
         }).join('');
       }
@@ -1082,6 +1082,16 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       showToast(customerEmail ? '✓ Document shared; customer email notification queued' : '✓ Document uploaded. No customer email is recorded for this request.');
     } catch(e) { showToast('⚠ Upload failed: ' + e.message); }
     finally { input.value=''; }
+  };
+
+  window._setRequestAmount = async function(id, value) {
+    if (!window._isAdmin) { showToast('⚠ Admin sign-in required'); return; }
+    const amount = value === '' ? null : Number(value);
+    if (amount !== null && (!Number.isFinite(amount) || amount < 0)) { showToast('Enter a valid amount'); return; }
+    try {
+      await updateDoc(doc(db, 'serviceRequests', id), { amount, amountUpdatedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      showToast(amount === null ? 'Amount cleared' : 'Service amount saved');
+    } catch (e) { showToast('Could not save amount: ' + e.message); }
   };
 
   window._updateRequestStatus = async function(id, status) {
@@ -2953,7 +2963,7 @@ window.renderAdminRequests = function(){
 
   if(list){
     if(!rows.length){
-      list.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--txt3);padding:2rem">No service requests yet.</td></tr>';
+      list.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--txt3);padding:2rem">No service requests yet.</td></tr>';
     } else {
       list.innerHTML = rows.map(r=>{
         const dt = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString('en-IN') : '—';
@@ -2964,6 +2974,7 @@ window.renderAdminRequests = function(){
           <td>${esc(r.category||'—')}<div style="font-size:.75rem;color:var(--txt3)">${esc(r.service||'')}</div></td>
           <td>${esc(r.urgency||'—')}</td>
           <td>${dt}</td>
+          <td><input type="number" min="0" step="0.01" value="${Number(r.amount||r.totalAmount||0)||''}" placeholder="Set amount" aria-label="Service amount" style="width:105px;padding:.35rem;border:1px solid var(--bdr);border-radius:6px" onchange="window._setRequestAmount('${r.id}',this.value)"></td>
           <td><select onchange="window._updateRequestStatus('${r.id}', this.value)" style="background:${statusBg(r.status)};color:${statusColor(r.status)};border:none;border-radius:4px;padding:.25rem .5rem;font-size:.8rem">${statusOpts}</select></td>
           <td><label class="btn btn-ghost btn-sm" style="cursor:pointer">Upload file<input type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" style="display:none" onchange="window._uploadClientDocument('${r.id}',this)"></label><div style="font-size:.72rem;color:var(--txt3)">${(Array.isArray(r.documents)?r.documents.length:0)} shared</div></td>
         </tr>`;
