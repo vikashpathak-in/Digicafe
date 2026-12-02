@@ -64,3 +64,39 @@ body.digicafe-public{
   .digicafe-public :is(.card,.panel,.glass){border-radius:14px}
   .digicafe-public :is(.btn,.button){max-width:100%;white-space:normal}
 }
+
+/* Readability pass: stronger contrast across public pages and customer dashboard */
+:root{
+  --bg:#f1f5fa;--bg2:#e7edf5;--bg3:#dbe4ef;--bg4:#f8faff;
+  --surf:#ffffff;--surf2:#f4f7fb;
+  --bdr:#c7d2df;--bdr2:#9aabc0;
+  --blue:#174ea6;--blue2:#123f86;--blue3:#102f55;
+  --txt:#101d2d;--txt2:#293b50;--txt3:#40536a;--txt4:#52677e;
+}
+body.digicafe-public{background:#f1f5fa!important;color:#101d2d!important}
+.digicafe-public :is(p,li,label,small,.muted,.note,.intro,.d-desc,.t-desc,.s-desc,.d-urole){color:#354860}
+.digicafe-public :is(.d-main,.d-content,.dash-layout){color:#101d2d}
+.digicafe-public .d-main{background:#f1f5fa}
+.digicafe-public .d-sidebar{background:#fff;border-right:1px solid #c7d2df}
+.digicafe-public .side-nav a{color:#293b50}
+.digicafe-public .side-nav a:hover,.digicafe-public .side-nav a.active{background:#e3edfc;color:#123f86}
+.digicafe-public .d-title,.digicafe-public .d-uname,.digicafe-public .kpi-val{color:#101d2d}
+.digicafe-public .glass,.digicafe-public .kpi,.digicafe-public .d-main .tools-grid>*,.digicafe-public .d-main table{background:#fff;color:#172b45;border-color:#c7d2df}
+.digicafe-public .d-main :is(input,select,textarea){background:#fff!important;color:#101d2d!important;border-color:#9aabc0!important}
+.digicafe-public .d-main :is(input,select,textarea)::placeholder{color:#64758a;opacity:1}
+.digicafe-public .d-main a:not(.btn){color:#174ea6}
+.digicafe-public .d-main .btn-primary{background:#10396f;color:#fff;border-color:#10396f}
+.dc-announcement-feature,.dc-announcement-card{
+  background:#fff;border:1px solid #c7d2df;border-radius:16px;padding:1.35rem 1.5rem;
+  box-shadow:0 8px 22px rgba(16,39,72,.07);color:#172b45;margin-bottom:1rem;
+}
+.dc-announcement-feature{border-left:5px solid #e0a800;background:linear-gradient(115deg,#fff 0%,#f1f6ff 100%)}
+.dc-announcement-kicker{display:inline-flex;align-items:center;gap:.45rem;color:#805900;font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.55rem}
+.dc-announcement-feature h3{font-size:1.18rem;color:#102f55;margin:0 0 .55rem}
+.dc-announcement-feature p,.dc-announcement-card p{color:#354860;line-height:1.65;margin:.4rem 0 1rem}
+.dc-announcement-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.dc-announcement-title{font-weight:800;color:#102f55}
+.dc-announcement-title i{color:#174ea6;margin-right:.4rem}
+.dc-announcement-date{font-size:.78rem;color:#52677e}
+.dc-announcement-empty{color:#40536a;background:#fff;border:1px dashed #9aabc0;border-radius:12px;padding:1rem}
+
