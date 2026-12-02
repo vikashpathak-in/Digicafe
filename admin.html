@@ -79,6 +79,8 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
 .admin-main{background:var(--bg);padding:2.5rem;overflow-y:auto}
 .admin-content{display:none}
 .admin-content.active{display:block}
+.admin-menu-toggle{display:none}
+.admin-sidebar-backdrop{display:none}
 
 .admin-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.5rem;margin-bottom:2.5rem}
 .admin-kpi{background:linear-gradient(135deg,var(--surf),rgba(59,130,246,0.03));border:1px solid var(--bdr);border-radius:var(--r2);padding:1.75rem;transition:all .3s}
@@ -97,7 +99,32 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
 #toast.error{border-left:4px solid #ef4444}
 #toast.info{border-left:4px solid #60a5fa}
 
-@media(max-width:1024px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{display:none}}
+@media(max-width:1024px){
+  .admin-layout{display:block;min-height:calc(100vh - 68px)}
+  .admin-menu-toggle{display:inline-flex}
+  .admin-sidebar{display:block;position:fixed;z-index:1200;left:0;top:68px;bottom:0;width:min(82vw,300px);height:auto;overflow-y:auto;transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 12px 35px rgba(0,0,0,.45)}
+  .admin-sidebar.mobile-open{transform:translateX(0)}
+  .admin-sidebar-backdrop.visible{display:block;position:fixed;inset:68px 0 0;z-index:1100;background:rgba(0,0,0,.55)}
+  .admin-main{padding:1.25rem;overflow:visible;min-width:0}
+  .admin-kpis{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.85rem}
+  .admin-kpi{padding:1.1rem}
+  .ak-val{font-size:1.7rem}
+  .table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  .login-card{margin:0 1rem;padding:1.5rem}
+}
+@media(max-width:480px){
+  .nav-wrap{padding:0 12px;height:60px}
+  #nav{min-height:60px}
+  .admin-sidebar{top:60px}
+  .admin-sidebar-backdrop.visible{inset:60px 0 0}
+  .admin-main{padding:1rem .75rem}
+  .s[style*="font-size:1.6rem"]{font-size:1.25rem!important;margin-bottom:1.25rem!important}
+  .admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-kpi{padding:.9rem}
+  .ak-label{font-size:.68rem}
+  .ak-val{font-size:1.45rem}
+  .btn{white-space:normal}
+}
 </style>
 </head>
 <body>
@@ -109,6 +136,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
       DigiCafe <span class="logo-badge">ADMIN</span>
     </div>
     <div style="flex:1"></div>
+    <button type="button" class="btn btn-ghost btn-sm admin-menu-toggle" id="admin-menu-toggle" onclick="toggleAdminMenu()" aria-label="Open dashboard menu" aria-expanded="false"><i class="fas fa-bars"></i> Menu</button>
     <button class="btn btn-primary btn-sm" id="logout-btn" style="display:none" onclick="adminSignOut()"><i class="fas fa-sign-out-alt"></i> Logout</button>
   </div>
 </nav>
@@ -170,6 +198,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
 <!-- ADMIN DASHBOARD -->
 <div class="page" id="page-admin">
   <div class="admin-layout">
+    <div class="admin-sidebar-backdrop" id="admin-sidebar-backdrop" onclick="closeAdminMenu()"></div>
     <!-- SIDEBAR -->
     <div class="admin-sidebar">
       <div style="font-weight:900;font-size:1.1rem;margin-bottom:2rem;color:var(--txt)">Admin Panel</div>
@@ -579,11 +608,24 @@ function goHome() {
   window.location.href = 'index.html';
 }
 
+function toggleAdminMenu() {
+  const sidebar = document.querySelector('.admin-sidebar');
+  const button = document.getElementById('admin-menu-toggle');
+  const open = sidebar.classList.toggle('mobile-open');
+  button.setAttribute('aria-expanded', String(open));
+  document.getElementById('admin-sidebar-backdrop').classList.toggle('visible', open);
+}
+function closeAdminMenu() {
+  document.querySelector('.admin-sidebar').classList.remove('mobile-open');
+  document.getElementById('admin-menu-toggle').setAttribute('aria-expanded', 'false');
+  document.getElementById('admin-sidebar-backdrop').classList.remove('visible');
+}
 function showAdminPage(section) {
   document.querySelectorAll('.admin-content').forEach(x => x.classList.remove('active'));
   document.getElementById('admin-' + section).classList.add('active');
   document.querySelectorAll('.admin-sidebar a').forEach(a => a.classList.remove('active'));
-  event.target.closest('a').classList.add('active');
+  if (typeof event !== 'undefined' && event.target) event.target.closest('a')?.classList.add('active');
+  closeAdminMenu();
   
   if(section === 'requests') {
     loadRequests();
