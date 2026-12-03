@@ -610,49 +610,14 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   const db = getFirestore(app);
   const storage = getStorage(app);
 
-  // Public monthly newsletter signup. Stores consent and subscriber preferences in Firestore.
-  // Email delivery is handled separately by a trusted server-side email provider.
-  window.subscribeNewsletter = async function(event, source) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const email = String(form.elements.email?.value || '').trim().toLowerCase();
-    const name = String(form.elements.name?.value || '').trim().slice(0,100);
-    const consent = Boolean(form.elements.consent?.checked);
-    const status = document.getElementById(source === 'popup' ? 'newsletter-popup-status' : 'newsletter-footer-status');
-    const button = form.querySelector('button[type="submit"]');
-    if (!email || !consent) { if(status) status.textContent = 'Please enter your email and agree to receive the newsletter.'; return false; }
-    if (button) { button.disabled = true; button.textContent = 'Subscribing…'; }
-    if (status) status.textContent = '';
-    try {
-      await addDoc(collection(db, 'newsletterSubscribers'), {
-        email, name, channel: 'email', frequency: 'monthly',
-        consent: true, consentText: 'DigiCafe monthly email newsletter',
-        consentSource: source, consentAt: serverTimestamp(),
-        status: 'subscribed', updatedAt: serverTimestamp()
-      });
-      form.reset();
-      if (status) status.textContent = 'Subscription saved. Thank you for subscribing to DigiCafe updates.';
-      localStorage.setItem('digicafeNewsletterSubscribed', '1');
-      sessionStorage.setItem('digicafeNewsletterDismissedSession', '1');
-      if (source === 'popup') setTimeout(() => window.closeNewsletterPopup(false), 1800);
-    } catch (error) {
-      console.error('Newsletter subscription failed:', error);
-      if (status) status.textContent = 'We could not save your subscription. Please try again later.';
-    } finally {
-      if (button) { button.disabled = false; button.textContent = source === 'popup' ? 'Subscribe to monthly updates' : 'Subscribe'; }
-    }
-    return false;
-  };
-
+  // Newsletter signups are collected through the official DigiCafe Google Form.
   window.closeNewsletterPopup = function(markDismissed = true) {
     document.getElementById('newsletter-modal')?.classList.remove('open');
     if (markDismissed) sessionStorage.setItem('digicafeNewsletterDismissedSession', '1');
   };
 
   document.addEventListener('DOMContentLoaded', () => {
-    // Show the subscription flash popup after the page loads, at most once per session.
-    if (!sessionStorage.getItem('digicafeNewsletterDismissedSession') &&
-        !localStorage.getItem('digicafeNewsletterSubscribed')) {
+    if (!sessionStorage.getItem('digicafeNewsletterDismissedSession')) {
       setTimeout(() => document.getElementById('newsletter-modal')?.classList.add('open'), 6500);
     }
   });
@@ -1322,7 +1287,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 <!-- DigiCafe subscriber announcement flash -->
 <div class="dc-subscribe-flash" id="dc-subscribe-flash" role="region" aria-label="DigiCafe subscription announcement">
   <p><strong>📢 Stay informed with DigiCafe.</strong> Get GST, tax, compliance reminders and useful business updates by email.</p>
-  <a class="dc-flash-cta" href="subscribe.html">Subscribe Now</a>
+  <a class="dc-flash-cta" href="https://docs.google.com/forms/d/e/1FAIpQLSdyM7LiMhgUIbCpg_vKSpROmeKMxAAb7suFR3wS67uplOCANA/viewform" target="_blank" rel="noopener noreferrer">Subscribe Now</a>
   <button class="dc-flash-close" type="button" aria-label="Dismiss announcement" onclick="document.getElementById('dc-subscribe-flash')?.remove()">&times;</button>
 </div>
 
@@ -2246,7 +2211,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     <div class="badge badge-teal" style="margin-bottom:1rem">DIGICAFE DAILY UPDATES</div>
     <h2 id="newsletter-modal-title" class="s" style="font-size:1.65rem;line-height:1.2;margin-bottom:.75rem">Stay informed. Stay compliant.</h2>
     <p style="color:var(--txt2);font-size:.92rem;margin-bottom:1.1rem">Get practical GST, Income Tax, TDS, MCA, accounting and business updates delivered to your inbox.</p>
-    <a class="btn btn-primary btn-full" href="subscribe.html">Go to subscription page</a>
+    <a class="btn btn-primary btn-full" href="https://docs.google.com/forms/d/e/1FAIpQLSdyM7LiMhgUIbCpg_vKSpROmeKMxAAb7suFR3wS67uplOCANA/viewform" target="_blank" rel="noopener noreferrer">Subscribe via Google Form</a>
     <button type="button" onclick="window.closeNewsletterPopup(true)" class="btn btn-ghost btn-full" style="margin-top:.65rem">Maybe later</button>
     <p style="font-size:.72rem;color:var(--txt3);margin-top:1rem">You choose whether to subscribe. Unsubscribe whenever you wish.</p>
   </div>
