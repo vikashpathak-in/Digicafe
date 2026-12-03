@@ -398,6 +398,10 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:60px 0 30px
 /* DigiCafe subscriber announcement strip */
 .dc-subscribe-flash{position:sticky;top:64px;z-index:950;display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;padding:.65rem 3rem .65rem 1rem;background:linear-gradient(100deg,#123f86,#08745f);color:#fff;text-align:center;box-shadow:0 3px 12px rgba(16,47,85,.16)}
 .dc-subscribe-flash p{margin:0;font-size:.84rem;line-height:1.45;color:#fff}
+body.digicafe-public #dc-subscribe-flash p,
+body.digicafe-public #dc-subscribe-flash p strong{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:0 1px 2px rgba(0,0,0,.28)!important}
+body.digicafe-public #dc-subscribe-flash p{font-weight:600!important;letter-spacing:.01em!important}
+body.digicafe-public #dc-subscribe-flash p strong{font-weight:800!important}
 .dc-subscribe-flash strong{font-weight:800}
 .dc-subscribe-flash .dc-flash-cta{display:inline-flex;align-items:center;justify-content:center;padding:.38rem .85rem;border-radius:7px;background:#fff;color:#123f86;font-size:.78rem;font-weight:800;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
 .dc-subscribe-flash .dc-flash-cta:hover{background:#eaf2ff}
