@@ -148,9 +148,9 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
 .dc-news-live i{font-size:.5rem;margin-right:.25rem}
 .dc-news-video h3,.dc-news-sources h3,.dc-news-official h3{font-size:1.05rem;margin-bottom:.35rem}
 .dc-news-video p,.dc-news-sources p{font-size:.8rem;color:var(--txt2);margin-bottom:.9rem}
-.dc-news-video .instagram-media{min-height:150px;overflow:hidden}
-.dc-news-video .btn{margin-top:.8rem}
-.dc-news-note{display:block;font-size:.7rem;color:var(--txt3);line-height:1.5;margin-top:.65rem}
+
+
+
 .dc-news-source-list{display:flex;flex-direction:column;gap:.25rem}
 .dc-news-source-list a{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem .6rem;border-radius:8px;text-decoration:none;color:var(--txt);border:1px solid transparent}
 .dc-news-source-list a:hover{background:var(--surf2);border-color:var(--bdr)}
@@ -159,7 +159,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
 .dc-news-official{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
 .dc-news-official h3{grid-column:1/-1}
 .dc-news-official a{font-size:.76rem;color:var(--blue2);text-decoration:none;padding:.45rem;background:var(--surf2);border-radius:7px}
-@media(max-width:980px){.dc-news-layout{grid-template-columns:1fr}.dc-news-sidebar{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.dc-news-video{grid-row:span 2}}
+@media(max-width:980px){.dc-news-layout{grid-template-columns:1fr}.dc-news-sidebar{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.dc-news-sidebar{display:flex}.news-grid{grid-template-columns:1fr}}
 .news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.1rem}
 .news-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:1.5rem;transition:all .3s;cursor:pointer}
@@ -1399,14 +1399,6 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         <div class="news-grid" id="news-full"></div>
       </main>
       <aside class="dc-news-sidebar">
-        <section class="dc-news-video glass">
-          <div class="dc-news-sidehead"><span class="badge badge-blue">FEATURED VIDEO</span><span class="dc-news-live"><i class="fas fa-circle"></i> Instagram</span></div>
-          <h3 class="s">Times of India</h3>
-          <p>Featured public posts and Reels from the Times of India. Instagram controls whether a profile or post can be embedded.</p>
-          <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/timesofindia/" data-instgrm-version="14" style="background:#fff;border:0;border-radius:12px;margin:0 auto;max-width:100%;min-width:0;width:100%;"></blockquote>
-          <a class="btn btn-primary btn-full" href="https://www.instagram.com/timesofindia/" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> Open Times of India on Instagram</a>
-          <small class="dc-news-note">If Instagram does not display an embedded profile, use the button to view its latest posts and videos.</small>
-        </section>
         <section class="dc-news-sources glass">
           <h3 class="s">News Channels</h3>
           <p>Follow trusted publishers for more coverage.</p>
@@ -2761,7 +2753,6 @@ function initRender(){
 
   renderNewsCats();
   fetchAutoNews(); // Task 5: populate/refresh automatic daily news (non-blocking)
-  loadTimesOfIndiaEmbed();
   renderDashboardServices(); // Section 4: Available DigiCafe Services grid
   if (window.renderClientAnnouncements) window.renderClientAnnouncements(); // Section 8
 }
@@ -2926,20 +2917,6 @@ async function fetchAutoNews(){
     }
   } catch (err) {
     console.warn('Automatic news fetch failed, keeping cached/static news:', err.message);
-  }
-}
-function loadTimesOfIndiaEmbed(){
-  const run = () => {
-    if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process();
-  };
-  if (window.instgrm && window.instgrm.Embeds) { run(); return; }
-  if (!document.querySelector('script[data-dc-instagram-embed]')) {
-    const script = document.createElement('script');
-    script.src = 'https://www.instagram.com/embed.js';
-    script.async = true;
-    script.dataset.dcInstagramEmbed = 'true';
-    script.onload = run;
-    document.body.appendChild(script);
   }
 }
 function filterNews(btn,cat){
