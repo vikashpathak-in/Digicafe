@@ -2290,20 +2290,19 @@ const news = [
 //   2. Auto-fetched daily updates (window._autoNews, via fetchAutoNews() below)
 //   3. Built-in static fallback list above, so the section is never empty.
 function getNewsData(){
-  const manual = (window._liveNews && window._liveNews.length) ? window._liveNews : [];
-  const auto = (window._autoNews && window._autoNews.length) ? window._autoNews : [];
-  if (manual.length || auto.length) {
-    const seen = new Set();
-    const combined = [...manual, ...auto].filter(n => {
-      const key = (n.title || '').trim().toLowerCase();
-      if (!key || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-    combined.sort((a, b) => (b._ts || 0) - (a._ts || 0));
-    return combined;
-  }
-  return news;
+  // Keep built-in articles available alongside live and automatically fetched news.
+  // Live/admin items take precedence when titles are duplicated.
+  const manual = Array.isArray(window._liveNews) ? window._liveNews : [];
+  const auto = Array.isArray(window._autoNews) ? window._autoNews : [];
+  const seen = new Set();
+  const combined = [...manual, ...auto, ...news].filter(n => {
+    const key = (n.title || '').trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  combined.sort((a, b) => (Number(b._ts) || 0) - (Number(a._ts) || 0));
+  return combined;
 }
 
 let allServices = [
@@ -2777,20 +2776,30 @@ function renderDashboardServices(){
 }
 function filterClientServices(value){renderDashboardServices();}
 
+let _activeNewsCategory = 'all';
+
 function renderNewsCats(){
-  const cats=[...new Set(getNewsData().map(n=>n.cat))];
+  const cats=[...new Set(getNewsData().map(n=>n.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const catCont=document.getElementById('news-cats');
-  if(catCont){
-    catCont.innerHTML='<button class="btn btn-primary btn-sm" onclick="filterNews(this,\'all\')" >All</button>'+cats.map(c=>`<button class="btn btn-ghost btn-sm" onclick="filterNews(this,'${c}')">${c}</button>`).join('');
-  }
+  if(!catCont) return;
+  if(_activeNewsCategory !== 'all' && !cats.includes(_activeNewsCategory)) _activeNewsCategory='all';
+  catCont.replaceChildren();
+  ['all', ...cats].forEach(cat=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='btn '+(_activeNewsCategory===cat?'btn-primary':'btn-ghost')+' btn-sm';
+    button.textContent=cat==='all'?'All':cat;
+    button.addEventListener('click',()=>filterNews(button,cat));
+    catCont.appendChild(button);
+  });
 }
 
 // Called by the Firebase module script whenever the live "news" collection
 // changes, so News updates on the site instantly without a page reload.
 window.renderAllNews = function(){
   const home=document.getElementById('news-home'); if(home) renderNews(home);
-  const full=document.getElementById('news-full'); if(full) renderNews(full);
   renderNewsCats();
+  const full=document.getElementById('news-full'); if(full) renderNews(full);
 };
 
 // ═══ AUTOMATIC DAILY NEWS ═══
@@ -2889,12 +2898,23 @@ async function fetchAutoNews(){
   }
 }
 function filterNews(btn,cat){
-  document.querySelectorAll('#news-cats button').forEach(b=>b.className='btn btn-ghost btn-sm');
-  btn.className='btn btn-primary btn-sm';
+  _activeNewsCategory=cat || 'all';
+  const catCont=document.getElementById('news-cats');
+  if(catCont){
+    catCont.querySelectorAll('button').forEach(b=>{
+      const active=b.textContent===(_activeNewsCategory==='all'?'All':_activeNewsCategory);
+      b.className='btn '+(active?'btn-primary':'btn-ghost')+' btn-sm';
+    });
+  }
   const cont=document.getElementById('news-full');
+  if(!cont) return;
   const data=getNewsData();
-  const filtered=cat==='all'?data:data.filter(n=>n.cat===cat);
-  cont.innerHTML=filtered.map(newsCardHtml).join('');
+  const filtered=_activeNewsCategory==='all'
+    ? data
+    : data.filter(n=>(n.cat || '').trim().toLowerCase()===_activeNewsCategory.trim().toLowerCase());
+  cont.innerHTML=filtered.length
+    ? filtered.map(newsCardHtml).join('')
+    : '<p class="dc-announcement-empty">No articles are available in this category yet. Choose All to see every article.</p>';
 }
 
 if(document.readyState==='loading'){
