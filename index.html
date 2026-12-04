@@ -756,7 +756,21 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       const apps=document.getElementById('client-applications-list');
       if(apps) apps.innerHTML=rows.length ? rows.map(r=>{const dt=r.createdAt?.toDate?r.createdAt.toDate().toLocaleDateString('en-IN'):'Date pending';return '<article class="glass" style="padding:1rem;border-radius:12px;margin:.7rem 0"><strong>'+escapeHtml(r.service||r.serviceName||r.category||'Service request')+'</strong><p style="color:var(--txt3);font-size:.85rem;margin-top:.35rem">Submitted: '+dt+' · Status: '+escapeHtml(r.status||'Received')+'</p></article>';}).join('') : '<div class="glass" style="padding:1.5rem;border-radius:12px"><strong>No applications yet</strong><p style="color:var(--txt2);margin:.5rem 0 1rem">Your requests will appear here after you apply for a DigiCafe service.</p><button class="btn btn-primary" type="button" onclick="showPage(\'services\')">Explore services</button></div>';
       const invoices=document.getElementById('client-invoices-list');
-      if(invoices){const billed=rows.filter(r=>Number(r.amount||r.totalAmount||r.paidAmount||r.amountPaid||0)>0);invoices.innerHTML=billed.length?billed.map(r=>'<article class="glass" style="padding:1rem;border-radius:12px;margin:.7rem 0"><strong>'+escapeHtml(r.service||r.serviceName||'DigiCafe service')+'</strong><p style="color:var(--txt2);margin-top:.4rem">Amount recorded: ₹'+Number(r.amount||r.totalAmount||r.paidAmount||r.amountPaid||0).toLocaleString('en-IN')+'</p></article>').join(''):'<div class="glass" style="padding:1.5rem;border-radius:12px"><strong>No invoices available</strong><p style="color:var(--txt2);margin-top:.5rem">Your bills will appear here when DigiCafe records an invoice.</p></div>';}
+      if(invoices){
+        const billed=rows.filter(r=>Number(r.amount||r.totalAmount||r.paidAmount||r.amountPaid||0)>0);
+        invoices.innerHTML=billed.length?billed.map(r=>{
+          const quoted=Number(r.amount??r.totalAmount??0);
+          const received=Number(r.paidAmount??r.amountPaid??0);
+          const balance=Math.max(quoted-received,0);
+          const paymentStatus=quoted<=0?'Amount pending':balance<=0?'Paid':received>0?'Partially paid':'Unpaid';
+          return '<article class="glass" style="padding:1rem;border-radius:12px;margin:.7rem 0"><strong>'+escapeHtml(r.service||r.serviceName||'DigiCafe service')+'</strong>'+
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.65rem;margin-top:.7rem">'+
+            '<div><small style="color:var(--txt3)">Quoted</small><div>₹'+quoted.toLocaleString('en-IN')+'</div></div>'+
+            '<div><small style="color:var(--txt3)">Paid</small><div>₹'+received.toLocaleString('en-IN')+'</div></div>'+
+            '<div><small style="color:var(--txt3)">Balance</small><div>₹'+balance.toLocaleString('en-IN')+'</div></div></div>'+
+            '<p style="color:var(--txt2);margin-top:.5rem;font-size:.85rem">Payment status: '+paymentStatus+'</p></article>';
+        }).join(''):'<div class="glass" style="padding:1.5rem;border-radius:12px"><strong>No invoices available</strong><p style="color:var(--txt2);margin-top:.5rem">Your bills will appear here when DigiCafe records an invoice.</p></div>';
+      }
       const welcome = document.querySelector('#dash-overview .d-title');
       if (welcome) welcome.textContent = 'Welcome, ' + ((window._currentFirebaseUser?.displayName || user.displayName || user.email || 'Client').split(' ')[0]) + '!';
     }, err => console.warn('Client requests load failed:', err));
@@ -3123,7 +3137,7 @@ window.updateAdminOverviewKpis = function(){
   const revenue = rows.reduce((sum,r)=>{
     const dt = r.createdAt?.toDate ? r.createdAt.toDate() : null;
     const inThisMonth = dt && dt.getMonth()===now.getMonth() && dt.getFullYear()===now.getFullYear();
-    return sum + (inThisMonth ? Number(r.amount||r.totalAmount||0) : 0);
+    return sum + (inThisMonth ? Number(r.paidAmount ?? r.amountPaid ?? 0) : 0);
   }, 0);
   const set=(id,val)=>{ const el=document.getElementById(id); if(el) el.textContent=val; };
   set('ak-pending', pending);
