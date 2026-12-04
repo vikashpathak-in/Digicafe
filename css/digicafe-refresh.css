@@ -108,3 +108,20 @@ body.digicafe-public{background:#f1f5fa!important;color:#101d2d!important}
 .digicafe-public .dc2-kicker{color:#b9dcff!important}
 .digicafe-public .dc2-trust{color:#d9e6f5!important}
 
+
+
+/* DigiCafe dark theme with readable white text */
+:root{--dc-navy:#07182e;--dc-blue:#2563eb;--dc-yellow:#f5c451;--dc-ink:#fff;--dc-muted:#f1f5f9;--dc-bg:#07111f;--dc-card:#101f33;--dc-line:#34465e}
+body.digicafe-public{background:#07111f!important;color:#fff!important}
+.digicafe-public :is(h1,h2,h3,h4,h5,h6,p,li,span,label,strong,b,small,.muted,.note,.intro,.eyebrow,.tag,.n-cat,.s-title,.s-desc,.s-price,.t-name,.t-desc,.n-title,.n-desc,.n-date){color:#fff!important}
+.digicafe-public :is(.card,.panel,.glass,.news-card,.tool-card,.course-card,.workspace,.callout,.note,.hero-card,.service-card,.feature-card,.svc-card,.service-modal-box,.dc-prompt-card,.dc-announcement-feature,.dc-announcement-card){background:#101f33!important;border-color:#34465e!important;color:#fff!important}
+.digicafe-public :is(.hero,.hero-section){background:linear-gradient(125deg,#0b2342 0%,#101f33 65%,#17263a 100%)!important}
+.digicafe-public :is(input,select,textarea){background:#0b1728!important;color:#fff!important;border:1px solid #52657e!important}
+.digicafe-public :is(input,select,textarea)::placeholder{color:#d1d9e4!important;opacity:1}
+.digicafe-public :is(button,.btn,.button,.btn-primary,.btn-secondary,.btn-ghost,.btn-outline){color:#fff!important}
+.digicafe-public .btn-primary,.digicafe-public .button,.digicafe-public .btn-success{background:#174ea6!important;border-color:#477ed0!important}
+.digicafe-public .btn-ghost,.digicafe-public .btn-outline,.digicafe-public .btn-secondary{background:#1b2d45!important;border-color:#64748b!important}
+.digicafe-public :is(table,th,td){background:#101f33!important;color:#fff!important;border-color:#34465e!important}
+.digicafe-public :is(.dc-news-source-list a,.dc-news-official a,.side-nav a,.admin-nav a){color:#fff!important}
+.digicafe-public .dc2-hero-copy h1 em{color:#c7e2ff!important}
+.digicafe-public .logo,.digicafe-public .brand{color:#fff!important}
