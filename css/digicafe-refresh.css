@@ -143,3 +143,11 @@ body.digicafe-public{background:#f5f8fc!important;color:#24364b!important}
 .digicafe-public .dc2-trust{color:#e1ecf8!important}
 .digicafe-public footer,.digicafe-public .footer,.digicafe-public .foot{background:#173b65!important;color:#e7f0fa!important}
 .digicafe-public footer :is(a,span,p),.digicafe-public .footer :is(a,span,p),.digicafe-public .foot :is(a,span,p){color:#e7f0fa!important}
+
+
+/* Final text contrast guard for the light theme */
+.digicafe-public :is(.card,.panel,.glass,.news-card,.tool-card,.course-card,.workspace,.callout,.service-card,.feature-card,.svc-card,.service-modal-box,.dc-prompt-card,.dc-announcement-card,.kpi) :is(p,li,label,small,span,div){color:#40536a}
+.digicafe-public :is(.card,.panel,.glass,.news-card,.tool-card,.course-card,.workspace,.callout,.service-card,.feature-card,.svc-card,.service-modal-box,.dc-prompt-card,.dc-announcement-card,.kpi) :is(h1,h2,h3,h4,h5,h6,strong,b,.title,.name){color:#173b65}
+.digicafe-public :is(input,select,textarea){color:#24364b!important}
+.digicafe-public :is(input,select,textarea)::placeholder{color:#718198!important}
+.digicafe-public :is(.btn-primary,.button,.btn-success,.dc2-hero-copy) :is(span,strong,i){color:inherit}
