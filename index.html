@@ -958,6 +958,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       rows.sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
       window._adminRequests = rows;
       if (window.renderAdminRequests) window.renderAdminRequests();
+      if (window.renderAdminPayments) window.renderAdminPayments();
       if (window.updateAdminOverviewKpis) window.updateAdminOverviewKpis();
     }, err => console.warn('Admin requests sync unavailable:', err.message));
 
@@ -1095,6 +1096,16 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       await updateDoc(doc(db, 'serviceRequests', id), { amount, amountUpdatedAt: serverTimestamp(), updatedAt: serverTimestamp() });
       showToast(amount === null ? 'Amount cleared' : 'Service amount saved');
     } catch (e) { showToast('Could not save amount: ' + e.message); }
+  };
+
+  window._setRequestPaidAmount = async function(id, value) {
+    if (!window._isAdmin) { showToast('⚠ Admin sign-in required'); return; }
+    const paidAmount = value === '' ? 0 : Number(value);
+    if (!Number.isFinite(paidAmount) || paidAmount < 0) { showToast('Enter a valid payment amount'); return; }
+    try {
+      await updateDoc(doc(db, 'serviceRequests', id), { paidAmount, paymentUpdatedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      showToast('Amount received saved');
+    } catch (e) { showToast('Could not save amount received: ' + e.message); }
   };
 
   window._updateRequestStatus = async function(id, status) {
@@ -2062,7 +2073,29 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         </div>
       </div>
       <div class="admin-content" id="admin-services"><p style="padding:2rem;color:var(--txt2)">Service management here...</p></div>
-      <div class="admin-content" id="admin-payments"><p style="padding:2rem;color:var(--txt2)">Payment analytics here...</p></div>
+      <div class="admin-content" id="admin-payments">
+        <div class="d-title">Payment Management</div>
+        <p style="color:var(--txt2);margin-bottom:1.25rem">Review quoted fees, payments received and outstanding balances for every service request. Changes are saved to the existing Firebase service request record.</p>
+        <div id="payments-admin-gate" class="glass" style="padding:2rem;border-radius:var(--r2);text-align:center;max-width:460px">
+          <p style="color:var(--txt2);margin-bottom:1rem"><i class="fas fa-lock"></i> Sign in with the DigiCafe admin Google account to manage payments.</p>
+          <button type="button" class="btn btn-primary" onclick="signInWithGoogle()"><i class="fab fa-google"></i> Sign in with Google</button>
+        </div>
+        <div id="payments-admin-panel" class="hidden">
+          <div class="grid-4" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.25rem">
+            <div class="glass" style="padding:1rem;border-radius:12px"><div style="color:var(--txt3);font-size:.8rem">Total Quoted</div><strong id="payment-total-quoted" class="s" style="font-size:1.35rem">₹0</strong></div>
+            <div class="glass" style="padding:1rem;border-radius:12px"><div style="color:var(--txt3);font-size:.8rem">Amount Received</div><strong id="payment-total-received" class="s" style="font-size:1.35rem">₹0</strong></div>
+            <div class="glass" style="padding:1rem;border-radius:12px"><div style="color:var(--txt3);font-size:.8rem">Outstanding</div><strong id="payment-total-balance" class="s" style="font-size:1.35rem">₹0</strong></div>
+            <div class="glass" style="padding:1rem;border-radius:12px"><div style="color:var(--txt3);font-size:.8rem">Unpaid / Part-paid</div><strong id="payment-pending-count" class="s" style="font-size:1.35rem">0</strong></div>
+          </div>
+          <div class="glass" style="padding:1rem;border-radius:var(--r2);overflow-x:auto">
+            <table class="table" style="min-width:980px">
+              <thead><tr><th>Customer</th><th>Service</th><th>Quoted Amount (₹)</th><th>Amount Received (₹)</th><th>Balance (₹)</th><th>Payment Status</th><th>Request Status</th></tr></thead>
+              <tbody id="admin-payments-list"><tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--txt3)">No service requests yet.</td></tr></tbody>
+            </table>
+          </div>
+          <p style="color:var(--txt3);font-size:.78rem;margin-top:.75rem">Enter amounts in INR. Balance and payment status are calculated automatically. Only authorised admin users should update payment records.</p>
+        </div>
+      </div>
       <div class="admin-content" id="admin-requests">
         <div class="d-title">Service Requests</div>
         <p style="color:var(--txt2);margin-bottom:1.5rem">Every request submitted from the Digital Assistance Centre appears here in real time, linked to the client's account when they were logged in.</p>
@@ -2076,7 +2109,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         <!-- Shown only when signed in as the admin account -->
         <div id="requests-admin-panel" class="hidden">
           <table class="table">
-            <thead><tr><th>Client</th><th>Contact</th><th>Category / Service</th><th>Urgency</th><th>Date</th><th>Status</th><th>Documents</th></tr></thead>
+            <thead><tr><th>Client</th><th>Contact</th><th>Category / Service</th><th>Urgency</th><th>Date</th><th>Quoted Amount (₹)</th><th>Status</th><th>Documents</th></tr></thead>
             <tbody id="admin-requests-list"></tbody>
           </table>
         </div>
@@ -3040,6 +3073,46 @@ window.renderAdminRequests = function(){
       }).join('');
     }
   }
+};
+
+window.renderAdminPayments = function(){
+  const gate = document.getElementById('payments-admin-gate');
+  const panel = document.getElementById('payments-admin-panel');
+  const list = document.getElementById('admin-payments-list');
+  if (!gate || !panel || !list) return;
+  const isAdmin = !!window._isAdmin;
+  gate.classList.toggle('hidden', isAdmin);
+  panel.classList.toggle('hidden', !isAdmin);
+  if (!isAdmin) return;
+  const rows = window._adminRequests || [];
+  const money = value => '₹' + Number(value || 0).toLocaleString('en-IN', {maximumFractionDigits:2});
+  const totalQuoted = rows.reduce((sum,r)=>sum+Number(r.amount ?? r.totalAmount ?? 0),0);
+  const totalReceived = rows.reduce((sum,r)=>sum+Number(r.paidAmount ?? r.amountPaid ?? 0),0);
+  const totalBalance = rows.reduce((sum,r)=>sum+Math.max(Number(r.amount ?? r.totalAmount ?? 0)-Number(r.paidAmount ?? r.amountPaid ?? 0),0),0);
+  const pendingCount = rows.filter(r=>Number(r.amount ?? r.totalAmount ?? 0)>Number(r.paidAmount ?? r.amountPaid ?? 0)).length;
+  const setText = (id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  setText('payment-total-quoted',money(totalQuoted));
+  setText('payment-total-received',money(totalReceived));
+  setText('payment-total-balance',money(totalBalance));
+  setText('payment-pending-count',String(pendingCount));
+  if (!rows.length) {
+    list.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--txt3)">No service requests yet.</td></tr>';
+    return;
+  }
+  list.innerHTML = rows.map(r=>{
+    const quoted = Number(r.amount ?? r.totalAmount ?? 0);
+    const received = Number(r.paidAmount ?? r.amountPaid ?? 0);
+    const balance = Math.max(quoted-received,0);
+    const paymentStatus = quoted<=0 ? 'Not Set' : balance<=0 ? 'Paid' : received>0 ? 'Partially Paid' : 'Unpaid';
+    const status = r.status || 'Received';
+    return '<tr><td>'+escapeHtml(r.name||'—')+(r.userEmail?'<div style="font-size:.75rem;color:var(--txt3)">'+escapeHtml(r.userEmail)+'</div>':'')+'</td>'+
+      '<td>'+escapeHtml(r.service||r.serviceName||r.category||'—')+'</td>'+
+      '<td><input type="number" min="0" step="0.01" value="'+(quoted||'')+'" placeholder="0.00" aria-label="Quoted amount" style="width:125px;padding:.4rem;border:1px solid var(--bdr);border-radius:6px;background:var(--surf);color:var(--txt)" onchange="window._setRequestAmount(\''+escapeHtml(r.id)+'\',this.value)"></td>'+
+      '<td><input type="number" min="0" step="0.01" value="'+(received||'')+'" placeholder="0.00" aria-label="Amount received" style="width:125px;padding:.4rem;border:1px solid var(--bdr);border-radius:6px;background:var(--surf);color:var(--txt)" onchange="window._setRequestPaidAmount(\''+escapeHtml(r.id)+'\',this.value)"></td>'+
+      '<td>'+money(balance)+'</td>'+
+      '<td><span class="badge '+(paymentStatus==='Paid'?'badge-teal':'badge-blue')+'">'+paymentStatus+'</span></td>'+
+      '<td>'+escapeHtml(status)+'</td></tr>';
+  }).join('');
 };
 
 window.updateAdminOverviewKpis = function(){
