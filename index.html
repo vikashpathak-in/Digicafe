@@ -2844,7 +2844,7 @@ function renderSliderCards(){
       <div class="s-desc">${s.desc}</div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.5rem">
         <span class="s-price">${s.price}</span>
-        <span style="font-size:.78rem;color:var(--blue2)">View details →</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation();openServiceModal(${s._idx})">Online Request</button>
       </div>
     </div>
   `).join('');
