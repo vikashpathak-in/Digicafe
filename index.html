@@ -1011,7 +1011,8 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       const rows = [];
       snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
       rows.sort((a,b) => String(b.serviceDate || '').localeCompare(String(a.serviceDate || '')));
-      window._adminClients = rows;
+      window._adminServiceClients = rows;
+      window._adminClients = [...rows, ...(window._adminNewsletterSubscribers || [])];
       if (window.renderAdminClients) window.renderAdminClients();
     }, err => {
       console.warn('Admin clients sync unavailable:', err.message);
@@ -1023,7 +1024,8 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     const _newsletterUnsub = onSnapshot(collection(db, 'newsletterSubscribers'), (snap) => {
       const subscribers = [];
       snap.forEach(d => subscribers.push({ id:d.id, ...d.data(), customerId:d.id, service:'Newsletter Subscriber', status:'Subscribed', customerType:'Newsletter Subscriber' }));
-      const serviceClients = (window._adminClients || []).filter(c => c.source !== 'Newsletter Website');
+      window._adminNewsletterSubscribers = subscribers;
+      const serviceClients = window._adminServiceClients || [];
       window._adminClients = [...serviceClients, ...subscribers];
       if (window.renderAdminClients) window.renderAdminClients();
     }, err => console.warn('Newsletter subscriber sync unavailable:', err.message));
