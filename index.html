@@ -2078,6 +2078,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem">
           <input id="admin-client-search" type="search" placeholder="Search customer, phone or service" oninput="renderAdminClients()" style="max-width:360px;padding:.7rem .9rem;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt)">
           <span id="admin-client-count" style="color:var(--txt3);font-size:.85rem">Loading customers…</span>
+          <button type="button" onclick="window.importCustomerMasterRecords()" style="padding:.7rem 1rem;border:0;border-radius:8px;background:var(--primary,#173b63);color:#fff;cursor:pointer">Import Customer Master (6)</button>
         </div>
         <div class="glass" style="padding:1rem;border-radius:var(--r2);overflow-x:auto">
           <table class="table" style="min-width:850px">
@@ -3017,7 +3018,7 @@ window.renderAdminClients = function(){
   const rows = all.filter(c => [c.name,c.mobile,c.email,c.service,c.status,c.notes,c.property].some(v=>String(v||'').toLowerCase().includes(term)));
   if (count) count.textContent = rows.length + ' of ' + all.length + ' customers';
   if (!rows.length) { body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--txt3)">'+(all.length?'No matching customers.':'No customer records yet.')+'</td></tr>'; return; }
-  const statuses = ['Draft Prepared','In Progress','Completed','Pending Confirmation'];
+  const statuses = ['Newsletter Subscriber','Draft Prepared','In Progress','Completed','Pending Confirmation'];
   body.innerHTML = rows.map(c => {
     const options = statuses.map(st=>'<option value="'+esc(st)+'" '+(c.status===st?'selected':'')+'>'+esc(st)+'</option>').join('');
     const notes = [c.property,c.notes].filter(Boolean).join(' · ');
@@ -3028,6 +3029,57 @@ window._updateClientStatus = async function(id,status){
   if(!window._isAdmin) { showToast('⚠ Admin sign-in required'); return; }
   try { await updateDoc(doc(db,'clients',id),{status,updatedAt:serverTimestamp()}); showToast('✓ Customer status updated'); }
   catch(e) { showToast('⚠ Could not update customer: '+e.message); }
+};
+
+// Import the six Customer Master entries using stable Customer IDs.
+// Existing records are preserved; matching IDs or email addresses are skipped.
+window.importCustomerMasterRecords = async function(){
+  if (!window._isAdmin || !auth.currentUser) { showToast('⚠ Admin sign-in required'); return; }
+  const records = [
+    { customerId:'DC-0001', registrationDate:'04/11/2026', name:'NEHA KUMARI', email:'EMAIL.NEHAPATHAK@GMAIL.COM' },
+    { customerId:'DC-0002', registrationDate:'04/11/2026', name:'VIKAS PATHAK', email:'email.vikaspathak@gmail.com' },
+    { customerId:'DC-0003', registrationDate:'03/12/2026', name:'Neha Kumari', email:'nehapathak18131@gmail.com' },
+    { customerId:'DC-0004', registrationDate:'03/12/2026', name:'shrawan kumar pathak', email:'shrawankumar.pathak@gmail.com' },
+    { customerId:'DC-0005', registrationDate:'03/12/2026', name:'Meena Pathak', email:'email.meenapathak@gmail.com' },
+    { customerId:'DC-0006', registrationDate:'04/12/2026', name:'Ashish Kumar Sinha', email:'Ashishsinha429@gmail.com' }
+  ];
+  const current = window._adminClients || [];
+  const existingIds = new Set(current.map(x=>String(x.customerId || x.id || '').toLowerCase()));
+  const existingEmails = new Set(current.map(x=>String(x.email || '').trim().toLowerCase()).filter(Boolean));
+  const pending = records.filter(x=>!existingIds.has(x.customerId.toLowerCase()) && !existingEmails.has(x.email.toLowerCase()));
+  if (!pending.length) { showToast('✓ All six Customer Master records are already present or matched.'); return; }
+  if (!confirm('Import '+pending.length+' new Customer Master record(s) into DigiCafe CRM? Existing customer records will not be overwritten.')) return;
+  let imported=0, failed=0;
+  for (const x of pending) {
+    try {
+      await setDoc(doc(db,'clients',x.customerId), {
+        customerId:x.customerId,
+        registrationDate:x.registrationDate,
+        name:x.name,
+        email:x.email,
+        mobile:'',
+        customerType:'Newsletter Subscriber',
+        service:'Newsletter Subscriber',
+        serviceDate:'',
+        consentStatus:'Consented',
+        status:'Newsletter Subscriber',
+        customerStatus:'Newsletter Subscriber',
+        notes:'Imported from Customer Master. No service history supplied.',
+        consentDate:'',
+        consentSource:'',
+        lastEmailDate:'',
+        nextFollowUpDate:'',
+        emailStatus:'',
+        source:'Customer Master',
+        updatedAt:serverTimestamp()
+      }, {merge:true});
+      imported++;
+    } catch(e) {
+      failed++;
+      console.error('Customer Master import failed for '+x.customerId, e);
+    }
+  }
+  showToast('Customer Master import finished: '+imported+' imported, '+failed+' failed. Refreshing CRM…');
 };
 
 // ═══ ADMIN: SERVICE REQUESTS PANEL (Firestore-backed, admin-only) ═══
