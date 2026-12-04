@@ -627,6 +627,10 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   window.db = db;
   window.fsCollection = collection;
   window.fsGetDocs = getDocs;
+  window.fsDoc = doc;
+  window.fsSetDoc = setDoc;
+  window.fsServerTimestamp = serverTimestamp;
+  window._firebaseAuth = auth;
 
   // Shared HTML-escaping helper (also exposed as window.escapeHtml for the classic script).
   function escapeHtml(str){
@@ -3034,7 +3038,10 @@ window._updateClientStatus = async function(id,status){
 // Import the six Customer Master entries using stable Customer IDs.
 // Existing records are preserved; matching IDs or email addresses are skipped.
 window.importCustomerMasterRecords = async function(){
-  if (!window._isAdmin || !auth.currentUser) { showToast('⚠ Admin sign-in required'); return; }
+  if (!window._isAdmin || !window._currentFirebaseUser || !window._firebaseAuth?.currentUser) {
+    showToast('⚠ Please sign in with digicafe.admin@gmail.com and reload the CRM.');
+    return;
+  }
   const records = [
     { customerId:'DC-0001', registrationDate:'04/11/2026', name:'NEHA KUMARI', email:'EMAIL.NEHAPATHAK@GMAIL.COM' },
     { customerId:'DC-0002', registrationDate:'04/11/2026', name:'VIKAS PATHAK', email:'email.vikaspathak@gmail.com' },
@@ -3052,26 +3059,13 @@ window.importCustomerMasterRecords = async function(){
   let imported=0, failed=0;
   for (const x of pending) {
     try {
-      await setDoc(doc(db,'clients',x.customerId), {
-        customerId:x.customerId,
-        registrationDate:x.registrationDate,
-        name:x.name,
-        email:x.email,
-        mobile:'',
-        customerType:'Newsletter Subscriber',
-        service:'Newsletter Subscriber',
-        serviceDate:'',
-        consentStatus:'Consented',
-        status:'Newsletter Subscriber',
-        customerStatus:'Newsletter Subscriber',
+      await window.fsSetDoc(window.fsDoc(window.db,'clients',x.customerId), {
+        customerId:x.customerId, registrationDate:x.registrationDate, name:x.name, email:x.email,
+        mobile:'', customerType:'Newsletter Subscriber', service:'Newsletter Subscriber', serviceDate:'',
+        consentStatus:'Consented', status:'Newsletter Subscriber', customerStatus:'Newsletter Subscriber',
         notes:'Imported from Customer Master. No service history supplied.',
-        consentDate:'',
-        consentSource:'',
-        lastEmailDate:'',
-        nextFollowUpDate:'',
-        emailStatus:'',
-        source:'Customer Master',
-        updatedAt:serverTimestamp()
+        consentDate:'', consentSource:'', lastEmailDate:'', nextFollowUpDate:'', emailStatus:'',
+        source:'Customer Master', updatedAt:window.fsServerTimestamp()
       }, {merge:true});
       imported++;
     } catch(e) {
@@ -3079,7 +3073,7 @@ window.importCustomerMasterRecords = async function(){
       console.error('Customer Master import failed for '+x.customerId, e);
     }
   }
-  showToast('Customer Master import finished: '+imported+' imported, '+failed+' failed. Refreshing CRM…');
+  showToast('Customer Master import finished: '+imported+' imported, '+failed+' failed. CRM will refresh automatically.');
 };
 
 // ═══ ADMIN: SERVICE REQUESTS PANEL (Firestore-backed, admin-only) ═══
