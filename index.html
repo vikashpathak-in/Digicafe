@@ -1292,6 +1292,41 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
  #page-dashboard.active .d-sidebar{position:fixed}
  #page-dashboard.active .d-main{min-height:0}
 }
+/* Customer login dashboard: keep navigation and selected content side by side */
+@media(min-width:561px){
+  #page-dashboard.active .dash-layout{
+    display:grid!important;
+    grid-template-columns:220px minmax(0,1fr)!important;
+    align-items:stretch!important;
+    min-height:calc(100vh - 64px)!important;
+    height:auto!important;
+  }
+  #page-dashboard.active .d-sidebar{
+    display:block!important;
+    position:relative!important;
+    top:auto!important;
+    left:auto!important;
+    bottom:auto!important;
+    width:auto!important;
+    height:auto!important;
+    min-height:calc(100vh - 64px)!important;
+    transform:none!important;
+    overflow:visible!important;
+  }
+  #page-dashboard.active .d-main{
+    display:block!important;
+    grid-column:2!important;
+    grid-row:1!important;
+    min-width:0!important;
+    min-height:calc(100vh - 64px)!important;
+    overflow:visible!important;
+  }
+  #page-dashboard.active .d-sidebar-backdrop{display:none!important}
+}
+@media(max-width:560px){
+  #page-dashboard.active .dash-layout{display:block!important}
+  #page-dashboard.active .d-main{display:block!important}
+}
 </style>
 <style id="digicafe-navigation-fixes">/* Contrast and spacing fixes for the public navigation */
 #nav{background:rgba(255,255,255,.98);color:#172b45}
