@@ -2747,7 +2747,7 @@ function renderServices(cont){
       <div class="s-desc">${s.desc}</div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.5rem">
         <span class="s-price">${s.price}</span>
-        <span style="font-size:.78rem;color:var(--blue2)">View details →</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation();openServiceModal(${i})">Online Request</button>
       </div>
     </div>
   `).join('');
@@ -2761,16 +2761,16 @@ function openServiceModal(i){
   document.getElementById('sm-category').textContent = s.category;
   document.getElementById('sm-desc').textContent = s.desc;
   document.getElementById('sm-price').textContent = s.price + ' · ' + s.statLabel;
-  document.getElementById('sm-docs').innerHTML = (s.docs||[]).map(d=>`<li>${d}</li>`).join('');
+  document.getElementById('sm-docs').innerHTML = (s.docs||[]).map(d=>`<li>${d}</li>`).join('') + '<li>Final document requirements may vary depending on your case.</li>';
   const currentUser = window._firebaseAuth?.currentUser || window._currentFirebaseUser;
   const nameField = document.getElementById('sm-booking-name');
   const emailField = document.getElementById('sm-booking-email');
   if(nameField) nameField.value = currentUser?.displayName || '';
   if(emailField) emailField.value = currentUser?.email || '';
   const bookingStatus = document.getElementById('sm-booking-status');
-  if(bookingStatus) bookingStatus.textContent = currentUser ? 'Your request will be linked to your signed-in customer account.' : 'Sign in to your DigiCafe customer account before booking.';
+  if(bookingStatus) bookingStatus.textContent = 'Submit your request online. You do not need to sign in.';
   const bookingButton = document.getElementById('sm-booking-submit');
-  if(bookingButton) bookingButton.disabled = !currentUser;
+  if(bookingButton) { bookingButton.disabled = false; bookingButton.textContent = 'Submit Online Request'; }
   const portalWrap = document.getElementById('sm-portal-wrap');
   if(s.portalUrl){
     portalWrap.innerHTML = `<a href="${s.portalUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">🔗 ${s.portalLabel} <i class="fas fa-arrow-up-right-from-square"></i></a>`;
@@ -2790,20 +2790,19 @@ window.submitPortalServiceBooking = async function(event){
   const notes = document.getElementById('sm-booking-notes')?.value.trim() || '';
   const status = document.getElementById('sm-booking-status');
   const button = document.getElementById('sm-booking-submit');
-  if(!user){ if(status) status.textContent='Please sign in to your DigiCafe customer account to book.'; return false; }
   if(!name || !email || !mobile){ if(status) status.textContent='Please enter your name, email and mobile number.'; return false; }
   if(button){button.disabled=true;button.textContent='Submitting…';}
   try{
     if(typeof window.saveServiceRequest!=='function') throw new Error('Booking service is temporarily unavailable. Please try again.');
-    const requestId=await window.saveServiceRequest({name,email,mobile,category,service:serviceName,urgency:'Normal',notes,bookingSource:'Customer Portal'});
+    const requestId=await window.saveServiceRequest({name,email,mobile,category,service:serviceName,urgency:'Normal',notes,bookingSource:'Website Online Request'});
     if(status) status.textContent='Booking request submitted. Reference: '+requestId;
     document.getElementById('sm-booking-form')?.reset();
     if(window.loadClientDashboard) window.loadClientDashboard(user);
     showToast('✓ Booking request sent to DigiCafe. Reference: '+requestId);
   }catch(error){
     console.error('Portal booking failed:',error);
-    if(status) status.textContent='Could not submit your booking. Please try again or use WhatsApp.';
-  }finally{if(button){button.disabled=false;button.textContent='Submit Booking Request';}}
+    if(status) status.textContent='Could not submit your request. Please try again. WhatsApp is available for assistance only.';
+  }finally{if(button){button.disabled=false;button.textContent='Submit Online Request';}}
   return false;
 };
 
@@ -2858,18 +2857,30 @@ function scrollSvcSlider(dir){
 }
 
 function renderAI(cont){
-  cont.innerHTML=aiTools.map(a=>{
-    const message='Hi DigiCafe, I would like assistance with: '+a.service+'. Please share the process, required documents and charges.';
-    const href='https://wa.me/918539979271?text='+encodeURIComponent(message);
-    return `
-      <article class="tool-card" style="display:flex;flex-direction:column;align-items:center;gap:.55rem">
-        <div class="t-icon">${a.icon}</div>
-        <div class="t-name">${a.name}</div>
-        <div class="t-desc" style="flex:1">${a.desc}</div>
-        <a class="btn btn-primary btn-sm" href="${href}" target="_blank" rel="noopener" style="margin-top:.6rem"><i class="fab fa-whatsapp"></i> Request Assistance</a>
-      </article>
-    `;
-  }).join('');
+  cont.innerHTML=aiTools.map((a,i)=>`
+    <article class="tool-card" style="display:flex;flex-direction:column;align-items:center;gap:.55rem">
+      <div class="t-icon">${a.icon}</div><div class="t-name">${a.name}</div>
+      <div class="t-desc" style="flex:1">${a.desc}</div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openAIServiceRequest(${i})" style="margin-top:.6rem">Online Request</button>
+      <a class="btn btn-ghost btn-sm" href="https://wa.me/918539979271?text=${encodeURIComponent('Hi DigiCafe, I have a question about '+a.service+'.')}" target="_blank" rel="noopener">WhatsApp for Assistance</a>
+    </article>
+  `).join('');
+}
+function openAIServiceRequest(i){
+  const a=aiTools[i]; if(!a)return;
+  document.getElementById('sm-icon').textContent='🧾';
+  document.getElementById('sm-name').textContent=a.service;
+  document.getElementById('sm-category').textContent='AI Tools & Assistance';
+  document.getElementById('sm-desc').textContent=a.desc;
+  document.getElementById('sm-price').textContent='Request a Quote · Online Request';
+  document.getElementById('sm-docs').innerHTML='<li>Share relevant records or details related to your query.</li><li>Final document requirements may vary depending on your case.</li>';
+  const user=window._firebaseAuth?.currentUser||window._currentFirebaseUser;
+  document.getElementById('sm-booking-name').value=user?.displayName||'';
+  document.getElementById('sm-booking-email').value=user?.email||'';
+  document.getElementById('sm-booking-status').textContent='Submit your request online. You do not need to sign in.';
+  const button=document.getElementById('sm-booking-submit');if(button){button.disabled=false;button.textContent='Submit Online Request';}
+  document.getElementById('sm-portal-wrap').innerHTML='<span>DigiCafe will review your request and contact you with the next steps.</span>';
+  document.getElementById('service-modal').classList.add('open');
 }
 
 function renderCourses(cont){
@@ -3690,15 +3701,15 @@ function sendRequestOnWhatsApp(){
       <div id="sm-portal-wrap"></div>
     </div>
     <div id="sm-booking-form-wrap" style="border-top:1px solid var(--bdr);padding-top:1rem;margin-top:1rem">
-<h4 style="margin-bottom:.75rem">Book this service from your DigiCafe Portal</h4>
+<h4 style="margin-bottom:.75rem">Submit an Online Service Request</h4>
 <form id="sm-booking-form" onsubmit="return window.submitPortalServiceBooking(event)">
 <label for="sm-booking-name">Your name</label><input id="sm-booking-name" required maxlength="100" autocomplete="name" style="width:100%;padding:.7rem;margin:.3rem 0 .7rem;border:1px solid var(--bdr);border-radius:8px">
 <label for="sm-booking-email">Email</label><input id="sm-booking-email" type="email" required maxlength="254" autocomplete="email" style="width:100%;padding:.7rem;margin:.3rem 0 .7rem;border:1px solid var(--bdr);border-radius:8px">
 <label for="sm-booking-mobile">Mobile number</label><input id="sm-booking-mobile" type="tel" required maxlength="20" autocomplete="tel" placeholder="Enter your mobile number" style="width:100%;padding:.7rem;margin:.3rem 0 .7rem;border:1px solid var(--bdr);border-radius:8px">
 <label for="sm-booking-notes">Additional details (optional)</label><textarea id="sm-booking-notes" rows="2" maxlength="1000" placeholder="Tell us what help you need" style="width:100%;padding:.7rem;margin:.3rem 0 .7rem;border:1px solid var(--bdr);border-radius:8px"></textarea>
-<button id="sm-booking-submit" type="submit" class="btn btn-primary btn-block">Submit Booking Request</button><p id="sm-booking-status" role="status" aria-live="polite" style="font-size:.82rem;margin-top:.6rem"></p>
+<button id="sm-booking-submit" type="submit" class="btn btn-primary btn-block">Submit Online Request</button><p id="sm-booking-status" role="status" aria-live="polite" style="font-size:.82rem;margin-top:.6rem"></p>
 </form></div>
-<a href="https://wa.me/918539979271" target="_blank" rel="noopener" class="btn btn-ghost btn-block" style="margin-top:.75rem"><i class="fab fa-whatsapp"></i> Book or ask on WhatsApp</a>
+<a href="https://wa.me/918539979271" target="_blank" rel="noopener" class="btn btn-ghost btn-block" style="margin-top:.75rem"><i class="fab fa-whatsapp"></i> WhatsApp for Assistance & Questions</a>
   </div>
 </div>
 
