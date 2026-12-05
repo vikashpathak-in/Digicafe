@@ -610,6 +610,51 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   const db = getFirestore(app);
   const storage = getStorage(app);
 
+  // Apply public DigiCafe settings maintained from the authenticated admin panel.
+  async function applyDigiCafePublicSettings() {
+    try {
+      const settingsSnap = await getDocs(collection(db, 'siteSettings'));
+      let settings = null;
+      settingsSnap.forEach(item => { if (item.id === 'public') settings = item.data(); });
+      if (!settings) return;
+
+      if (settings.siteName) document.title = settings.metaTitle || (settings.siteName + ' | Official Website');
+      if (settings.metaDescription) {
+        let description = document.querySelector('meta[name="description"]');
+        if (!description) { description = document.createElement('meta'); description.name = 'description'; document.head.appendChild(description); }
+        description.content = settings.metaDescription;
+      }
+      if (settings.primaryColor && /^#[0-9a-fA-F]{6}$/.test(settings.primaryColor)) {
+        document.documentElement.style.setProperty('--blue', settings.primaryColor);
+        document.documentElement.style.setProperty('--blue2', settings.primaryColor);
+        document.documentElement.style.setProperty('--blue3', settings.primaryColor);
+      }
+      if (settings.supportEmail) {
+        document.querySelectorAll('a[href^="mailto:"]').forEach(link => {
+          link.href = 'mailto:' + settings.supportEmail;
+        });
+      }
+      if (settings.bannerEnabled && settings.bannerMessage && !document.getElementById('dc-admin-announcement')) {
+        const banner = document.createElement('div');
+        banner.id = 'dc-admin-announcement';
+        banner.textContent = settings.bannerMessage;
+        banner.setAttribute('role', 'status');
+        banner.style.cssText = 'position:relative;z-index:999;background:' + (settings.primaryColor || '#174ea6') + ';color:#fff;text-align:center;padding:10px 42px 10px 14px;font:600 14px/1.5 Inter,sans-serif;';
+        const close = document.createElement('button');
+        close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label','Dismiss announcement');
+        close.style.cssText = 'position:absolute;right:12px;top:3px;border:0;background:transparent;color:#fff;font-size:24px;cursor:pointer;';
+        close.addEventListener('click', () => banner.remove());
+        banner.appendChild(close);
+        const nav = document.getElementById('nav');
+        if (nav && nav.parentNode) nav.insertAdjacentElement('afterend', banner);
+        else document.body.prepend(banner);
+      }
+    } catch (error) {
+      console.warn('DigiCafe public settings could not be loaded:', error);
+    }
+  }
+  applyDigiCafePublicSettings();
+
   // Save newsletter subscribers directly to Firestore.
   window.submitDigiCafeNewsletter = async function(event) {
     event.preventDefault();
