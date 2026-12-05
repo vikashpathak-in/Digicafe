@@ -709,7 +709,7 @@ const WEBSITE_SETTINGS_DEFAULTS = {
 async function loadAdminSettings() {
   const status = document.getElementById('ws-save-status');
   try {
-    const snap = await window.fsGetDocs(window.fsCollection(window.db, 'siteSettings'));
+    const snap = await window.fsGetDocs(window.fsCollection(window.db, 'settings'));
     let settings = {...WEBSITE_SETTINGS_DEFAULTS};
     snap.forEach(d => { if (d.id === 'public') settings = {...settings, ...d.data()}; });
     const fields = {
@@ -747,7 +747,7 @@ async function saveWebsiteSettings(event) {
   };
   const status = document.getElementById('ws-save-status');
   try {
-    await window.fsSetDoc(window.fsDoc(window.db, 'siteSettings', 'public'), data, {merge:true});
+    await window.fsSetDoc(window.fsDoc(window.db, 'settings', 'public'), data, {merge:true});
     if(status) status.textContent = 'Settings saved successfully.';
     showToast('Website settings saved.', 'success');
   } catch (err) {
