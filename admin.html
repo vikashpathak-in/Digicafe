@@ -212,6 +212,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
         <a onclick="showAdminPage('companies')"><i class="fas fa-building"></i> Company Directory</a>
         <a onclick="showAdminPage('services')"><i class="fas fa-cogs"></i> Services</a>
         <a onclick="showAdminPage('news')"><i class="fas fa-bullhorn"></i> Announcements</a>
+        <a onclick="showAdminPage('settings')"><i class="fas fa-sliders-h"></i> Website Settings</a>
         <a onclick="showAdminPage('payments')"><i class="fas fa-credit-card"></i> Payments</a>
       </div>
       <h4>Operations</h4>
@@ -362,6 +363,41 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
           <button class="btn btn-ghost" type="button" onclick="resetAnnouncementForm()">Clear</button>
         </form>
         <div style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);overflow:auto"><table class="table"><thead><tr><th>Title</th><th>Details</th><th>Actions</th></tr></thead><tbody id="admin-announcements-list"><tr><td colspan="3">Loading announcements…</td></tr></tbody></table></div>
+      </div>
+
+      <!-- WEBSITE SETTINGS -->
+      <div class="admin-content" id="admin-settings">
+        <div class="s" style="font-size:1.6rem;font-weight:900;margin-bottom:.5rem">⚙️ Website Settings</div>
+        <p style="color:var(--txt3);margin-bottom:1.5rem">Manage public website identity, contact details, SEO, theme and announcement banner. Changes are stored in Firestore and applied by the public website.</p>
+        <form id="website-settings-form" onsubmit="return saveWebsiteSettings(event)" style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:1.5rem">
+          <h3 class="s" style="margin-bottom:1rem">Brand identity</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem">
+            <div class="form-group"><label>Website name</label><input id="ws-site-name" maxlength="80" required></div>
+            <div class="form-group"><label>Tagline</label><input id="ws-tagline" maxlength="160"></div>
+            <div class="form-group"><label>Primary brand colour</label><input id="ws-primary-color" type="color" value="#174ea6" style="width:100%;height:48px;background:var(--bg2);border:1px solid var(--bdr);border-radius:8px"></div>
+          </div>
+          <h3 class="s" style="margin:1.5rem 0 1rem">Contact details</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem">
+            <div class="form-group"><label>Support email</label><input id="ws-email" type="email"></div>
+            <div class="form-group"><label>Phone number</label><input id="ws-phone" type="tel"></div>
+            <div class="form-group"><label>WhatsApp number (country code, digits only)</label><input id="ws-whatsapp" inputmode="numeric" placeholder="91XXXXXXXXXX"></div>
+            <div class="form-group"><label>Instagram URL</label><input id="ws-instagram" type="url" placeholder="https://instagram.com/yourhandle"></div>
+            <div class="form-group"><label>LinkedIn URL</label><input id="ws-linkedin" type="url" placeholder="https://linkedin.com/company/..."></div>
+            <div class="form-group"><label>Facebook URL</label><input id="ws-facebook" type="url" placeholder="https://facebook.com/..."></div>
+          </div>
+          <h3 class="s" style="margin:1.5rem 0 1rem">Search engine settings</h3>
+          <div class="form-group"><label>SEO page title</label><input id="ws-meta-title" maxlength="70"></div>
+          <div class="form-group"><label>SEO description</label><textarea id="ws-meta-description" rows="3" maxlength="300" style="width:100%;padding:.9rem 1.2rem;border-radius:var(--r);background:var(--bg2);border:1.5px solid var(--bdr);color:var(--txt);font:inherit"></textarea></div>
+          <h3 class="s" style="margin:1.5rem 0 1rem">Announcement banner</h3>
+          <div class="form-group"><label>Banner message</label><input id="ws-banner-message" maxlength="240" placeholder="Important filing update or DigiCafe announcement"></div>
+          <label style="display:flex;gap:.6rem;align-items:center;margin:0 0 1rem"><input type="checkbox" id="ws-banner-enabled"> Show announcement banner on public website</label>
+          <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center">
+            <button class="btn btn-primary" type="submit"><i class="fas fa-save"></i> Save Website Settings</button>
+            <button class="btn btn-ghost" type="button" onclick="loadAdminSettings()">Reload saved settings</button>
+            <span id="ws-save-status" style="color:var(--txt3);font-size:.85rem" aria-live="polite"></span>
+          </div>
+        </form>
+        <p style="color:var(--txt4);font-size:.8rem;margin-top:1rem">Security note: never enter passwords, API secrets, OTPs or customer documents in these settings. Firebase security rules must restrict writes to authorised administrators.</p>
       </div>
 
       <!-- REQUESTS MANAGEMENT -->
@@ -651,6 +687,74 @@ function showAdminPage(section) {
   if(section === 'companies') { loadAdminCompanies(); }
   if(section === 'services') { loadAdminServices(); }
   if(section === 'news') { loadAdminAnnouncements(); }
+  if(section === 'settings') { loadAdminSettings(); }
+}
+
+// ═══ WEBSITE SETTINGS ═══
+const WEBSITE_SETTINGS_DEFAULTS = {
+  siteName: 'DigiCafe',
+  tagline: 'Accounting, Taxation & Business Compliance Support',
+  primaryColor: '#174ea6',
+  supportEmail: 'digicafe.admin@gmail.com',
+  phone: '',
+  whatsapp: '',
+  instagram: '',
+  linkedin: '',
+  facebook: '',
+  metaTitle: 'DigiCafe | Online Tax, GST, Accounting & Business Compliance Support in India',
+  metaDescription: 'Online support for ITR filing, GST, TDS, bookkeeping, bank reconciliation and business compliance across India.',
+  bannerMessage: '',
+  bannerEnabled: false
+};
+async function loadAdminSettings() {
+  const status = document.getElementById('ws-save-status');
+  try {
+    const snap = await window.fsGetDocs(window.fsCollection(window.db, 'siteSettings'));
+    let settings = {...WEBSITE_SETTINGS_DEFAULTS};
+    snap.forEach(d => { if (d.id === 'public') settings = {...settings, ...d.data()}; });
+    const fields = {
+      'ws-site-name':'siteName','ws-tagline':'tagline','ws-primary-color':'primaryColor',
+      'ws-email':'supportEmail','ws-phone':'phone','ws-whatsapp':'whatsapp',
+      'ws-instagram':'instagram','ws-linkedin':'linkedin','ws-facebook':'facebook',
+      'ws-meta-title':'metaTitle','ws-meta-description':'metaDescription',
+      'ws-banner-message':'bannerMessage'
+    };
+    Object.entries(fields).forEach(([id,key]) => { const el=document.getElementById(id); if(el) el.value=settings[key] ?? ''; });
+    document.getElementById('ws-banner-enabled').checked = settings.bannerEnabled === true;
+    if(status) status.textContent = 'Saved settings loaded.';
+  } catch (err) {
+    if(status) status.textContent = 'Could not load settings: ' + err.message;
+    showToast('Could not load website settings: ' + err.message, 'error');
+  }
+}
+async function saveWebsiteSettings(event) {
+  event.preventDefault();
+  const data = {
+    siteName: document.getElementById('ws-site-name').value.trim(),
+    tagline: document.getElementById('ws-tagline').value.trim(),
+    primaryColor: document.getElementById('ws-primary-color').value,
+    supportEmail: document.getElementById('ws-email').value.trim(),
+    phone: document.getElementById('ws-phone').value.trim(),
+    whatsapp: document.getElementById('ws-whatsapp').value.replace(/\\D/g,''),
+    instagram: document.getElementById('ws-instagram').value.trim(),
+    linkedin: document.getElementById('ws-linkedin').value.trim(),
+    facebook: document.getElementById('ws-facebook').value.trim(),
+    metaTitle: document.getElementById('ws-meta-title').value.trim(),
+    metaDescription: document.getElementById('ws-meta-description').value.trim(),
+    bannerMessage: document.getElementById('ws-banner-message').value.trim(),
+    bannerEnabled: document.getElementById('ws-banner-enabled').checked,
+    updatedAt: window.fsServerTimestamp()
+  };
+  const status = document.getElementById('ws-save-status');
+  try {
+    await window.fsSetDoc(window.fsDoc(window.db, 'siteSettings', 'public'), data, {merge:true});
+    if(status) status.textContent = 'Settings saved successfully.';
+    showToast('Website settings saved.', 'success');
+  } catch (err) {
+    if(status) status.textContent = 'Save failed: ' + err.message;
+    showToast('Could not save settings: ' + err.message, 'error');
+  }
+  return false;
 }
 
 // ═══ ADMIN CONTENT MANAGEMENT ═══
