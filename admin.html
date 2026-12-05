@@ -735,7 +735,7 @@ async function saveWebsiteSettings(event) {
     primaryColor: document.getElementById('ws-primary-color').value,
     supportEmail: document.getElementById('ws-email').value.trim(),
     phone: document.getElementById('ws-phone').value.trim(),
-    whatsapp: document.getElementById('ws-whatsapp').value.replace(/\\D/g,''),
+    whatsapp: document.getElementById('ws-whatsapp').value.replace(/\D/g,''),
     instagram: document.getElementById('ws-instagram').value.trim(),
     linkedin: document.getElementById('ws-linkedin').value.trim(),
     facebook: document.getElementById('ws-facebook').value.trim(),
