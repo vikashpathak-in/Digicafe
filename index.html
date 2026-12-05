@@ -613,7 +613,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   // Apply public DigiCafe settings maintained from the authenticated admin panel.
   async function applyDigiCafePublicSettings() {
     try {
-      const settingsSnap = await getDocs(collection(db, 'siteSettings'));
+      const settingsSnap = await getDocs(collection(db, 'settings'));
       let settings = null;
       settingsSnap.forEach(item => { if (item.id === 'public') settings = item.data(); });
       if (!settings) return;
