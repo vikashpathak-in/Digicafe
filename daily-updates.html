@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Read DigiCafe's daily GST, tax, business and compliance updates, with source links and filing reminders.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://vikashpathak-in.github.io/Digicafe/daily-updates.html">
+<title>DigiCafe | Daily Business, Tax & Compliance Updates</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172b45;font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.hero{background:linear-gradient(125deg,#102a43,#174d76);color:#fff;padding:38px 18px 42px}.wrap{width:min(100% - 32px,1080px);margin:auto}.back{color:#dcecff;text-decoration:none;font-weight:700}.eyebrow{margin-top:25px;color:#b9d7f7;font-size:12px;letter-spacing:.14em;font-weight:800;text-transform:uppercase}.hero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.12;margin:8px 0}.hero p{max-width:720px;color:#e4effa;margin:0}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 14px}.controls input,.controls select{font:inherit;padding:12px 14px;border:1px solid #cbd7e4;border-radius:10px;background:#fff;color:#172b45}.controls input{flex:1;min-width:220px}.controls select{min-width:170px}.meta{color:#64748b;font-size:14px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;padding-bottom:48px}.card{background:#fff;border:1px solid #dce5ef;border-radius:16px;padding:20px;box-shadow:0 8px 24px #102a430a;display:flex;flex-direction:column;min-height:220px}.pill{align-self:flex-start;background:#eaf3fb;color:#22577e;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:750}.card h2{font-size:19px;line-height:1.35;margin:13px 0 8px}.card p{color:#5b6d80;font-size:14px;margin:0 0 16px}.card .date{color:#64748b;font-size:12px;margin-top:auto;padding-bottom:12px}.card a{color:#1459a6;text-decoration:none;font-weight:800}.empty{background:#fff;border:1px dashed #b7c8d8;border-radius:14px;padding:26px;text-align:center;color:#64748b}.foot{padding:0 0 32px;color:#64748b;font-size:13px}.foot a{color:#1459a6}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Back to DigiCafe</a><div class="eyebrow">DigiCafe Updates Centre</div><h1>Daily Updates</h1><p>Verified business, GST, tax and compliance updates, important due dates and useful DigiCafe announcements. Each published edition includes its source links.</p></div></header>
+<main class="wrap">
+<div class="controls"><input id="search" type="search" placeholder="Search daily updates..." aria-label="Search daily updates"><select id="category" aria-label="Filter by category"><option value="">All topics</option><option>GST</option><option>Income Tax</option><option>MCA & ROC</option><option>Business</option><option>Compliance Calendar</option><option>DigiCafe</option></select></div>
+<div class="meta" id="count" aria-live="polite">Loading published editions…</div>
+<section class="grid" id="updates" aria-live="polite"></section>
+<div class="empty" id="empty" hidden>No editions have been published here yet. Please check again after the next DigiCafe update.</div>
+</main>
+<footer class="wrap foot">DigiCafe shares general information for awareness. Verify applicability and statutory requirements with the relevant authority or a qualified professional. <a href="subscribe.html">Subscribe to email updates</a>.</footer>
+<script>
+(async function(){
+ const list=document.getElementById('updates'),empty=document.getElementById('empty'),count=document.getElementById('count'),search=document.getElementById('search'),category=document.getElementById('category');
+ let items=[];
+ try{const response=await fetch('updates/index.json',{cache:'no-store'});if(!response.ok)throw new Error('Archive not available');const data=await response.json();items=Array.isArray(data)?data:(Array.isArray(data.editions)?data.editions:[]);}
+ catch(error){count.textContent='The updates archive is temporarily unavailable. Please try again later.';return;}
+ items.sort((a,b)=>String(b.publishedAt||b.date||'').localeCompare(String(a.publishedAt||a.date||'')));
+ function render(){
+  const q=search.value.trim().toLowerCase(),cat=category.value;
+  const filtered=items.filter(x=>(!cat||x.category===cat)&&(!q||[x.title,x.summary,x.category,x.date,x.time].join(' ').toLowerCase().includes(q)));
+  list.innerHTML='';
+  filtered.forEach(x=>{const article=document.createElement('article');article.className='card';const pill=document.createElement('span');pill.className='pill';pill.textContent=x.category||'DigiCafe';const h=document.createElement('h2');h.textContent=x.title||'DigiCafe Daily Update';const p=document.createElement('p');p.textContent=x.summary||'';const d=document.createElement('div');d.className='date';d.textContent=[x.date,x.time].filter(Boolean).join(' · ');const a=document.createElement('a');a.href=x.url||'#';a.textContent='Read full edition →';article.append(pill,h,p,d,a);list.append(article);});
+  count.textContent=filtered.length+' published edition'+(filtered.length===1?'':'s');
+  empty.hidden=filtered.length!==0||items.length!==0;
+  if(items.length===0)empty.hidden=false;
+ }
+ search.addEventListener('input',render);category.addEventListener('change',render);render();
+})();
+</script>
+</body>
+</html>
