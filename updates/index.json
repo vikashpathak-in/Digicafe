@@ -1,3 +1,13 @@
 {
-  "editions": []
+  "editions": [
+    {
+      "publishedAt": "2026-12-06T09:00:00+05:30",
+      "date": "06 December 2026",
+      "time": "9:00 AM IST",
+      "title": "DigiCafe Daily Brief | 6 December 2026",
+      "category": "Tax & Compliance",
+      "summary": "CBDT information-sharing notifications and GST process changes, with December filing and payment reminders for Indian businesses and taxpayers.",
+      "url": "updates/2026-12-06-0900.html"
+    }
+  ]
 }
