@@ -951,6 +951,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     if (window.refreshAdminNewsGate) window.refreshAdminNewsGate();
     if (window.refreshAdminRequestsGate) window.refreshAdminRequestsGate();
     if (window.refreshAdminAnnouncementsGate) window.refreshAdminAnnouncementsGate();
+    if (window.refreshCatalogueAdminGates) window.refreshCatalogueAdminGates();
   });
 
   window.firebaseSignOut = async function() {
@@ -1242,6 +1243,111 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       if (typeof renderServiceSlider === 'function') renderServiceSlider();
     }
   }, err => console.warn('Service catalogue sync unavailable:', err.message));
+
+  // ═══ ADMIN SERVICE + COURSE CATALOGUE ═══
+  window._adminServiceCatalog = [];
+  window._adminCourseCatalog = [];
+  function adminEscape(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+  function refreshCatalogueAdminGates() {
+    ['services','courses'].forEach(section => {
+      const gate=document.getElementById('admin-'+section+'-gate');
+      const panel=document.getElementById('admin-'+section+'-panel');
+      if(gate) gate.classList.toggle('hidden',!!window._isAdmin);
+      if(panel) panel.classList.toggle('hidden',!window._isAdmin);
+    });
+    if(window._isAdmin) {
+      if(window.renderAdminServicesList) window.renderAdminServicesList();
+      if(window.renderAdminCoursesList) window.renderAdminCoursesList();
+    }
+  }
+  window.refreshCatalogueAdminGates = refreshCatalogueAdminGates;
+
+  onSnapshot(collection(db, 'siteServices'), snap => {
+    const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+    window._adminServiceCatalog=rows;
+    if(window.renderAdminServicesList) window.renderAdminServicesList();
+    const custom=rows.filter(x=>x.published!==false && x.name).map(x=>({...x,_firestoreId:x.id,statLabel:x.statLabel||'Available Now',docs:Array.isArray(x.docs)?x.docs:[]}));
+    window._customServices=custom;
+    if(typeof allServices!=='undefined') {
+      allServices=[...allServices.filter(x=>!x._firestoreId),...custom];
+      document.querySelectorAll('.svc-grid').forEach(renderServices);
+      if(typeof renderServiceSlider==='function') renderServiceSlider();
+    }
+  }, err=>console.warn('Service catalogue sync unavailable:',err.message));
+
+  onSnapshot(collection(db, 'courses'), snap => {
+    const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+    window._adminCourseCatalog=rows;
+    window._liveCourses=rows.filter(x=>x.published!==false);
+    if(window.renderAdminCoursesList) window.renderAdminCoursesList();
+    document.querySelectorAll('#courses-full').forEach(el=>{ if(window.renderCourses) window.renderCourses(el); });
+  }, err=>console.warn('Course catalogue sync unavailable:',err.message));
+
+  window.saveAdminService = async function(event) {
+    event?.preventDefault();
+    if(!window._isAdmin) { showToast('Admin sign-in required'); return false; }
+    const id=document.getElementById('as-id').value;
+    const name=document.getElementById('as-name').value.trim();
+    const category=document.getElementById('as-category').value;
+    const desc=document.getElementById('as-desc').value.trim();
+    if(!name||!category||!desc) { showToast('Complete the required service fields'); return false; }
+    const payload={name,category,desc,price:document.getElementById('as-price').value.trim()||'Contact for pricing',statLabel:document.getElementById('as-status').value.trim()||'Available Now',docs:document.getElementById('as-docs').value.split('\n').map(x=>x.trim()).filter(Boolean),portalUrl:document.getElementById('as-url').value.trim(),portalLabel:'Open official portal',published:document.getElementById('as-published').checked,updatedAt:serverTimestamp()};
+    try { if(id) await updateDoc(doc(db,'siteServices',id),payload); else await addDoc(collection(db,'siteServices'),{...payload,icon:'📋',createdAt:serverTimestamp()}); window.resetAdminServiceForm(); showToast(id?'Service updated':'Service added'); }
+    catch(e) { showToast('Could not save service: '+e.message); }
+    return false;
+  };
+  window.resetAdminServiceForm=function(){
+    document.getElementById('admin-service-form')?.reset();
+    document.getElementById('as-id').value='';
+    document.getElementById('as-published').checked=true;
+    document.getElementById('as-form-heading').textContent='Add a Service';
+  };
+  window.editAdminService=function(id){
+    if(!window._isAdmin)return;
+    const x=window._adminServiceCatalog.find(v=>v.id===id); if(!x)return;
+    document.getElementById('as-id').value=x.id; document.getElementById('as-name').value=x.name||'';
+    document.getElementById('as-category').value=x.category||'Other'; document.getElementById('as-desc').value=x.desc||'';
+    document.getElementById('as-price').value=x.price||''; document.getElementById('as-status').value=x.statLabel||'Available Now';
+    document.getElementById('as-docs').value=(x.docs||[]).join('\n'); document.getElementById('as-url').value=x.portalUrl||'';
+    document.getElementById('as-published').checked=x.published!==false; document.getElementById('as-form-heading').textContent='Edit Service';
+    document.getElementById('admin-service-form').scrollIntoView({behavior:'smooth'});
+  };
+  window.toggleAdminServicePublish=async function(id,published){
+    if(!window._isAdmin)return; try{await updateDoc(doc(db,'siteServices',id),{published,updatedAt:serverTimestamp()});showToast(published?'Service published':'Service unpublished');}catch(e){showToast('Update failed: '+e.message);}
+  };
+  window.deleteAdminService=async function(id){
+    if(!window._isAdmin||!confirm('Delete this service?'))return; try{await deleteDoc(doc(db,'siteServices',id));showToast('Service deleted');}catch(e){showToast('Delete failed: '+e.message);}
+  };
+  window.renderAdminServicesList=function(){
+    const el=document.getElementById('admin-services-list'); if(!el)return;
+    const rows=window._adminServiceCatalog||[];
+    el.innerHTML=rows.length?rows.map(x=>'<div class="glass" style="padding:1rem;border-radius:12px;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap"><div><strong>'+adminEscape(x.name)+'</strong><div style="font-size:.82rem;color:var(--txt2)">'+adminEscape(x.category||'Other')+' · '+adminEscape(x.price||'Contact for pricing')+'</div><div style="font-size:.82rem;color:var(--txt3);margin-top:.3rem">'+adminEscape(x.desc||'')+'</div><span class="stat '+(x.published===false?'sb-expert':'sb-avail')+'">'+(x.published===false?'Unpublished':'Published')+'</span></div><div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="window.editAdminService(\''+x.id+'\')">Edit</button><button class="btn btn-ghost btn-sm" onclick="window.toggleAdminServicePublish(\''+x.id+'\','+(x.published===false?'true':'false')+')">'+(x.published===false?'Publish':'Unpublish')+'</button><button class="btn btn-ghost btn-sm" onclick="window.deleteAdminService(\''+x.id+'\')">Delete</button></div></div>').join(''):'<p style="color:var(--txt3)">No custom services added yet. Use the form above to create your first service.</p>';
+  };
+
+  window.saveAdminCourse = async function(event) {
+    event?.preventDefault();
+    if(!window._isAdmin){showToast('Admin sign-in required');return false;}
+    const id=document.getElementById('ac-id').value, name=document.getElementById('ac-name').value.trim(), desc=document.getElementById('ac-desc').value.trim();
+    if(!name||!desc){showToast('Enter course name and description');return false;}
+    const payload={name,desc,category:document.getElementById('ac-category').value,level:document.getElementById('ac-level').value,dur:document.getElementById('ac-duration').value.trim(),price:document.getElementById('ac-price').value.trim(),format:document.getElementById('ac-format').value,icon:document.getElementById('ac-icon').value.trim()||'📚',syllabus:document.getElementById('ac-syllabus').value.split('\n').map(x=>x.trim()).filter(Boolean),published:document.getElementById('ac-published').checked,updatedAt:serverTimestamp()};
+    try{if(id)await updateDoc(doc(db,'courses',id),payload);else await addDoc(collection(db,'courses'),{...payload,createdAt:serverTimestamp()});window.resetAdminCourseForm();showToast(id?'Course updated':'Course added');}
+    catch(e){showToast('Could not save course: '+e.message);} return false;
+  };
+  window.resetAdminCourseForm=function(){document.getElementById('admin-course-form')?.reset();document.getElementById('ac-id').value='';document.getElementById('ac-published').checked=true;document.getElementById('ac-form-heading').textContent='Add a Course';};
+  window.editAdminCourse=function(id){
+    if(!window._isAdmin)return;const x=window._adminCourseCatalog.find(v=>v.id===id);if(!x)return;
+    document.getElementById('ac-id').value=x.id;document.getElementById('ac-name').value=x.name||'';document.getElementById('ac-desc').value=x.desc||'';
+    document.getElementById('ac-category').value=x.category||'Other';document.getElementById('ac-level').value=x.level||'Beginner';document.getElementById('ac-duration').value=x.dur||'';
+    document.getElementById('ac-price').value=x.price||'';document.getElementById('ac-format').value=x.format||'Recorded';document.getElementById('ac-icon').value=x.icon||'📚';
+    document.getElementById('ac-syllabus').value=(x.syllabus||[]).join('\n');document.getElementById('ac-published').checked=x.published!==false;document.getElementById('ac-form-heading').textContent='Edit Course';
+    document.getElementById('admin-course-form').scrollIntoView({behavior:'smooth'});
+  };
+  window.toggleAdminCoursePublish=async function(id,published){if(!window._isAdmin)return;try{await updateDoc(doc(db,'courses',id),{published,updatedAt:serverTimestamp()});showToast(published?'Course published':'Course unpublished');}catch(e){showToast('Update failed: '+e.message);}};
+  window.deleteAdminCourse=async function(id){if(!window._isAdmin||!confirm('Delete this course?'))return;try{await deleteDoc(doc(db,'courses',id));showToast('Course deleted');}catch(e){showToast('Delete failed: '+e.message);}};
+  window.renderAdminCoursesList=function(){
+    const el=document.getElementById('admin-courses-list');if(!el)return;const rows=window._adminCourseCatalog||[];
+    el.innerHTML=rows.length?rows.map(x=>'<div class="glass" style="padding:1rem;border-radius:12px;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap"><div><strong>'+adminEscape(x.icon||'📚')+' '+adminEscape(x.name)+'</strong><div style="font-size:.82rem;color:var(--txt2)">'+adminEscape(x.category||'')+' · '+adminEscape(x.level||'')+' · '+adminEscape(x.dur||'')+' · '+adminEscape(x.format||'')+'</div><div style="font-size:.82rem;color:var(--txt3);margin-top:.3rem">'+adminEscape(x.desc||'')+'</div><span class="stat '+(x.published===false?'sb-expert':'sb-avail')+'">'+(x.published===false?'Unpublished':'Published')+'</span></div><div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="window.editAdminCourse(\''+x.id+'\')">Edit</button><button class="btn btn-ghost btn-sm" onclick="window.toggleAdminCoursePublish(\''+x.id+'\','+(x.published===false?'true':'false')+')">'+(x.published===false?'Publish':'Unpublish')+'</button><button class="btn btn-ghost btn-sm" onclick="window.deleteAdminCourse(\''+x.id+'\')">Delete</button></div></div>').join(''):'<p style="color:var(--txt3)">No courses added yet. Use the form above to create your first course.</p>';
+  };
 
   // ═══ CLIENT ANNOUNCEMENTS (Section 8) — public-read, admin-write ═══
   window._announcements = [];
