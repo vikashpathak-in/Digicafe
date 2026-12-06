@@ -57,6 +57,12 @@ const db=getFirestore(initializeApp(config));
 document.getElementById('year').textContent=new Date().getFullYear();
 document.querySelectorAll('[data-service]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('service').value=b.dataset.service}));
 document.getElementById('ngoForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,btn=document.getElementById('submitBtn'),status=document.getElementById('formStatus');btn.disabled=true;btn.textContent='Submitting…';status.textContent='';
-const v=Object.fromEntries(new FormData(f).entries());try{await addDoc(collection(db,'ngoEnquiries'),{...v,source:'ngo-services-page',status:'New',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});f.reset();document.getElementById('success').style.display='block';status.textContent='Enquiry received.';}catch(err){console.error(err);status.textContent='We could not submit your enquiry right now. Please email digicafe.admin@gmail.com.';}finally{btn.disabled=false;btn.textContent='Submit enquiry';}});
+const v=Object.fromEntries(new FormData(f).entries());try{await addDoc(collection(db,'ngoEnquiries'),{...v,source:'ngo-services-page',status:'New',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+try {
+  const adminText='A new NGO enquiry was submitted on DigiCafe.\\n\\nName: '+v.name+'\\nEmail: '+v.email+'\\nPhone: '+v.phone+'\\nOrganisation: '+(v.organisation||'Not provided')+'\\nEntity type: '+v.entityType+'\\nState: '+v.state+'\\nService: '+v.service+'\\nMessage: '+v.message;
+  await addDoc(collection(db,'mail'),{to:['vikashpathak.mgmt@gmail.com'],message:{subject:'New NGO enquiry: '+v.organisation||v.name,text:adminText},createdAt:serverTimestamp()});
+  await addDoc(collection(db,'mail'),{to:[v.email],message:{subject:'We received your DigiCafe NGO enquiry',text:'Hello '+v.name+',\\n\\nThank you for contacting DigiCafe about '+v.service+'. We have received your enquiry and our team will review the details. We will contact you using the details you provided.\\n\\nRegards,\\nDigiCafe Team'} ,createdAt:serverTimestamp()});
+} catch(mailError) { console.warn('NGO email notification could not be queued:',mailError); }
+f.reset();document.getElementById('success').style.display='block';status.textContent='Enquiry received.';}catch(err){console.error(err);status.textContent='We could not submit your enquiry right now. Please email digicafe.admin@gmail.com.';}finally{btn.disabled=false;btn.textContent='Submit enquiry';}});
 </script>
 </body></html>
