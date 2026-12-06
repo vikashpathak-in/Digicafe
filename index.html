@@ -3118,14 +3118,17 @@ function openAIServiceRequest(i){
 }
 
 function renderCourses(cont){
-  cont.innerHTML=courses.map(c=>`
+  const live=(window._liveCourses||[]);
+  const data=live.length ? live : courses;
+  cont.innerHTML=data.map(c=>`
     <div class="course-card">
-      <div class="c-thumb">${c.icon}</div>
+      <div class="c-thumb">${c.icon||'📚'}</div>
       <div class="c-body">
         <div class="c-title">${c.name}</div>
         <div class="c-desc">${c.desc}</div>
-        <div class="c-meta"><span>${c.dur}</span> · <span>${c.level}</span></div>
-        <button class="c-btn" onclick="showPage('login');showToast('Enroll in course')"><i class="fas fa-book"></i> Enroll</button>
+        <div class="c-meta"><span>${c.dur||c.duration||'Self-paced'}</span> · <span>${c.level||'Beginner'}</span></div>
+        ${c.price?'<div class="c-meta">'+c.price+'</div>':''}
+        <button class="c-btn" onclick="showPage('login');showToast('Enrolment details will be available soon')"><i class="fas fa-book"></i> Enquire / Enroll</button>
       </div>
     </div>
   `).join('');
