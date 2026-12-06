@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DigiCafe Smart Accounting & Taxation Suite</title>
+<meta name="description" content="Upload accounting and tax statements, extract transaction data, review calculations and download reconciliation reports with DigiCafe.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#102f55;--blue:#174ea6;--teal:#08745f;--ink:#14253a;--muted:#607187;--line:#d5dee8;--bg:#edf2f7;--white:#fff;--red:#b42318;--green:#087443;--gold:#8a5200}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Inter,Arial,sans-serif;line-height:1.55}.top{background:#102f55;color:white;padding:16px max(20px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font:800 20px Sora,sans-serif}.top a{color:#fff;text-decoration:none}.wrap{max-width:1180px;margin:28px auto;padding:0 18px}.hero{background:linear-gradient(120deg,#102f55,#176b79);color:white;border-radius:18px;padding:28px;margin-bottom:22px}.hero h1{font:800 clamp(24px,4vw,34px) Sora;margin:0 0 8px}.hero p{margin:0;color:#e2edf6;max-width:760px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 4px 16px #2038500a}.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-4{grid-column:span 4}.card h2{font:700 18px Sora;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:180px}label{font-size:12px;font-weight:700;color:#43556b}input,select{width:100%;border:1px solid #c7d2df;border-radius:9px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}input[type=file]{padding:10px}.btn{border:0;border-radius:9px;padding:11px 16px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#e8eff7;color:#183b65;border:1px solid #cbd8e6}.btn:disabled{opacity:.55;cursor:not-allowed}.drop{border:2px dashed #9eb2c8;background:#f7fafd;border-radius:12px;padding:24px;text-align:center}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kpi{padding:14px;background:#f2f6fa;border:1px solid var(--line);border-radius:11px}.kpi small{display:block;color:var(--muted);font-size:12px}.kpi strong{font:700 21px Sora}.status{padding:10px 12px;border-radius:9px;background:#edf5fb;color:#234d76;font-size:13px;margin:12px 0}.status.error{background:#fff0ef;color:var(--red)}.status.ok{background:#eaf7ef;color:var(--green)}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f3f6fa;color:#40546b;font-size:11px;text-transform:uppercase}.pill{font-size:11px;border-radius:20px;padding:4px 8px;background:#eaf2ff;color:#174ea6}.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{background:#f5f8fb;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:13px}.check b{display:block;margin-bottom:3px}.hide{display:none!important}footer{text-align:center;color:var(--muted);font-size:12px;padding:26px}@media(max-width:760px){.span-8,.span-4{grid-column:span 12}.kpis{grid-template-columns:repeat(2,1fr)}.top{padding:14px 18px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+<header class="top"><a href="index.html" class="brand">DigiCafe</a><a href="index.html">← Back to portal</a></header>
+<main class="wrap">
+<section class="hero"><h1>Smart Accounting & Taxation Suite</h1><p>Upload client statements, extract data, review accounting summaries, identify exceptions and prepare downloadable working papers. Every calculation remains reviewable before finalisation.</p></section>
+<div class="grid">
+<section class="card span-12">
+<h2>1. Client & period details</h2>
+<div class="row">
+<div class="field"><label for="client">Client / Business name</label><input id="client" placeholder="Enter client name"></div>
+<div class="field"><label for="entity">Entity type</label><select id="entity"><option>Individual / Proprietor</option><option>Partnership Firm</option><option>LLP</option><option>Private Limited Company</option><option>HUF</option><option>Trust / NGO</option><option>Other</option></select></div>
+<div class="field"><label for="fy">Financial year</label><select id="fy"><option>2026-27</option><option>2025-26</option><option>2024-25</option><option>2023-24</option></select></div>
+<div class="field"><label for="gstin">GSTIN (optional)</label><input id="gstin" placeholder="15-character GSTIN"></div>
+</div>
+<div id="authState" class="status">Checking secure sign-in…</div>
+<div class="row"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" placeholder="Your DigiCafe login email"></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div><button class="btn" id="loginBtn">Sign in</button><button class="btn secondary" id="logoutBtn" disabled>Sign out</button></div>
+<p class="muted">Sign in is required before statements can be saved. Documents are stored under your authenticated account.</p>
+</section>
+<section class="card span-8">
+<h2>2. Upload statements</h2>
+<div class="drop"><p><strong>Select multiple client documents</strong></p><p class="muted">Excel, CSV and text-based PDF. Maximum 15 MB per file.</p><input id="files" type="file" multiple accept=".xlsx,.xls,.csv,.pdf"></div>
+<div class="row" style="margin-top:14px"><div class="field"><label for="docType">Statement category</label><select id="docType"><option>Auto-detect / General</option><option>Bank statement</option><option>Sales register</option><option>Purchase register</option><option>GSTR-1 / GSTR-3B</option><option>GSTR-2B</option><option>Form 16 / Salary</option><option>AIS / Form 26AS</option><option>Ledger / Trial Balance</option><option>Vendor / Customer statement</option></select></div><button class="btn" id="processBtn" disabled>Extract & calculate</button></div>
+<div id="uploadStatus" class="status">Sign in to enable secure upload and processing.</div>
+<div id="fileList" class="muted"></div>
+</section>
+<section class="card span-4">
+<h2>3. Processing checks</h2>
+<div class="checks"><div class="check"><b>File validation</b><span id="cFiles">Waiting</span></div><div class="check"><b>Data extraction</b><span id="cExtract">Waiting</span></div><div class="check"><b>Calculation</b><span id="cCalc">Waiting</span></div><div class="check"><b>Reconciliation</b><span id="cRecon">Waiting</span></div></div>
+<p class="muted" style="margin-top:12px">Scanned PDFs, password-protected files and complex layouts need OCR/manual review. They are not silently treated as verified data.</p>
+</section>
+<section class="card span-12">
+<h2>4. Accounting summary</h2>
+<div class="kpis"><div class="kpi"><small>Rows extracted</small><strong id="kRows">0</strong></div><div class="kpi"><small>Debit / expenses</small><strong id="kDebit">₹0.00</strong></div><div class="kpi"><small>Credit / receipts</small><strong id="kCredit">₹0.00</strong></div><div class="kpi"><small>Net movement</small><strong id="kNet">₹0.00</strong></div></div>
+<div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>Source file</th><th>Rows</th><th>Debit total</th><th>Credit total</th><th>Net</th><th>Review status</th></tr></thead><tbody id="summaryRows"><tr><td colspan="6" class="muted">No statements processed yet.</td></tr></tbody></table></div>
+</section>
+<section class="card span-12">
+<h2>5. Verification & exceptions</h2><div id="checksList" class="checks"><div class="check">No verification results yet.</div></div>
+<div class="row" style="margin-top:16px"><button class="btn" id="csvBtn" disabled>Download transaction CSV</button><button class="btn secondary" id="reportBtn" disabled>Download summary report</button><button class="btn secondary" id="saveBtn" disabled>Save working paper</button></div>
+<div id="saveStatus" class="status">Reports are preliminary working papers until reviewed and approved by a qualified professional.</div>
+</section>
+</div>
+</main>
+<footer>DigiCafe Smart Accounting · Client data is private to the signed-in account · Review all extracted figures before filing or posting.</footer>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js';
+import {getFirestore,collection,addDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js';
+import {getStorage,ref,uploadBytes} from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-storage.js';
+const app=initializeApp({apiKey:'AIzaSyDcdR-ba5Lh-DfG-wuABRntQm1sSYSr3Kk',authDomain:'digicafe-ee519.firebaseapp.com',projectId:'digicafe-ee519',storageBucket:'digicafe-ee519.firebasestorage.app',messagingSenderId:'582268562769',appId:'1:582268562769:web:720288e24fd8de7166f770'});
+const auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
+const $=id=>document.getElementById(id);let user=null,results=[],allRows=[];
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function status(id,msg,type=''){ $(id).textContent=msg;$(id).className='status '+type; }
+onAuthStateChanged(auth,u=>{user=u;$('authState').textContent=u?'Signed in as '+u.email:'Not signed in';$('authState').className='status '+(u?'ok':'');$('loginBtn').disabled=!!u;$('logoutBtn').disabled=!u;$('processBtn').disabled=!u;$('saveBtn').disabled=!u||!results.length;$('uploadStatus').textContent=u?'Ready. Select statements to begin.':'Sign in to enable secure upload and processing.';});
+$('loginBtn').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);status('authState','Signed in successfully.','ok')}catch(e){status('authState',e.message,'error')}};
+$('logoutBtn').onclick=()=>signOut(auth);
+function norm(s){return String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function num(v){if(typeof v==='number')return v;let s=String(v??'').replace(/[₹,\s]/g,'').replace(/[()]/g,'');let n=Number(s);return Number.isFinite(n)?(String(v).includes('(')?-Math.abs(n):n):0}
+function analyse(rows,file,category){if(!rows.length)return {file,rows:0,debit:0,credit:0,net:0,items:[],issues:['No tabular rows detected']};
+const headers=rows[0].map(x=>String(x??'').trim()),idx=(tests)=>headers.findIndex(h=>tests.some(t=>norm(h).includes(t)));
+let di=idx(['debit','withdrawal','paid','expense','dramount']),ci=idx(['credit','deposit','received','income','cramount']),ai=idx(['amount','transactionamount','totalamount','netamount','value']),datei=idx(['date','transactiondate','postingdate']),desc=idx(['description','narration','particulars','details','remark']);
+let debit=0,credit=0,items=[],issues=[];
+for(let r=1;r<rows.length;r++){const row=rows[r];if(!row||row.every(v=>String(v??'').trim()===''))continue;let d=di>=0?num(row[di]):0,c=ci>=0?num(row[ci]):0;if(di<0&&ci<0&&ai>=0){let a=num(row[ai]);if(a<0)d=Math.abs(a);else c=a}
+if(di<0&&ci<0&&ai<0){if(r===1)issues.push('Could not identify debit, credit or amount column');continue}
+debit+=Math.max(0,d);credit+=Math.max(0,c);items.push({file,date:datei>=0?row[datei]:'',description:desc>=0?row[desc]:'',debit:d,credit:c,sourceRow:r+1});
+}
+if(di<0&&ci<0&&ai>=0)issues.push('Single amount column detected; positive values treated as credits and negative values as debits');
+if(di<0||ci<0)issues.push('One or more debit/credit columns not identified; verify mapping');
+return {file,rows:items.length,debit,credit,net:credit-debit,items,issues,category};
+}
+async function readFile(file){let rows=[];if(file.name.toLowerCase().endsWith('.csv')){let text=await file.text();let lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());rows=lines.map(line=>{let out=[],cur='',q=false;for(let i=0;i<line.length;i++){let ch=line[i];if(ch==='"'&&line[i+1]==='"'&&q){cur+='"';i++}else if(ch==='"')q=!q;else if(ch===','&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out})}
+else if(/\.xlsx?$/.test(file.name.toLowerCase())){const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const sheet=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''})}
+else if(file.name.toLowerCase().endsWith('.pdf')){const pdfjs=window.pdfjsLib;if(!pdfjs)throw new Error('PDF reader did not load');pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;let text='';for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p),content=await page.getTextContent();text+=content.items.map(x=>x.str).join(' ')+'\n'}if(text.trim().length<30)throw new Error('No selectable text found. This appears to be a scanned PDF and needs OCR/manual extraction.');rows=text.split('\n').filter(Boolean).map(line=>line.trim().split(/\s{2,}/));if(rows.length<2)throw new Error('PDF text was extracted, but a reliable table layout was not detected. Convert to Excel/CSV for accurate column mapping.')}
+return rows}
+$('processBtn').onclick=async()=>{const files=[...$('files').files];if(!user)return status('uploadStatus','Please sign in first.','error');if(!files.length)return status('uploadStatus','Choose at least one statement.','error');if(files.some(f=>f.size>15*1024*1024))return status('uploadStatus','Each file must be 15 MB or smaller.','error');results=[];allRows=[];$('fileList').textContent='';status('uploadStatus','Processing '+files.length+' file(s)…');$('cFiles').textContent='Validated';$('cExtract').textContent='In progress';for(const file of files){try{const rows=await readFile(file);const result=analyse(rows,file.name,$('docType').value);results.push(result);allRows.push(...result.items);$('fileList').innerHTML+='<div>✓ '+esc(file.name)+' · '+result.rows+' rows extracted</div>'}catch(e){results.push({file:file.name,rows:0,debit:0,credit:0,net:0,items:[],issues:[e.message]});$('fileList').innerHTML+='<div>⚠ '+esc(file.name)+' · '+esc(e.message)+'</div>'}}
+const totals=results.reduce((a,x)=>({d:a.d+x.debit,c:a.c+x.credit,n:a.n+x.net,r:a.r+x.rows}),{d:0,c:0,n:0,r:0});$('kRows').textContent=totals.r;$('kDebit').textContent=money(totals.d);$('kCredit').textContent=money(totals.c);$('kNet').textContent=money(totals.n);$('summaryRows').innerHTML=results.map(x=>'<tr><td>'+esc(x.file)+'</td><td>'+x.rows+'</td><td>'+money(x.debit)+'</td><td>'+money(x.credit)+'</td><td>'+money(x.net)+'</td><td><span class="pill">'+(x.issues.length?'Review required':'Extracted')+'</span></td></tr>').join('');$('checksList').innerHTML=results.flatMap(x=>x.issues.map(issue=>'<div class="check"><b>'+esc(x.file)+'</b>'+esc(issue)+'</div>')).concat(results.every(x=>!x.issues.length)?['<div class="check"><b>Basic structure check</b>No extraction warnings. This is not a tax or accounting audit.</div>']:[]).join('');$('cExtract').textContent='Completed';$('cCalc').textContent='Completed';$('cRecon').textContent='Review required';$('csvBtn').disabled=!allRows.length;$('reportBtn').disabled=!results.length;$('saveBtn').disabled=!user||!results.length;status('uploadStatus','Extraction complete. Check column mapping and exceptions before relying on totals.','ok');};
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('csvBtn').onclick=()=>{const cols=['Source File','Source Row','Date','Description','Debit','Credit'];const lines=[cols,...allRows.map(x=>[x.file,x.sourceRow,x.date,x.description,x.debit,x.credit])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('digicafe-transactions.csv','\uFEFF'+lines,'text/csv')};
+$('reportBtn').onclick=()=>{const total=results.reduce((a,x)=>({d:a.d+x.debit,c:a.c+x.credit,n:a.n+x.net,r:a.r+x.rows}),{d:0,c:0,n:0,r:0});const lines=['DigiCafe Smart Accounting - Preliminary Working Paper','Client: '+$('client').value,'Entity: '+$('entity').value,'Financial year: '+$('fy').value,'GSTIN: '+$('gstin').value,'Generated: '+new Date().toLocaleString('en-IN'),'','Rows extracted: '+total.r,'Debit / expenses: '+money(total.d),'Credit / receipts: '+money(total.c),'Net movement: '+money(total.n),'','File,Rows,Debit,Credit,Net,Exceptions',...results.map(x=>[x.file,x.rows,x.debit,x.credit,x.net,x.issues.join('; ')].join(',')),'','IMPORTANT: Preliminary extraction only. Verify source documents, tax classification, applicable law and all calculations before filing or posting.'];download('digicafe-working-paper.txt',lines.join('\n'),'text/plain')};
+$('saveBtn').onclick=async()=>{if(!user||!results.length)return;const id='job-'+Date.now();try{status('saveStatus','Uploading source documents and saving working paper…');const docs=[];for(const file of [...$('files').files]){const path='clientDocuments/'+user.uid+'/'+id+'/'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');await uploadBytes(ref(storage,path),file,{contentType:file.type||'application/octet-stream'});docs.push({name:file.name,path,size:file.size,type:file.type||'unknown'})}const totals=results.reduce((a,x)=>({debit:a.debit+x.debit,credit:a.credit+x.credit,rows:a.rows+x.rows}),{debit:0,credit:0,rows:0});await addDoc(collection(db,'accountingJobs'),{ownerUid:user.uid,clientName:$('client').value.trim(),entityType:$('entity').value,financialYear:$('fy').value,gstin:$('gstin').value.trim(),category:$('docType').value,documents:docs,files:results.map(x=>({name:x.file,rows:x.rows,debit:x.debit,credit:x.credit,net:x.net,issues:x.issues})),totals,status:'review_required',createdAt:serverTimestamp(),moduleVersion:'1.0'});status('saveStatus','Saved securely. Job reference: '+id,'ok')}catch(e){status('saveStatus','Save failed: '+e.message,'error')}};
+</script>
+</body></html>
