@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500" role="img" aria-labelledby="title desc">
+<title id="title">DigiCafe GST Services promotional flyer</title><desc id="desc">GST return filing from 399 rupees, GST registration from 1000 rupees and registration amendment from 1000 rupees. Enquire on WhatsApp.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#061a38"/><stop offset="1" stop-color="#15558b"/></linearGradient><linearGradient id="yellow"><stop stop-color="#ffe64a"/><stop offset="1" stop-color="#ffc900"/></linearGradient><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="9" stdDeviation="12" flood-color="#00122b" flood-opacity=".28"/></filter></defs>
+<rect width="1200" height="1500" rx="36" fill="url(#bg)"/>
+<path d="M0 0H1200V28H0Z" fill="#facc15"/><path d="M0 0L180 0 0 180Z" fill="#facc15"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#fff">
+<text x="70" y="110" font-size="64" font-weight="800">DigiCafe</text><text x="72" y="155" font-size="25" fill="#d8e8fa">ACCOUNTING  |  GST  |  TAX  |  COMPLIANCE</text>
+<text x="70" y="250" font-size="56" font-weight="800">Your GST Work,</text><rect x="62" y="270" width="700" height="82" rx="20" fill="url(#yellow)" transform="rotate(-2 62 270)"/><text x="85" y="333" font-size="58" font-weight="900" fill="#071d3a">Our Responsibility!</text>
+<g font-size="23" font-weight="700" text-anchor="middle"><text x="900" y="110">FAST</text><text x="1045" y="110">SECURE</text><text x="900" y="145" font-size="18" fill="#d8e8fa">Turnaround</text><text x="1045" y="145" font-size="18" fill="#d8e8fa">Data Handling</text></g>
+</g>
+<g filter="url(#shadow)" font-family="Arial,Helvetica,sans-serif">
+<rect x="55" y="410" width="1090" height="220" rx="30" fill="#fff"/><rect x="55" y="660" width="1090" height="220" rx="30" fill="#fff"/><rect x="55" y="910" width="1090" height="220" rx="30" fill="#fff"/>
+</g>
+<g font-family="Arial,Helvetica,sans-serif" fill="#071d3a">
+<g><text x="100" y="490" font-size="36" font-weight="800">GST RETURN FILING</text><text x="100" y="535" font-size="25" font-weight="600">(GSTR-1 / GSTR-3B etc.)</text><rect x="90" y="555" width="590" height="58" rx="28" fill="url(#yellow)"/><text x="125" y="596" font-size="35" font-weight="900">Starting at  ₹399/-</text></g>
+<g><text x="100" y="740" font-size="36" font-weight="800">GST REGISTRATION</text><text x="100" y="785" font-size="25" font-weight="600">(New Registration)</text><rect x="90" y="805" width="590" height="58" rx="28" fill="url(#yellow)"/><text x="125" y="846" font-size="35" font-weight="900">Starting at  ₹1,000/-</text></g>
+<g><text x="100" y="990" font-size="36" font-weight="800">GST REGISTRATION AMENDMENT</text><text x="100" y="1035" font-size="25" font-weight="600">(Update / Modify GST Details)</text><rect x="90" y="1055" width="650" height="58" rx="28" fill="url(#yellow)"/><text x="125" y="1096" font-size="35" font-weight="900">Starting at  ₹1,000/-</text></g>
+</g>
+<g fill="#fff" font-family="Arial,Helvetica,sans-serif"><text x="770" y="475" font-size="26" font-weight="800">GST SERVICES INCLUDE</text><g font-size="22"><text x="770" y="525">✓ GST registration support</text><text x="770" y="565">✓ Return filing assistance</text><text x="770" y="605">✓ Registration amendments</text><text x="770" y="665">✓ Return corrections</text><text x="770" y="705">✓ Reconciliation support</text><text x="770" y="745">✓ Compliance guidance</text><text x="770" y="785">✓ Notice &amp; query support</text></g></g>
+<rect x="55" y="1180" width="1090" height="125" rx="28" fill="#fff"/><g fill="#071d3a" font-family="Arial,Helvetica,sans-serif" font-weight="700" text-anchor="middle"><text x="235" y="1235" font-size="27">On-time filing</text><text x="600" y="1235" font-size="27">Secure data handling</text><text x="965" y="1235" font-size="27">Transparent pricing</text><text x="235" y="1275" font-size="20">Reliable assistance</text><text x="600" y="1275" font-size="20">Confidential process</text><text x="965" y="1275" font-size="20">Clear scope of work</text></g>
+<rect x="80" y="1350" width="1040" height="95" rx="45" fill="url(#yellow)"/><text x="600" y="1410" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="38" font-weight="900" fill="#071d3a">ENQUIRE NOW ON WHATSAPP</text>
+<text x="600" y="1480" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="19" fill="#d8e8fa">Introductory starting prices. Final fee depends on scope, records and complexity. Applicable government fees extra.</text>
+</svg>
