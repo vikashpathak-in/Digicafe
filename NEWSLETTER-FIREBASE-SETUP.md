@@ -43,9 +43,9 @@ This allows anonymous visitors to add a consented subscription but does not let 
 
 ## 2. Email delivery and monthly campaigns
 
-The website signup only stores subscribers; it does not send a newsletter by itself. The browser must never be given an email-provider API key, and a public page must not be allowed to send arbitrary messages through the `mail` collection.
+The website signup stores subscribers in `newsletterSubscribers` and queues an admin alert in the `mail` collection to `vikashpathak.mgmt@gmail.com`. The alert is delivered only if the Firebase Trigger Email extension is installed and configured with a verified sender. The website does not send bulk newsletters automatically. The browser must never be given an email-provider API key, and a public page must not be allowed to send arbitrary messages through the `mail` collection.
 
-Your site already contains a Firebase Email Trigger pattern for the `mail` collection, but the repository does not prove that the extension is installed, connected to a verified sender, or configured for bulk newsletter campaigns.
+The site queues notification messages in the `mail` collection. The repository does not prove that the Firebase Trigger Email extension is installed, connected to a verified sender, or successfully delivering messages. Confirm this in Firebase Extensions before relying on notifications.
 
 To activate monthly delivery safely:
 1. Confirm the Firebase Trigger Email extension is installed for project `digicafe-ee519` and connected to a verified sender address on your email provider.
@@ -55,7 +55,7 @@ To activate monthly delivery safely:
 
 Do not run a bulk send directly from `index.html`: it would expose subscriber data and create an abuse/spam risk.
 
-## 3. Test the signup
+## 3. Admin notification recipient\n\nNew newsletter signup alerts are addressed to `vikashpathak.mgmt@gmail.com`. The `subscribe.html` page already redirects to the official Google Form. The homepage popup remains a Firebase-backed signup form and queues an admin email alert.\n\n## 4. Test the signup
 
 After publishing the Firestore rule and waiting for GitHub Pages to deploy:
 - Open the website in a private/incognito window; the popup should appear after about 9 seconds.
