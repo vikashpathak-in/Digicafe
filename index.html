@@ -2525,15 +2525,26 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   </div>
 </div>
 <div id="dc-morning-popup" class="dc-welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="dc-morning-title">
-  <div class="dc-welcome-card" style="max-width:560px;text-align:left">
+  <div class="dc-welcome-card" style="max-width:620px;text-align:left">
     <button class="dc-welcome-close" type="button" aria-label="Close" onclick="closeDigiCafeWelcome('morning')">&times;</button>
     <div id="dc-welcome-icon" style="font-size:2.4rem;text-align:center">☀️</div>
-    <div style="text-align:center"><span class="badge badge-blue" id="dc-welcome-badge">A fresh day with DigiCafe</span>
-    <h2 id="dc-morning-title" style="margin:.65rem 0">Good Morning!</h2>
-    <p id="dc-welcome-message" style="margin-bottom:1.2rem">Explore the latest additions and updates from DigiCafe.</p></div>
+    <div style="text-align:center">
+      <span class="badge badge-blue" id="dc-welcome-badge">DigiCafe · 6 December 2026</span>
+      <h2 id="dc-morning-title" style="margin:.65rem 0">Today's DigiCafe Updates</h2>
+      <p id="dc-welcome-message" style="margin-bottom:1rem">New services, business tools and practical resources are now being added to DigiCafe.</p>
+    </div>
+    <div style="background:var(--surf2);border:1px solid var(--bdr);border-radius:12px;padding:1rem 1.15rem;margin:.5rem 0 1rem">
+      <ul style="padding-left:1.2rem;color:var(--txt2);font-size:.9rem;line-height:1.85;margin:0">
+        <li><strong>NGO & Social Impact Services:</strong> Dedicated support for registrations, 12A/80G, accounting, annual compliance and related services.</li>
+        <li><strong>Business Apps:</strong> Odoo has been added, covering CRM, accounting, invoicing, inventory, POS and more.</li>
+        <li><strong>Daily learning:</strong> Read the latest practical guide on using Excel Power Query for cleaner bank reconciliations.</li>
+        <li><strong>GST learning:</strong> Explore the guide to GST on advance payments for goods and services.</li>
+      </ul>
+    </div>
     <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
-      <button class="btn btn-ghost" type="button" onclick="closeDigiCafeWelcome('morning');showPage('news')">Daily News</button>
-      <button class="btn btn-ghost" type="button" onclick="closeDigiCafeWelcome('morning');showPage('services')">Explore Services</button>
+      <a class="btn btn-primary" href="ngo-services.html" onclick="closeDigiCafeWelcome('morning')">Explore NGO Services</a>
+      <a class="btn btn-ghost" href="business-apps.html" onclick="closeDigiCafeWelcome('morning')">View Business Apps</a>
+      <a class="btn btn-ghost" href="blog-use-power-query-bank-reconciliation-2026-12-06.html" onclick="closeDigiCafeWelcome('morning')">Read Today's Guide</a>
     </div>
   </div>
 </div>
