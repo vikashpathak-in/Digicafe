@@ -3,16 +3,21 @@ service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null; }
     function isAdmin() {
-      return signedIn() && request.auth.token.email == 'digicafe.admin@gmail.com';
+      return signedIn() && request.auth.token.email in [
+        'digicafe.admin@gmail.com',
+        'vikashpathak.mgmt@gmail.com',
+        'admin@digicafe.com',
+        'support@digicafe.com'
+      ];
     }
     match /clientDocuments/{clientUid}/{requestId}/{fileName} {
       allow read: if signedIn() && (isAdmin() || request.auth.uid == clientUid);
       allow create: if signedIn() && request.auth.uid == clientUid
         && request.resource.size <= 15 * 1024 * 1024
-        && request.resource.contentType.matches('(application/pdf|image/jpeg|image/png|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)');
+        && request.resource.contentType.matches('(application/pdf|image/jpeg|image/png|text/csv|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)');
       allow update: if isAdmin()
         && request.resource.size <= 15 * 1024 * 1024
-        && request.resource.contentType.matches('(application/pdf|image/jpeg|image/png|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)');
+        && request.resource.contentType.matches('(application/pdf|image/jpeg|image/png|text/csv|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)');
       allow delete: if isAdmin();
     }
   }
