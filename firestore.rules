@@ -2,9 +2,12 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
 
     function isAdmin() {
-      return request.auth != null
+      return signedIn()
         && request.auth.token.email in [
           'digicafe.admin@gmail.com',
           'vikashpathak.mgmt@gmail.com',
@@ -14,15 +17,33 @@ service cloud.firestore {
     }
 
     match /accountingJobs/{jobId} {
-      allow create: if request.auth != null
-        && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.status == 'review_required'
+      allow create: if signedIn()
         && request.resource.data.keys().hasAll([
           'ownerUid', 'clientName', 'entityType', 'financialYear',
           'gstin', 'category', 'documents', 'files', 'totals',
           'status', 'createdAt', 'moduleVersion'
-        ]);
-      allow read: if request.auth != null
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'clientName', 'entityType', 'financialYear',
+          'gstin', 'category', 'documents', 'files', 'totals',
+          'status', 'createdAt', 'moduleVersion'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.clientName is string
+        && request.resource.data.clientName.size() <= 160
+        && request.resource.data.entityType is string
+        && request.resource.data.financialYear is string
+        && request.resource.data.gstin is string
+        && request.resource.data.gstin.size() <= 15
+        && request.resource.data.category is string
+        && request.resource.data.documents is list
+        && request.resource.data.documents.size() <= 20
+        && request.resource.data.files is list
+        && request.resource.data.files.size() <= 20
+        && request.resource.data.totals is map
+        && request.resource.data.status == 'review_required'
+        && request.resource.data.moduleVersion == '1.0';
+      allow read: if signedIn()
         && (resource.data.ownerUid == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
     }
