@@ -1,5 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DigiCafe GST Reconciliation & Working Paper</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-functions-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{--navy:#102f55;--blue:#174ea6;--teal:#08745f;--ink:#14253a;--muted:#607187;--line:#d5dee8;--bg:#edf2f7}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Inter,Arial,sans-serif;line-height:1.5}.top{background:var(--navy);color:#fff;padding:16px max(20px,calc((100% - 1180px)/2));display:flex;justify-content:space-between}.top a{color:#fff;text-decoration:none}.wrap{max-width:1180px;margin:26px auto;padding:0 18px}.hero{background:linear-gradient(120deg,#102f55,#176b79);color:#fff;padding:26px;border-radius:16px;margin-bottom:18px}.hero h1{margin:0 0 8px;font-size:30px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:180px}label{font-size:12px;font-weight:700;color:#43556b}input,select{border:1px solid #c7d2df;border-radius:8px;padding:10px;font:inherit;width:100%;background:#fff}.btn{border:0;border-radius:8px;padding:10px 15px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}.btn.alt{background:#e8eff7;color:#183b65}.muted{font-size:13px;color:var(--muted)}.status{padding:10px 12px;background:#edf5fb;border-radius:8px;margin-top:10px;font-size:13px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kpi{background:#f2f6fa;border:1px solid var(--line);padding:13px;border-radius:10px}.kpi small{display:block;color:var(--muted)}.kpi strong{font-size:20px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f3f6fa;font-size:11px;text-transform:uppercase}.warning{background:#fff7e8;color:#7a4b00}.ok{background:#eaf7ef;color:#087443}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hide{display:none}@media(max-width:700px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
@@ -7,7 +10,9 @@
 <header class="top"><a href="index.html"><b>DigiCafe</b></a><a href="smart-accounting.html">← Smart Accounting</a></header>
 <main class="wrap"><section class="hero"><h1>GST Reconciliation & Working Paper</h1><p>Prepare outward-supply tax summaries and reconcile purchase invoices against GSTR-2B. Upload Excel or CSV files, map columns, review exceptions and export working papers.</p></section>
 <section class="card"><h2>1. Return period and tax settings</h2><div class="row">
-<div class="field"><label>Client / business</label><input id="client" placeholder="Business name"></div><div class="field"><label>GSTIN</label><input id="gstin" maxlength="15" placeholder="15-character GSTIN"></div><div class="field"><label>Tax period</label><input id="period" type="month" value="2026-12"></div><div class="field"><label>Taxpayer scheme</label><select id="gstMode"><option value="regular">Regular taxpayer</option><option value="composition">Composition taxpayer</option></select></div><div class="field"><label>Default GST rate (%)</label><select id="rate"><option>0</option><option>0.1</option><option>0.25</option><option>1</option><option>1.5</option><option>3</option><option>5</option><option>6</option><option>12</option><option>18</option><option>28</option></select></div></div><p class="muted">The default rate is used only where the uploaded file has no GST rate column. Confirm rate, place of supply, reverse charge, exemptions and eligibility separately.</p></section>
+<div class="field"><label>Client / business</label><input id="client" placeholder="Business name"></div><div class="field"><label>GSTIN</label><input id="gstin" maxlength="15" placeholder="15-character GSTIN" autocomplete="off"></div>
+<div class="field" style="flex:0 0 auto;min-width:190px"><label>Automatic profile lookup</label><button class="btn" type="button" id="lookupGstin">Fetch GSTIN details</button></div><div class="field"><label>Tax period</label><input id="period" type="month" value="2026-12"></div><div class="field"><label>Taxpayer scheme</label><select id="gstMode"><option value="regular">Regular taxpayer</option><option value="composition">Composition taxpayer</option></select></div><div class="field"><label>Default GST rate (%)</label><select id="rate"><option>0</option><option>0.1</option><option>0.25</option><option>1</option><option>1.5</option><option>3</option><option>5</option><option>6</option><option>12</option><option>18</option><option>28</option></select></div></div><p class="muted">The default rate is used only where the uploaded file has no GST rate column. Confirm rate, place of supply, reverse charge, exemptions and eligibility separately.</p></section>
+<section class="card hide" id="gstProfileCard"><h2>GST registration profile</h2><div id="gstProfile" class="grid"></div><p class="muted" id="gstProfileMeta"></p><p class="muted">Review these provider-sourced details against the GST Portal before relying on them. Lookup uses one provider credit when successful.</p></section>
 <section class="card hide" id="compositionPanel"><h2>Composition levy working</h2><div class="row">
 <div class="field"><label>Composition category</label><select id="compCategory"><option value="trader">Trader / eligible supplier</option><option value="manufacturer">Manufacturer</option><option value="restaurant">Restaurant service</option><option value="service">Eligible service provider under Section 10(2A)</option></select></div>
 <div class="field"><label>Applicable combined composition rate (%)</label><input id="compRate" type="number" min="0" max="100" step="0.01" value="1"></div>
@@ -37,5 +42,72 @@ function reconcile(){const map=new Map();twoBRows.forEach(x=>{const k=invoiceKey
 $('run').onclick=async()=>{try{$('status').textContent='Reading uploaded files…';const comp=$('gstMode').value==='composition';const [s,p,g,r]=await Promise.all([read($('sales').files[0]),comp?Promise.resolve([]):read($('purchase').files[0]),comp?Promise.resolve([]):read($('gstr2b').files[0]),comp?Promise.resolve([]):read($('returnfile').files[0])]);salesRows=parse(s);purchaseRows=parse(p);twoBRows=parse(g);renderSales();if(comp){reconRows=[];$('pCount').textContent='N/A';$('mCount').textContent='N/A';$('bOnly').textContent='N/A';$('gOnly').textContent='N/A';$('recon').innerHTML='<tr><td colspan="7">ITC reconciliation is not applicable in composition mode. Confirm eligibility and statutory treatment separately.</td></tr>';$('export').disabled=true;updateCompositionTax()}else{reconcile()}const notes=[];if(comp)notes.push('Composition mode: estimated levy is based only on the turnover manually entered above. Input tax credit is not available under the composition scheme.');if(salesRows.length)notes.push('Sales register: '+salesRows.length+' rows processed.');else notes.push('No sales register uploaded or no rows detected.');if(purchaseRows.length&&!twoBRows.length)notes.push('Purchase register uploaded without GSTR-2B. ITC reconciliation not performed.');if(r.length)notes.push('Return summary file detected ('+(r.length-1)+' data rows), but no automated comparison is performed yet.');if(!s.length&&!p.length&&!g.length)notes.push('Upload at least one register.');$('notes').textContent=notes.join(' ');$('status').textContent='Processing complete. Review column headings, totals and all exceptions before use.';$('status').className='status ok'}catch(e){$('status').textContent=e.message;$('status').className='status warning'}}
 $('clear').onclick=()=>{['sales','purchase','gstr2b','returnfile'].forEach(id=>$(id).value='');salesRows=[];purchaseRows=[];twoBRows=[];reconRows=[];renderSales();if($('gstMode').value==='composition'){$('recon').innerHTML='<tr><td colspan="7">ITC reconciliation is not applicable in composition mode.</td></tr>'}else{reconcile()}$('notes').textContent='No processing performed.';$('status').textContent='Cleared.';updateCompositionTax()}
 $('gstMode').addEventListener('change',updateScheme);$('compCategory').addEventListener('change',updateScheme);$('compRate').addEventListener('input',updateCompositionTax);$('compTurnover').addEventListener('input',updateCompositionTax);updateScheme();
+
+// Firebase GSTIN profile lookup. The API key remains in Firebase Functions Secret Manager.
+(function(){
+  const firebaseConfig = {
+    apiKey: "AIzaSyDcdR-ba5Lh-DfG-wuABRntQm1sSYSr3Kk",
+    authDomain: "digicafe-ee519.firebaseapp.com",
+    projectId: "digicafe-ee519",
+    storageBucket: "digicafe-ee519.appspot.com",
+    messagingSenderId: "582268562769",
+    appId: "1:582268562769:web:720288e24fd8de7166f770",
+    measurementId: "G-25T4WHH8X4"
+  };
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const gstFunctions = firebase.app().functions("asia-south1");
+    const lookup = gstFunctions.httpsCallable("lookupGstin");
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const fields = [
+      ["Legal name","legalName"],["Trade name","tradeName"],["Registration status","status"],
+      ["Taxpayer type","taxpayerType"],["Registration date","registrationDate"],
+      ["Business constitution","constitution"],["Principal address","principalAddress"],
+      ["State","state"],["Jurisdiction","jurisdiction"]
+    ];
+    $("lookupGstin").addEventListener("click", async () => {
+      const gstin = $("gstin").value.trim().toUpperCase();
+      if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin)) {
+        $("status").textContent = "Enter a valid 15-character GSTIN before lookup.";
+        $("status").className = "status warning"; return;
+      }
+      const user = firebase.auth().currentUser;
+      if (!user) {
+        $("status").textContent = "Please sign in to DigiCafe first, then reopen this GST page. GSTIN lookup is protected against unauthorised use.";
+        $("status").className = "status warning"; return;
+      }
+      const btn = $("lookupGstin"); btn.disabled = true; btn.textContent = "Looking up…";
+      $("status").textContent = "Contacting GSTIN verification provider…"; $("status").className = "status";
+      try {
+        const result = await lookup({gstin});
+        const d = result.data || {};
+        $("gstProfile").innerHTML = fields.map(([label,key]) =>
+          '<div class="kpi"><small>'+label+'</small><strong style="font-size:14px;overflow-wrap:anywhere">'+esc(d[key] || "Not provided")+'</strong></div>'
+        ).join("");
+        $("gstProfileMeta").textContent = "Verified GSTIN: "+(d.gstin || gstin) +
+          (d.creditsRemaining !== null ? " · Provider credits remaining: "+d.creditsRemaining : "") +
+          (d.responseMs !== null ? " · Response: "+d.responseMs+" ms" : "");
+        $("gstProfileCard").classList.remove("hide");
+        $("client").value = d.tradeName || d.legalName || $("client").value;
+        $("gstin").value = d.gstin || gstin;
+        if (d.taxpayerType) {
+          const type = String(d.taxpayerType).toLowerCase();
+          $("gstMode").value = type.includes("composition") ? "composition" : "regular";
+          updateScheme();
+        }
+        $("status").textContent = "GSTIN profile retrieved. Review the details before using them.";
+        $("status").className = "status ok";
+      } catch (error) {
+        $("status").textContent = error.message || "GSTIN lookup failed. Please try again.";
+        $("status").className = "status warning";
+      } finally { btn.disabled = false; btn.textContent = "Fetch GSTIN details"; }
+    });
+  } catch (e) {
+    $("lookupGstin").disabled = true;
+    $("status").textContent = "Firebase lookup could not initialise. Check the Firebase setup before using GSTIN lookup.";
+    $("status").className = "status warning";
+  }
+})();
+
 $('export').onclick=()=>{const data=[['Status','Supplier GSTIN','Invoice No','Books taxable','2B taxable','Books tax','2B tax','Tax difference','Review note'],...reconRows.map(x=>[x.status,x.p?.gst||x.g?.gst||'',x.p?.inv||x.g?.inv||'',x.p?.taxable||0,x.g?.taxable||0,x.p?.tax||0,x.g?.tax||0,x.diff,x.note])];const csv=data.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv'}));a.href=u;a.download='DigiCafe-GST-Reconciliation.csv';a.click();URL.revokeObjectURL(u)}
 </script></body></html>
