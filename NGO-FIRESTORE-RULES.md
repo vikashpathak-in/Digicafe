@@ -42,7 +42,7 @@ match /ngoEnquiries/{enquiryId} {
     request.resource.data.updatedAt == request.time;
 
   // Only the designated DigiCafe administrator can read and manage enquiries.
-  allow read, update, delete: if
+  allow read, delete: if
     request.auth != null &&
     request.auth.token.email == 'vikashpathak.mgmt@gmail.com' &&
     request.auth.token.email_verified == true;
