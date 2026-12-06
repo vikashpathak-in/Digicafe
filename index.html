@@ -673,7 +673,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         source:'DigiCafe Website', subscriptionDate:serverTimestamp(), updatedAt:serverTimestamp(), status:'Subscribed'
       }, {merge:true});
       try {
-        await addDoc(collection(db,'mail'), {to:['digicafe.admin@gmail.com'],message:{subject:'New DigiCafe Newsletter Subscriber',text:'A new visitor subscribed to DigiCafe updates.\\nName: '+name+'\\nEmail: '+email+'\\nConsent: Yes\\nSource: DigiCafe Website'},createdAt:serverTimestamp()});
+        await addDoc(collection(db,'mail'), {to:['vikashpathak.mgmt@gmail.com'],message:{subject:'New DigiCafe Newsletter Subscriber',text:'A new visitor subscribed to DigiCafe updates.\\nName: '+name+'\\nEmail: '+email+'\\nConsent: Yes\\nSource: DigiCafe Website'},createdAt:serverTimestamp()});
       } catch(mailError) { console.warn('Subscriber email notification could not be queued:',mailError); }
       if(status) status.textContent='You are subscribed. Thank you for joining DigiCafe!';
       document.getElementById('dc-newsletter-form')?.reset();
