@@ -1501,13 +1501,58 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 
   <!-- GST promotional flyer shown on the main portal homepage -->
   <section class="sec" id="homepage-gst-flyer" style="padding-top:1.5rem;padding-bottom:1.5rem">
-    <div class="c">
-      <a href="https://wa.me/918539979271?text=Hi%20DigiCafe%2C%20I%20want%20to%20enquire%20about%20GST%20services." target="_blank" rel="noopener" aria-label="Enquire with DigiCafe about GST services on WhatsApp" style="display:block;text-decoration:none">
-        <img src="assets/digicafe-gst-services-flyer.svg" alt="DigiCafe GST services: GST return filing from ₹399, new registration from ₹1,000 and registration amendment from ₹1,000" loading="eager" fetchpriority="high" decoding="async" style="display:block;width:100%;max-width:1100px;height:auto;margin:0 auto;border-radius:20px;box-shadow:0 14px 38px rgba(7,29,58,.18)">
-      </a>
-      <p style="text-align:center;color:var(--txt2);font-size:.82rem;margin:.65rem 0 0">Introductory starting prices. Final fee depends on scope and complexity; applicable government fees extra.</p>
+  <div class="c">
+    <div class="dc-gst-carousel" id="dc-gst-carousel" aria-label="DigiCafe services promotional flyers" style="position:relative;max-width:1100px;margin:0 auto">
+      <div class="dc-gst-slides" aria-live="polite">
+        <a class="dc-gst-slide is-active" href="https://wa.me/918539979271?text=Hi%20DigiCafe%2C%20I%20want%20to%20enquire%20about%20GST%20services." target="_blank" rel="noopener" aria-label="Enquire about GST services on WhatsApp">
+          <img src="assets/digicafe-gst-services-flyer.svg" alt="DigiCafe GST services: return filing from ₹399, new registration from ₹1,000 and amendment from ₹1,000" loading="eager" fetchpriority="high" decoding="async">
+        </a>
+        <a class="dc-gst-slide" href="https://wa.me/918539979271?text=Hi%20DigiCafe%2C%20I%20need%20help%20with%20ITR%20filing." target="_blank" rel="noopener" aria-label="Enquire about ITR filing on WhatsApp"><img src="assets/itr-filing-flyer.svg" alt="DigiCafe ITR filing services" loading="lazy" decoding="async"></a>
+        <a class="dc-gst-slide" href="https://wa.me/918539979271?text=Hi%20DigiCafe%2C%20I%20need%20help%20with%20FSSAI%20food%20licence." target="_blank" rel="noopener" aria-label="Enquire about FSSAI food licence on WhatsApp"><img src="assets/fssai-food-license-flyer.svg" alt="DigiCafe FSSAI food licence services" loading="lazy" decoding="async"></a>
+        <a class="dc-gst-slide" href="https://wa.me/918539979271?text=Hi%20DigiCafe%2C%20I%20need%20MSME%20Udyam%20registration%20support." target="_blank" rel="noopener" aria-label="Enquire about MSME registration on WhatsApp"><img src="assets/msme-udyam-registration-flyer.svg" alt="DigiCafe MSME Udyam registration services" loading="lazy" decoding="async"></a>
+        <a class="dc-gst-slide" href="https://wa.me/918539979271?text=Hi%20DigiCafe%2C%20I%20need%20ESI%20and%20PF%20registration%20or%20compliance%20support." target="_blank" rel="noopener" aria-label="Enquire about ESI and PF services on WhatsApp"><img src="assets/esi-pf-compliance-flyer.svg" alt="DigiCafe ESI and PF compliance services" loading="lazy" decoding="async"></a>
+        <a class="dc-gst-slide" href="https://wa.me/918539979271?text=Hi%20DigiCafe%2C%20I%20need%20Private%20Limited%20Company%20registration%20support." target="_blank" rel="noopener" aria-label="Enquire about company registration on WhatsApp"><img src="assets/company-registration-flyer.svg" alt="DigiCafe Private Limited company registration services" loading="lazy" decoding="async"></a>
+        <a class="dc-gst-slide" href="https://wa.me/918539979271?text=Hi%20DigiCafe%2C%20I%20need%20LLP%20registration%20support." target="_blank" rel="noopener" aria-label="Enquire about LLP registration on WhatsApp"><img src="assets/llp-registration-flyer.svg" alt="DigiCafe LLP registration services" loading="lazy" decoding="async"></a>
+      </div>
+      <button type="button" class="dc-gst-prev" aria-label="Previous flyer">‹</button>
+      <button type="button" class="dc-gst-next" aria-label="Next flyer">›</button>
+      <div class="dc-gst-dots" role="tablist" aria-label="Choose a service flyer">
+        <button type="button" class="dc-gst-dot active" role="tab" aria-label="Show flyer 1" aria-selected="true" data-slide="0"></button><button type="button" class="dc-gst-dot" role="tab" aria-label="Show flyer 2" aria-selected="false" data-slide="1"></button><button type="button" class="dc-gst-dot" role="tab" aria-label="Show flyer 3" aria-selected="false" data-slide="2"></button><button type="button" class="dc-gst-dot" role="tab" aria-label="Show flyer 4" aria-selected="false" data-slide="3"></button><button type="button" class="dc-gst-dot" role="tab" aria-label="Show flyer 5" aria-selected="false" data-slide="4"></button><button type="button" class="dc-gst-dot" role="tab" aria-label="Show flyer 6" aria-selected="false" data-slide="5"></button><button type="button" class="dc-gst-dot" role="tab" aria-label="Show flyer 7" aria-selected="false" data-slide="6"></button>
+      </div>
+      <div class="dc-gst-caption" id="dc-gst-caption">GST Services · Introductory pricing</div>
     </div>
-  </section>
+  </div>
+  <style>
+    #dc-gst-carousel{padding-bottom:2.1rem}
+    #dc-gst-carousel .dc-gst-slide{display:none;text-decoration:none}
+    #dc-gst-carousel .dc-gst-slide.is-active{display:block}
+    #dc-gst-carousel .dc-gst-slide img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;margin:0 auto;border-radius:20px;box-shadow:0 14px 38px rgba(7,29,58,.18)}
+    #dc-gst-carousel .dc-gst-prev,#dc-gst-carousel .dc-gst-next{position:absolute;top:45%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:#08264a;color:#fff;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 4px 14px #001a3b44}
+    #dc-gst-carousel .dc-gst-prev{left:12px}#dc-gst-carousel .dc-gst-next{right:12px}
+    #dc-gst-carousel .dc-gst-dots{display:flex;justify-content:center;gap:10px;margin-top:14px}
+    #dc-gst-carousel .dc-gst-dot{width:11px;height:11px;padding:0;border:2px solid #174b7d;border-radius:50%;background:#fff;cursor:pointer}
+    #dc-gst-carousel .dc-gst-dot.active{background:#facc15;border-color:#0b2b55;transform:scale(1.2)}
+    #dc-gst-carousel .dc-gst-caption{text-align:center;color:var(--txt2);font-size:.82rem;margin-top:9px}
+    @media(max-width:640px){#dc-gst-carousel .dc-gst-prev,#dc-gst-carousel .dc-gst-next{width:34px;height:34px;font-size:24px}#dc-gst-carousel .dc-gst-prev{left:6px}#dc-gst-carousel .dc-gst-next{right:6px}#dc-gst-carousel .dc-gst-slide img{border-radius:12px}}
+    @media(prefers-reduced-motion:no-preference){#dc-gst-carousel .dc-gst-slide img{transition:opacity .2s ease}}
+  </style>
+  <script>
+    (function(){
+      var root=document.getElementById('dc-gst-carousel');if(!root||root.dataset.ready)return;root.dataset.ready='1';
+      var slides=Array.from(root.querySelectorAll('.dc-gst-slide')),dots=Array.from(root.querySelectorAll('.dc-gst-dot')),caption=root.querySelector('#dc-gst-caption');
+      var labels=['GST Services · Introductory pricing','Income Tax Return (ITR) Filing','Food License (FSSAI)','MSME / Udyam Registration','ESI & PF Compliance','Private Limited Company Registration','LLP Registration'];
+      var current=0,timer=null;
+      function show(i){current=(i+slides.length)%slides.length;slides.forEach(function(s,n){s.classList.toggle('is-active',n===current);s.setAttribute('aria-hidden',n===current?'false':'true')});dots.forEach(function(d,n){d.classList.toggle('active',n===current);d.setAttribute('aria-selected',n===current?'true':'false')});caption.textContent=labels[current]}
+      function stop(){if(timer){clearInterval(timer);timer=null}}
+      function start(){stop();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(function(){show(current+1)},6000)}
+      root.querySelector('.dc-gst-prev').addEventListener('click',function(){show(current-1);start()});
+      root.querySelector('.dc-gst-next').addEventListener('click',function(){show(current+1);start()});
+      dots.forEach(function(d){d.addEventListener('click',function(){show(Number(d.dataset.slide));start()})});
+      root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);root.addEventListener('focusin',stop);root.addEventListener('focusout',start);
+      show(0);start();
+    })();
+  </script>
+</section>
 
   <section class="dc2-featured sec">
     <div class="c">
