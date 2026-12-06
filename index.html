@@ -3013,28 +3013,40 @@ function renderCourses(cont){
 
 // ═══ INIT ═══
 function initRender(){
-  const ids = ['news-home','news-full','svc-home','svc-full','ai-home','ai-full','courses-home','courses-full','kb-grid','calc-grid'];
-  if(!ids.every(id=>document.getElementById(id))) { setTimeout(initRender,50); return; }
+  // The current homepage no longer contains the legacy "-home" widget containers.
+  // Do not block the complete page initialisation while waiting for elements that are not part of this layout.
+  const requiredIds = ['svc-home','svc-full','kb-grid','calc-grid'];
+  if(!requiredIds.every(id=>document.getElementById(id))) { setTimeout(initRender,50); return; }
 
-  renderNews(document.getElementById('news-home'));
-  renderNews(document.getElementById('news-full'));
+  const newsHome=document.getElementById('news-home');
+  const newsFull=document.getElementById('news-full');
+  const svcFull=document.getElementById('svc-full');
+  const aiHome=document.getElementById('ai-home');
+  const aiFull=document.getElementById('ai-full');
+  const coursesHome=document.getElementById('courses-home');
+  const coursesFull=document.getElementById('courses-full');
+
+  if(newsHome) renderNews(newsHome);
+  if(newsFull) renderNews(newsFull);
   renderServiceSlider();
-  renderServices(document.getElementById('svc-full'));
-  renderAI(document.getElementById('ai-home'));
-  renderAI(document.getElementById('ai-full'));
-  renderCourses(document.getElementById('courses-home'));
-  renderCourses(document.getElementById('courses-full'));
+  if(svcFull) renderServices(svcFull);
+  if(aiHome) renderAI(aiHome);
+  if(aiFull) renderAI(aiFull);
+  if(coursesHome) renderCourses(coursesHome);
+  if(coursesFull) renderCourses(coursesFull);
 
   const kb=['Income Tax Library','GST Library','TDS Library','Company Law','LLP Compliance','Trademark Guide','MSME Registration','Bookkeeping SOP'];
-  document.getElementById('kb-grid').innerHTML=kb.map(k=>`<div class="glass" style="padding:1.5rem;border-radius:var(--r2);text-align:center;cursor:pointer"><div style="font-size:1.8rem;margin-bottom:.75rem">📚</div><div class="s" style="font-weight:700;margin-bottom:.25rem">${k}</div><div style="font-size:.8rem;color:var(--txt2)">Expert guides & templates</div></div>`).join('');
+  const kbGrid=document.getElementById('kb-grid');
+  if(kbGrid) kbGrid.innerHTML=kb.map(k=>`<div class="glass" style="padding:1.5rem;border-radius:var(--r2);text-align:center;cursor:pointer"><div style="font-size:1.8rem;margin-bottom:.75rem">📚</div><div class="s" style="font-weight:700;margin-bottom:.25rem">${k}</div><div style="font-size:.8rem;color:var(--txt2)">Expert guides & templates</div></div>`).join('');
 
   const calcs=['💰 ITR Calculator','📊 GST Calculator','🏠 HRA Calculator','🏦 EMI Calculator','📈 Capital Gains','🧮 TDS Calculator','💼 Salary Breakup','🎯 SIP Calculator'];
-  document.getElementById('calc-grid').innerHTML=calcs.map(c=>`<div class="tool-card" onclick="showToast('${c.split(' ')[1]} - Coming Soon')"><div class="t-icon">${c.split(' ')[0]}</div><div class="t-name">${c.substring(2)}</div><div class="t-desc">Free calculator</div></div>`).join('');
+  const calcGrid=document.getElementById('calc-grid');
+  if(calcGrid) calcGrid.innerHTML=calcs.map(c=>`<div class="tool-card" onclick="showToast('${c.split(' ')[1]} - Coming Soon')"><div class="t-icon">${c.split(' ')[0]}</div><div class="t-name">${c.substring(2)}</div><div class="t-desc">Free calculator</div></div>`).join('');
 
   renderNewsCats();
-  fetchAutoNews(); // Task 5: populate/refresh automatic daily news (non-blocking)
-  renderDashboardServices(); // Section 4: Available DigiCafe Services grid
-  if (window.renderClientAnnouncements) window.renderClientAnnouncements(); // Section 8
+  fetchAutoNews();
+  renderDashboardServices();
+  if(window.renderClientAnnouncements) window.renderClientAnnouncements();
 }
 
 // Keep the public service catalogue rendering independently of unrelated homepage widgets.
