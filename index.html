@@ -685,17 +685,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     return false;
   };
 
-  // Newsletter signups are collected through the official DigiCafe Google Form.
-  window.closeNewsletterPopup = function(markDismissed = true) {
-    document.getElementById('newsletter-modal')?.classList.remove('open');
-    if (markDismissed) sessionStorage.setItem('digicafeNewsletterDismissedSession', '1');
-  };
-
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!sessionStorage.getItem('digicafeNewsletterDismissedSession')) {
-      setTimeout(() => document.getElementById('newsletter-modal')?.classList.add('open'), 6500);
-    }
-  });
+  // Newsletter subscriptions use the official Google Form link. No automatic subscription popup is shown.
 
   // Exposed so classic (non-module) scripts, like company-search.js, can read
   // the admin-added company directory without needing their own Firebase import.
@@ -1412,6 +1402,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     </ul>
     <div class="nav-right">
       <span id="nav-auth-user" style="display:none;font-size:.78rem;color:var(--txt2);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" aria-live="polite"></span>
+      <a class="btn btn-primary btn-sm" href="https://forms.gle/LhxnpuAmMBbeMXps6" target="_blank" rel="noopener noreferrer">Subscribe</a>
       <button id="nav-login-btn" class="btn btn-ghost btn-sm" onclick="toggleNavAuthPanel(event)">Log In</button>
       <button id="nav-logout-btn" class="btn btn-ghost btn-sm" style="display:none" onclick="firebaseSignOut()"><i class="fas fa-sign-out-alt"></i> Logout</button>
       <div id="nav-auth-panel" aria-label="Account login">
@@ -1438,6 +1429,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     <a href="ngo-services.html">NGO &amp; Social Impact Services</a>
     <a onclick="scrollDacTo('dac-voter');toggleMobileNav()">Voter / SIR</a>
     <a onclick="showPage('news');toggleMobileNav()">News</a>
+    <a href="https://forms.gle/LhxnpuAmMBbeMXps6" target="_blank" rel="noopener noreferrer" style="font-weight:800">Subscribe to DigiCafe</a>
     <a href="blogs.html">Blog &amp; Articles</a>
     <a href="daily-updates.html">Daily Updates</a>
     <a class="nav-hideable" onclick="showPage('knowledge');toggleMobileNav()">Knowledge</a>
@@ -1455,7 +1447,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 <!-- DigiCafe subscriber announcement flash -->
 <div class="dc-subscribe-flash" id="dc-subscribe-flash" role="region" aria-label="DigiCafe subscription announcement">
   <p><strong>📢 Stay informed with DigiCafe.</strong> Get GST, tax, compliance reminders and useful business updates by email.</p>
-  <button class="dc-flash-cta" type="button" onclick="document.getElementById('newsletter-modal')?.classList.add('open')">Subscribe Now</button>
+  <a class="dc-flash-cta" href="https://forms.gle/LhxnpuAmMBbeMXps6" target="_blank" rel="noopener noreferrer">Subscribe Now</a>
   <button class="dc-flash-close" type="button" aria-label="Dismiss announcement" onclick="document.getElementById('dc-subscribe-flash')?.remove()">&times;</button>
 </div>
 
@@ -2407,7 +2399,8 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         <a onclick="showPage('courses')">Courses</a>
         <a onclick="showPage('knowledge')">Knowledge Base</a>
         <a onclick="showPage('news')">News</a>
-        <a href="blogs.html">Blog &amp; Articles</a>
+        <a href="https://forms.gle/LhxnpuAmMBbeMXps6" target="_blank" rel="noopener noreferrer" style="font-weight:800">Subscribe to DigiCafe</a>
+    <a href="blogs.html">Blog &amp; Articles</a>
         <a href="daily-updates.html">Daily Updates</a>
         <a onclick="showPage('ai')">AI Tools</a>
       </div>
@@ -2423,7 +2416,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       <div>
         <h4>DigiCafe Newsletter</h4>
         <p style="font-size:.82rem;color:var(--txt2);margin:.5rem 0">Receive practical updates on GST, Income Tax, MCA/ROC, accounting, Excel and business compliance by email.</p>
-        <button class="btn btn-primary btn-sm" type="button" onclick="document.getElementById('newsletter-modal')?.classList.add('open')">Subscribe to Newsletter</button>
+        <a class="btn btn-primary btn-sm" href="https://forms.gle/LhxnpuAmMBbeMXps6" target="_blank" rel="noopener noreferrer">Subscribe to Newsletter</a>
       </div>
     </div>
     <div class="foot-bottom">
@@ -2432,28 +2425,6 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     </div>
   </div>
 </footer>
-
-
-<!-- DigiCafe subscription flash popup: directs visitors to the dedicated signup page -->
-<div id="newsletter-modal" role="dialog" aria-modal="true" aria-labelledby="newsletter-modal-title">
-  <div class="newsletter-modal-card" style="text-align:center">
-    <button class="newsletter-modal-close" type="button" aria-label="Close subscription announcement" onclick="window.closeNewsletterPopup(true)">&times;</button>
-    <div class="badge badge-teal" style="margin-bottom:1rem">DIGICAFE DAILY UPDATES</div>
-    <h2 id="newsletter-modal-title" class="s" style="font-size:1.65rem;line-height:1.2;margin-bottom:.75rem">Stay informed. Stay compliant.</h2>
-    <p style="color:var(--txt2);font-size:.92rem;margin-bottom:1.1rem">Get practical GST, Income Tax, TDS, MCA, accounting and business updates delivered to your inbox.</p>
-    <form id="dc-newsletter-form" onsubmit="return window.submitDigiCafeNewsletter(event)" style="text-align:left;margin-top:1rem">
-  <label for="dc-newsletter-name">Your name</label>
-  <input id="dc-newsletter-name" name="name" type="text" required maxlength="100" autocomplete="name" placeholder="Enter your name" style="width:100%;padding:.75rem;margin:.35rem 0 .8rem;border:1px solid var(--bdr2);border-radius:8px;background:var(--bg);color:var(--txt)">
-  <label for="dc-newsletter-email">Email address</label>
-  <input id="dc-newsletter-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" style="width:100%;padding:.75rem;margin:.35rem 0 .8rem;border:1px solid var(--bdr2);border-radius:8px;background:var(--bg);color:var(--txt)">
-  <label style="display:flex;gap:.55rem;align-items:flex-start;font-size:.78rem;color:var(--txt2);margin:.3rem 0 .8rem"><input id="dc-newsletter-consent" type="checkbox" required style="margin-top:.2rem"> I agree to receive DigiCafe newsletters and business updates by email. I can unsubscribe at any time.</label>
-  <button id="dc-newsletter-submit" type="submit" class="btn btn-primary btn-full">Subscribe</button>
-  <p id="dc-newsletter-status" class="newsletter-status" role="status" aria-live="polite"></p>
-</form>
-    <button type="button" onclick="window.closeNewsletterPopup(true)" class="btn btn-ghost btn-full" style="margin-top:.65rem">Maybe later</button>
-    <p style="font-size:.72rem;color:var(--txt3);margin-top:1rem">You choose whether to subscribe. Unsubscribe whenever you wish.</p>
-  </div>
-</div>
 
 
 <!-- Festival and daily welcome popups -->
