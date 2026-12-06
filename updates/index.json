@@ -1,6 +1,15 @@
 {
   "editions": [
     {
+      "publishedAt": "2026-12-06T13:00:00+05:30",
+      "date": "06 December 2026",
+      "time": "1:00 PM IST",
+      "title": "DigiCafe Daily Brief | 6 December 2026 | 1:00 PM IST",
+      "category": "Tax & Compliance",
+      "summary": "GST rule changes effective 1 December, upcoming December filing and payment reminders, and two newly published DigiCafe articles on Power Query bank reconciliation and GST input tax credit matching.",
+      "url": "updates/2026-12-06-1300.html"
+    },
+    {
       "publishedAt": "2026-12-06T09:00:00+05:30",
       "date": "06 December 2026",
       "time": "9:00 AM IST",
