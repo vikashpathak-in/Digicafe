@@ -1,5 +1,5 @@
 /* DigiCafe service worker: network-first pages, cache-first static assets */
-const CACHE_NAME = "digicafe-pwa-v1";
+const CACHE_NAME = "digicafe-pwa-v2";
 const BASE = "/Digicafe/";
 const OFFLINE_URL = BASE + "offline.html";
 
