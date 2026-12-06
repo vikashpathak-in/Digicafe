@@ -10,15 +10,23 @@ service firebase.storage {
         'support@digicafe.com'
       ];
     }
+
     match /clientDocuments/{clientUid}/{requestId}/{fileName} {
       allow read: if signedIn() && (isAdmin() || request.auth.uid == clientUid);
-      allow create: if signedIn() && request.auth.uid == clientUid
+      allow create: if signedIn()
+        && request.auth.uid == clientUid
+        && requestId.size() <= 100
+        && fileName.size() <= 180
         && request.resource.size <= 15 * 1024 * 1024
-        && request.resource.contentType.matches('(application/pdf|image/jpeg|image/png|text/csv|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)');
+        && request.resource.contentType.matches(
+          '(application/pdf|image/jpeg|image/png|text/csv|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)'
+        );
       allow update: if isAdmin()
         && request.resource.size <= 15 * 1024 * 1024
-        && request.resource.contentType.matches('(application/pdf|image/jpeg|image/png|text/csv|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)');
-      allow delete: if isAdmin();
+        && request.resource.contentType.matches(
+          '(application/pdf|image/jpeg|image/png|text/csv|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)'
+        );
+      allow delete: if signedIn() && (isAdmin() || request.auth.uid == clientUid);
     }
   }
 }
