@@ -4108,5 +4108,67 @@ function closeDigiCafeTemplatePromo(){const el=document.getElementById('digicafe
 })();
 </script>
 
+
+<style>
+#dc-gstr9-popup{display:none;position:fixed;inset:0;z-index:12000;background:rgba(5,16,32,.78);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px}
+#dc-gstr9-popup.open{display:flex}
+.dc-gstr9-card{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.35);font-family:Inter,Arial,sans-serif;color:#102f55}
+.dc-gstr9-top{padding:24px 24px 20px;background:linear-gradient(125deg,#102f55,#174ea6);color:#fff;border-radius:20px 20px 0 0}
+.dc-gstr9-brand{font-weight:800;letter-spacing:.3px;color:#ffb12b;font-size:14px}
+.dc-gstr9-top h2{font-size:clamp(30px,7vw,46px);line-height:1;margin:16px 0 6px;font-weight:900}
+.dc-gstr9-ribbon{display:inline-block;background:#ffc52e;color:#102f55;padding:7px 13px;border-radius:7px;font-weight:900;font-size:18px}
+.dc-gstr9-body{padding:22px 24px 24px;text-align:center}
+.dc-gstr9-body h3{font-size:22px;margin:0 0 8px}
+.dc-gstr9-date{font-size:clamp(25px,6vw,38px);font-weight:900;color:#174ea6;line-height:1.15;margin:12px 0}
+.dc-gstr9-body p{color:#40536a;font-size:14px;line-height:1.65;margin:8px 0}
+.dc-gstr9-alert{background:#fff0ed;border:1px solid #ffd1c9;border-radius:12px;padding:12px;margin:16px 0;font-weight:700;color:#a1261c}
+.dc-gstr9-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.dc-gstr9-actions a,.dc-gstr9-actions button{border:0;border-radius:9px;padding:12px 16px;font-weight:800;text-decoration:none;cursor:pointer;font-size:14px}
+.dc-gstr9-wa{background:#12834a;color:#fff}.dc-gstr9-close{background:#edf2f7;color:#243b53}
+.dc-gstr9-x{position:absolute;right:12px;top:10px;border:0;background:rgba(255,255,255,.18);color:#fff;width:36px;height:36px;border-radius:50%;font-size:24px;cursor:pointer}
+.dc-gstr9-small{font-size:11px!important;color:#6b7c8f!important;margin-top:14px!important}
+</style>
+<div id="dc-gstr9-popup" role="dialog" aria-modal="true" aria-labelledby="dc-gstr9-title">
+ <div class="dc-gstr9-card">
+  <div class="dc-gstr9-top"><button class="dc-gstr9-x" type="button" aria-label="Close" onclick="closeDigiCafeGstr9Popup()">×</button>
+   <div class="dc-gstr9-brand">DigiCafe · Accounting | GST | Tax | Compliance</div>
+   <h2 id="dc-gstr9-title">GSTR-9</h2><span class="dc-gstr9-ribbon">ANNUAL RETURN FILING</span>
+  </div>
+  <div class="dc-gstr9-body">
+   <h3>Don't wait until it's too late!</h3>
+   <p>Applicable taxpayers, get ready to file your GST Annual Return for FY 2025–26.</p>
+   <div class="dc-gstr9-date">31 DECEMBER 2026</div>
+   <p><strong>Due date shown for applicable taxpayers.</strong></p>
+   <div class="dc-gstr9-alert">Avoid last-minute filing delays and compliance issues.</div>
+   <p>DigiCafe can help you with GST return preparation, reconciliation and filing support.</p>
+   <div class="dc-gstr9-actions">
+    <a class="dc-gstr9-wa" href="https://wa.me/918539979271?text=Hi%20DigiCafe%2C%20I%20need%20help%20with%20GSTR-9%20annual%20return%20filing%20for%20FY%202025-26." target="_blank" rel="noopener">WhatsApp DigiCafe</a>
+    <button class="dc-gstr9-close" type="button" onclick="closeDigiCafeGstr9Popup()">Maybe later</button>
+   </div>
+   <p class="dc-gstr9-small">Please confirm applicability and the current statutory due date on the GST portal before filing.</p>
+   <p class="dc-gstr9-small">https://vikashpathak-in.github.io/Digicafe/ · digicafe.admin@gmail.com</p>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+ const key='digicafe_gstr9_popup_seen_2026';
+ window.closeDigiCafeGstr9Popup=function(){
+  document.getElementById('dc-gstr9-popup')?.classList.remove('open');
+  try{sessionStorage.setItem(key,'1')}catch(e){}
+ };
+ document.addEventListener('DOMContentLoaded',function(){
+  let seen=false;try{seen=sessionStorage.getItem(key)==='1'}catch(e){}
+  if(!seen)setTimeout(function(){
+   const el=document.getElementById('dc-gstr9-popup');
+   if(el)el.classList.add('open');
+  },9000);
+  document.getElementById('dc-gstr9-popup')?.addEventListener('click',function(e){
+   if(e.target.id==='dc-gstr9-popup')window.closeDigiCafeGstr9Popup();
+  });
+ });
+})();
+</script>
+
 </body>
 </html>
