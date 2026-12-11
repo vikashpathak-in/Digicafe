@@ -3092,16 +3092,16 @@ function renderServiceSlider(){
   const cats = [...new Set(allServices.map(s=>s.category))];
   const pillsCont = document.getElementById('svc-cat-pills');
   pillsCont.innerHTML = ['all', ...cats].map(c =>
-    `<button class="svc-cat-pill${c===_svcActiveCat?' active':''}" onclick="filterSvcSlider('${c.replace(/'/g,"\\'")}')">${c==='all' ? 'All Services' : c}</button>`
+    `<button class="svc-cat-pill${c===_svcActiveCat?' active':''}" onclick="filterSvcSlider('${c.replace(/'/g,"\\'")}',this)">${c==='all' ? 'All Services' : c}</button>`
   ).join('');
 
   renderSliderCards();
 }
 
-function filterSvcSlider(cat){
+function filterSvcSlider(cat,button){
   _svcActiveCat = cat;
-  document.querySelectorAll('.svc-cat-pill').forEach(p=>p.classList.remove('active'));
-  event.target.classList.add('active');
+  document.querySelectorAll('#svc-cat-pills .svc-cat-pill').forEach(p=>p.classList.remove('active'));
+  if(button) button.classList.add('active');
   renderSliderCards();
 }
 
