@@ -1588,11 +1588,165 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 
 <!-- HOME PAGE -->
 <div class="page active" id="page-home" style="padding-top:64px">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="c">
+      <div class="hero-inner">
+        <div>
+          <span class="badge badge-blue" style="margin-bottom:1rem">Tax · Accounting · Compliance</span>
+          <h1>Practical Support for<br><span class="g-text">Tax, Accounting &amp;</span><br>Business Compliance</h1>
+          <p>Get practical assistance with Income Tax, GST, TDS, accounting, business registrations and compliance documentation. Scope, fees and next steps are confirmed before work begins.</p>
+          <div style="display:flex;gap:1rem;flex-wrap:wrap">
+            <button class="btn btn-primary btn-lg" onclick="showPage('services')"><i class="fas fa-th"></i> Explore Services</button>
+            <button class="btn btn-ghost btn-lg" onclick="showPage('services')"><i class="fas fa-th"></i> Explore</button>
+            <a href="https://wa.me/918539979271" target="_blank" class="btn btn-lg" style="background:#25D366;color:#fff"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+          </div>
+        </div>
+        <div class="hero-img" style="text-align:center;font-size:5rem">🏢📊💼</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section style="padding:40px 0;background:var(--bg2);border-top:1px solid var(--bdr)">
+    <div class="c">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.5rem;text-align:center">
+        <div><div class="s" style="font-size:2.5rem;font-weight:800;color:var(--blue)">10K+</div><div style="color:var(--txt3);font-size:.9rem;margin-top:.25rem">Clients</div></div>
+        <div><div class="s" style="font-size:2.5rem;font-weight:800;color:var(--teal)">500+</div><div style="color:var(--txt3);font-size:.9rem;margin-top:.25rem">Templates</div></div>
+        <div><div class="s" style="font-size:2.5rem;font-weight:800;color:var(--gold)">120+</div><div style="color:var(--txt3);font-size:.9rem;margin-top:.25rem">Services</div></div>
+        <div><div class="s" style="font-size:2.5rem;font-weight:800;color:var(--purple)">50+</div><div style="color:var(--txt3);font-size:.9rem;margin-top:.25rem">Courses</div></div>
+      </div>
+    </div>
+  </section>
 
 
-  <section aria-label="Today's update" style="max-width:980px;margin:18px auto 28px;padding:0 18px;font-family:system-ui,-apple-system,Segoe UI,sans-serif"><div style="background:#f1f7fb;border:1px solid #cbdde9;border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:220px;flex:1"><div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#27618f;margin-bottom:5px">Today's Update · 13 December 2026</div><h2 style="font-size:19px;line-height:1.3;margin:0 0 5px;color:#163a59">Build a Payment Reconciliation Exception Log in Excel</h2><p style="margin:0;color:#536b80;font-size:14px">A practical exception log for unmatched payments, ownership, evidence, ageing and closure.</p></div><a href="blog-payment-reconciliation-exception-log-excel-2026-12-13.html" style="display:inline-block;padding:10px 15px;border-radius:9px;background:#145b91;color:#fff;text-decoration:none;font-weight:800;white-space:nowrap">Read article →</a></div></section>
 
-<section aria-label="Featured GST learning guide" style="max-width:980px;margin:18px auto 28px;padding:0 18px;font-family:system-ui,-apple-system,Segoe UI,sans-serif"><div style="background:#eef6fb;border:1px solid #cbdde9;border-radius:14px;padding:18px 20px"><div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#27618f;margin-bottom:5px">GST Compliance · Practical Learning</div><h2 style="font-size:20px;line-height:1.3;margin:0 0 7px;color:#163a59">GST on Advance Payments: Goods vs Services</h2><p style="margin:0 0 12px;color:#536b80;font-size:14px">Understand Notification 66/2017, Sections 12 and 13, receipt vouchers and accounting entries. Includes a companion Excel practice exercise.</p><a href="blog-gst-advance-payments-goods-services.html" style="display:inline-block;background:#174f7a;color:#fff;text-decoration:none;font-weight:750;padding:10px 15px;border-radius:9px">Study this GST topic →</a></div></section><section aria-label="Browse the knowledge centre" style="max-width:980px;margin:12px auto 34px;padding:0 18px;font-family:system-ui,-apple-system,Segoe UI,sans-serif"><div style="text-align:center;padding:16px 12px"><a href="blogs.html" style="display:inline-block;border:1px solid #b9ccdc;border-radius:999px;padding:10px 17px;color:#174f7a;text-decoration:none;font-weight:800">Browse all articles &amp; guides →</a></div></section>
+  <!-- NEWS PREVIEW -->
+  <section class="sec">
+    <div class="c">
+      <div class="sh">
+        <span class="badge badge-blue">Latest Updates</span>
+        <h2>India & World <span class="g-text">News</span></h2>
+        <p>National, international and regional headlines from all 28 States and 8 Union Territories, alongside business, technology, sports and tax updates.</p>
+      </div>
+      <div class="news-grid" id="news-home"></div>
+      <div class="dc-news-actions">
+        <button class="btn btn-ghost btn-sm" type="button" onclick="fetchAutoNews()"> <i class="fas fa-rotate"></i> Refresh Daily News</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick="showPage('news')">Explore All News <i class="fas fa-arrow-right"></i></button>
+      </div>
+
+
+    </div>
+  </section>
+
+  <!-- DigiCafe upcoming services and enquiry invitation -->
+  <section class="sec" style="padding-top:20px;background:var(--bg2)">
+    <div class="c">
+      <div class="sh">
+        <span class="badge badge-teal">What's Next at DigiCafe</span>
+        <h2>More Business Tools <span class="g-text">Coming Soon</span></h2>
+        <p>We are expanding our business information and intellectual-property support services.</p>
+      </div>
+      <div class="dc-launch-grid">
+        <article class="dc-launch-card"><span class="badge badge-blue">In development</span><h3>Company Details &amp; Search</h3><p>Expanded company information, registration details and business lookup features are being developed. Existing directory coverage may be limited.</p><button class="btn btn-ghost btn-sm" type="button" onclick="showPage('company')">Explore Current Company Search</button></article>
+        <article class="dc-launch-card"><span class="badge badge-blue">Coming soon</span><h3>Trademark Search</h3><p>Trademark name search and preliminary brand research tools are planned. Final status and legal advice will require official verification.</p><button class="btn btn-ghost btn-sm" type="button" onclick="showPage('digital');scrollDacTo('request-help')">Enquire About Trademark Support</button></article>
+        <article class="dc-launch-card"><span class="badge badge-teal">Open for enquiries</span><h3>Explore Any Service</h3><p>Browse DigiCafe services, choose the service you need and submit the enquiry form. Our team will review your request after you sign in to the admin account.</p><button class="btn btn-primary btn-sm" type="button" onclick="showPage('digital');scrollDacTo('request-help')">Explore Services &amp; Fill Form <i class="fas fa-arrow-right"></i></button></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES PREVIEW -->
+  <section class="sec" style="background:var(--bg2)">
+    <div class="c">
+      <div class="sh">
+        <span class="badge badge-teal" id="svc-count-badge">63+ Services</span>
+        <h2>Complete <span class="g-text">Compliance Solutions</span></h2>
+        <p>Click any service to see documents needed and the relevant government portal.</p>
+      </div>
+      <div class="svc-cat-pills" id="svc-cat-pills"></div>
+      <div class="svc-slider-wrap">
+        <div class="svc-slider" id="svc-home"></div>
+        <div class="svc-slider-nav">
+          <button class="svc-slider-btn" onclick="scrollSvcSlider(-1)" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+          <button class="svc-slider-btn" onclick="scrollSvcSlider(1)" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI TOOLS -->
+  <section class="sec">
+    <div class="c">
+      <div class="sh">
+        <span class="badge badge-blue">AI Assistant</span>
+        <h2>Powered by <span class="g-text">Artificial Intelligence</span></h2>
+        <p>AI drafts notices, analyzes documents, generates notices — 24/7.</p>
+      </div>
+      <div class="tools-grid" id="ai-home"></div>
+    </div>
+  </section>
+
+  <!-- COURSES PREVIEW -->
+  <section class="sec" style="background:var(--bg2)">
+    <div class="c">
+      <div class="sh">
+        <span class="badge badge-gold">Learning</span>
+        <h2>Professional <span class="g-text">Courses</span></h2>
+      </div>
+      <div class="course-grid" id="courses-home"></div>
+    </div>
+  </section>
+
+  <!-- COLLABORATE WITH DIGICAFE -->
+  <section id="collaborate" style="padding:80px 0">
+    <div class="c">
+      <div class="glass" style="padding:2.5rem;border-radius:var(--r2);display:flex;gap:2rem;align-items:center;flex-wrap:wrap;border-color:rgba(6,214,160,.3)">
+        <div style="font-size:3.5rem;line-height:1">🤝</div>
+        <div style="flex:1;min-width:260px">
+          <span class="badge badge-teal">For Professionals</span>
+          <h2 class="s" style="font-size:1.7rem;font-weight:800;margin:.75rem 0 .6rem">Collaborate with <span class="g-text">DigiCafe</span></h2>
+          <p style="color:var(--txt2);font-size:.95rem;line-height:1.7;margin-bottom:.9rem">Are you a CA, CS, CMA, tax consultant or accountant? DigiCafe is building a collaboration network for MCA/ROC, LLP, GST, Income Tax, TDS, accounting and related compliance work. Share your profile, areas of expertise and preferred working model, and we will get in touch when a suitable client requirement comes up.</p>
+          <p style="color:var(--txt3);font-size:.8rem;margin-bottom:1.1rem">Filling the form does not guarantee work. Assignments and terms are agreed separately with each professional.</p>
+          <a href="https://forms.gle/qrjWPZEvHohxQqDT9" target="_blank" rel="noopener" class="btn btn-primary btn-lg"><i class="fas fa-handshake"></i> Join the Collaboration Network <i class="fas fa-arrow-up-right-from-square" style="font-size:.75rem"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOUNDER PROFILE -->
+  <section id="vikash-founder-profile" style="padding:80px 0;background:var(--bg2)">
+    <div class="c">
+      <div class="sh">
+        <h2>Meet the <span class="g-text">Founder</span></h2>
+        <p>The professional behind DigiCafe's finance, accounting and compliance support.</p>
+      </div>
+      <div class="glass" style="padding:2rem;border-radius:var(--r2);max-width:900px;margin:0 auto">
+        <div style="display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap;margin-bottom:1.25rem">
+          <div style="width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--bg3);font-size:2rem">👤</div>
+          <div>
+            <h3 style="font-weight:800;font-size:1.35rem;margin:0 0 .25rem">Vikash Pathak</h3>
+            <p style="color:var(--txt3);margin:0">Founder, DigiCafe | Finance &amp; Accounts Professional</p>
+          </div>
+        </div>
+        <p style="color:var(--txt2);line-height:1.8;margin-bottom:1rem">Vikash Pathak is the founder of DigiCafe, a finance and compliance support initiative focused on making accounting, taxation and business compliance services more accessible to individuals, professionals and small businesses. He holds a Master of Commerce (M.Com) degree and brings practical experience from accounting operations and compliance-related work.</p>
+        <p style="color:var(--txt2);line-height:1.8;margin-bottom:1rem">His professional work includes bank, vendor and customer reconciliations, payment gateway and settlement tracking, payment operations, accounting support, MIS reporting, and coordination of GST and TDS-related tasks. He works with tools such as Tally Prime and Microsoft Excel to organise financial data, investigate differences and support accurate records.</p>
+        <p style="color:var(--txt2);line-height:1.8;margin-bottom:1.25rem">Through DigiCafe, his aim is to combine practical accounting knowledge with simple digital tools and clear guidance, helping people understand their compliance responsibilities and manage routine finance work with greater confidence.</p>
+        <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+          <span class="badge badge-teal">M.Com</span><span class="badge badge-teal">Accounting Operations</span><span class="badge badge-teal">Bank &amp; Payment Reconciliation</span><span class="badge badge-teal">GST &amp; TDS Support</span><span class="badge badge-teal">Tally Prime</span><span class="badge badge-teal">Advanced Excel</span>
+        </div>
+        <p style="color:var(--txt3);font-size:.9rem;line-height:1.7;margin:1.25rem 0 0">DigiCafe reflects his commitment to practical, transparent and accessible finance and compliance support.</p>
+      </div>
+      <p style="color:var(--txt3);font-size:.8rem;margin-top:1.5rem">Looking for Career or Travel platforms? You'll find EduMatch, DigiCareer and DigiTravel linked directly inside <a onclick="scrollDacTo('dac-career')" style="color:var(--blue2);cursor:pointer">Job &amp; Career Assistance</a> and <a onclick="scrollDacTo('dac-travel')" style="color:var(--blue2);cursor:pointer">Travel Assistance</a> above. Every platform here is independently run and separate from DigiCafe — service requests, accounts and payments on those sites are handled on their own.</p>
+    </div>
+  </section><section style="padding:80px 0;background:linear-gradient(135deg,var(--bg3),var(--bg2))">
+    <div class="c" style="text-align:center">
+      <h2 class="s" style="font-size:2.2rem;font-weight:800;margin-bottom:1rem">Ready to Transform Your Practice?</h2>
+      <p style="color:var(--txt2);font-size:1.05rem;margin-bottom:2rem">Interested in collaborating? Join the DigiCafe professional network.</p>
+      <button class="btn btn-primary btn-lg" onclick="showPage('login')" style="font-size:1rem;padding:1rem 2.5rem"><i class="fas fa-rocket"></i> Get Started Free</button>
+    </div>
+  </section>
+</div>
+
 <script src="/Digicafe/pwa.js" defer></script>
 <div id="digicafe-template-promo" role="dialog" aria-modal="true" aria-labelledby="dctp-title">
  <div class="dctp-card"><button class="dctp-close" type="button" aria-label="Close" onclick="closeDigiCafeTemplatePromo()">×</button>
@@ -1699,23 +1853,11 @@ function closeDigiCafeTemplatePromo(){const el=document.getElementById('digicafe
 </script>
 
 <script src="/Digicafe/mca-popup.js?v=1" defer></script>
-<section aria-label="Today's update" style="max-width:980px;margin:18px auto 28px;padding:0 18px;font-family:system-ui,-apple-system,Segoe UI,sans-serif"><div style="background:#f1f7fb;border:1px solid #cbdde9;border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:220px;flex:1"><div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#27618f;margin-bottom:5px">Today's Update · 13 December 2026</div><h2 style="font-size:19px;line-height:1.3;margin:0 0 5px;color:#163a59">Build a Payment Reconciliation Exception Log in Excel</h2><p style="margin:0;color:#536b80;font-size:14px">A practical exception log for unmatched payments, ownership, evidence, ageing and closure.</p></div><a href="blog-payment-reconciliation-exception-log-excel-2026-12-13.html" style="display:inline-block;padding:10px 15px;border-radius:9px;background:#145b91;color:#fff;text-decoration:none;font-weight:800;white-space:nowrap">Read article →</a></div></section>
 
 
 
-<section id="whatsapp-community-connect" aria-labelledby="whatsapp-community-title" style="margin:42px auto 28px;padding:26px 22px;max-width:1100px;border:1px solid #dce8e1;border-radius:18px;background:linear-gradient(135deg,#f4fbf6,#f7fafc);box-sizing:border-box">
- <div style="max-width:760px">
-  <p style="margin:0 0 7px;color:#16834a;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase">Stay connected</p>
-  <h2 id="whatsapp-community-title" style="margin:0 0 9px;color:#173b2b;font-size:clamp(21px,3vw,29px);line-height:1.25">Connect with DigiCafe on WhatsApp</h2>
-  <p style="margin:0 0 18px;color:#52665a;line-height:1.65">GST, taxation, accounting and business-compliance updates. Follow the channel for updates or join the community group to connect.</p>
- </div>
- <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-  <a href="https://whatsapp.com/channel/0029VaKmfrvEgGfSNDI06411" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 15px;border-radius:10px;background:#e9f8ef;color:#126b3a;text-decoration:none;font-weight:700;border:1px solid #c8ead4">Follow DigiCafe on WhatsApp ↗</a>
-  <a href="https://whatsapp.com/channel/0029Vb7292K8aKvRoNedMd3V" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 15px;border-radius:10px;background:#e9f8ef;color:#126b3a;text-decoration:none;font-weight:700;border:1px solid #c8ead4">Follow DigiCafe Compliance Updates ↗</a>
-  <a href="https://chat.whatsapp.com/FJjYhLZl3PU5KrgjNSVJ8c?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 15px;border-radius:10px;background:#20b968;color:#fff;text-decoration:none;font-weight:800;border:1px solid #20b968">👥 Join WhatsApp Group ↗</a>
- </div>
- <p style="margin:14px 0 0;color:#718078;font-size:12px">Joining is optional. WhatsApp will open so you can choose whether to follow or join.</p>
-</section>
+
+
 
 </body>
 </html>
