@@ -1475,6 +1475,9 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 }
 </style>
 <style id="digicafe-navigation-fixes">/* Contrast and spacing fixes for the public navigation */
+/* Keep the Home tab visibly selected on the homepage, independent of earlier nav overrides. */
+body:has(#page-home.active) #nav .nav-center a[data-p="home"]{background:#eaf2ff!important;color:#123f86!important;border:1px solid #c9dcf5!important;border-radius:8px!important;font-weight:800!important;box-shadow:0 1px 3px rgba(18,63,134,.12)!important}
+
 #nav{background:rgba(255,255,255,.98);color:#172b45}
 .nav-wrap{gap:.35rem}
 .nav-center{align-items:center}
