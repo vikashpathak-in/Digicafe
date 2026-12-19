@@ -1016,7 +1016,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   window._adminClients = [];
   window._adminUsersCount = null;
   window._adminSignupsThisMonth = null;
-  let _adminRequestsUnsub = null, _adminClientsUnsub = null, _adminUsersUnsub = null, _adminAuthEventsUnsub = null;
+  let _adminRequestsUnsub = null, _adminClientsUnsub = null, _adminUsersUnsub = null, _adminAuthEventsUnsub = null, _adminManualContactsUnsub = null;
 
   async function seedKnownRentCustomer() {
     if (!window._isAdmin) return;
@@ -1047,6 +1047,13 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       if (window.renderAdminPayments) window.renderAdminPayments();
       if (window.updateAdminOverviewKpis) window.updateAdminOverviewKpis();
     }, err => console.warn('Admin requests sync unavailable:', err.message));
+
+    _adminManualContactsUnsub = onSnapshot(collection(db, 'manualContacts'), (snap) => {
+      const contacts=[]; snap.forEach(d=>contacts.push({id:d.id,...d.data(),customerType:'Manual Contact'}));
+      window._adminManualContacts=contacts;
+      window._adminClients=[...(window._adminServiceClients||[]),...(window._adminNewsletterSubscribers||[]),...contacts];
+      if(window.renderAdminClients)window.renderAdminClients();
+    },err=>console.warn('Manual contacts sync unavailable:',err.message));
 
     _adminClientsUnsub = onSnapshot(collection(db, 'clients'), (snap) => {
       const rows = [];
@@ -1093,6 +1100,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   function stopAdminListeners() {
     if (_adminRequestsUnsub) { _adminRequestsUnsub(); _adminRequestsUnsub = null; }
     if (_adminClientsUnsub) { _adminClientsUnsub(); _adminClientsUnsub = null; }
+    if (_adminManualContactsUnsub) { _adminManualContactsUnsub(); _adminManualContactsUnsub = null; }
     if (window._adminNewsletterUnsub) { window._adminNewsletterUnsub(); window._adminNewsletterUnsub = null; }
     if (_adminUsersUnsub) { _adminUsersUnsub(); _adminUsersUnsub = null; }
     if (_adminAuthEventsUnsub) { _adminAuthEventsUnsub(); _adminAuthEventsUnsub = null; }
@@ -2400,6 +2408,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       <div class="admin-nav">
         <a onclick="showAdmin('requests')"><i class="fas fa-inbox"></i> Requests</a>
         <a onclick="showAdmin('clients')"><i class="fas fa-users"></i> Clients</a>
+        <a onclick="showAdmin('clients')"><i class="fas fa-envelope"></i> Contacts & Email</a>
         <a onclick="showAdmin('services')"><i class="fas fa-cogs"></i> Services</a>
         <a onclick="showAdmin('payments')"><i class="fas fa-credit-card"></i> Payments</a>
       </div>
@@ -2438,6 +2447,33 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       <div class="admin-content" id="admin-clients">
         <div class="d-title">Customer CRM</div>
         <p style="color:var(--txt2);margin-bottom:1rem">Customer records and service history stored in DigiCafe Firebase. Access is restricted in the interface to the admin account.</p>
+        <div class="glass" style="padding:1.25rem;border-radius:var(--r2);margin-bottom:1.25rem;max-width:980px">
+          <h3 style="font-weight:700;margin-bottom:.6rem">Add a contact manually</h3>
+          <p style="color:var(--txt2);font-size:.85rem;margin-bottom:1rem">For customers who contact you through Facebook, WhatsApp, phone, Instagram or other channels.</p>
+          <form id="admin-manual-contact-form" onsubmit="return window.saveManualContact(event)">
+            <div class="rh-grid">
+              <div class="rh-group"><label>Name *</label><input id="mc-name" required maxlength="100"></div>
+              <div class="rh-group"><label>Email address</label><input id="mc-email" type="email" maxlength="254"></div>
+              <div class="rh-group"><label>Phone number</label><input id="mc-phone" type="tel" maxlength="20"></div>
+              <div class="rh-group"><label>Contact source</label><select id="mc-source"><option>Facebook</option><option>WhatsApp</option><option>Phone Call</option><option>Instagram</option><option>Referral</option><option>Walk-in</option><option>Other</option></select></div>
+              <div class="rh-group"><label>Purpose / Department</label><select id="mc-interest"><option>General Enquiry</option><option>Documents / Service</option><option>Newsletter</option><option>Career</option><option>GST & Taxation</option><option>Accounting</option><option>Other</option></select></div>
+            </div>
+            <div class="rh-group"><label>Notes</label><textarea id="mc-notes" rows="2" maxlength="1000"></textarea></div>
+            <label style="display:flex;gap:.6rem;align-items:center;margin:.6rem 0 1rem"><input id="mc-consent" type="checkbox" style="width:auto"> Customer agreed to receive newsletter and promotional emails</label>
+            <button class="btn btn-primary" type="submit"><i class="fas fa-user-plus"></i> Save Contact</button>
+          </form>
+        </div>
+        <div class="glass" style="padding:1.25rem;border-radius:var(--r2);margin-bottom:1.25rem;max-width:980px">
+          <h3 style="font-weight:700;margin-bottom:.8rem">Email composer</h3>
+          <div class="rh-grid">
+            <div class="rh-group"><label>Recipient email</label><input id="crm-mail-to" type="email" placeholder="customer@example.com"></div>
+            <div class="rh-group"><label>Email purpose</label><select id="crm-mail-template" onchange="window.applyCrmEmailTemplate()"><option value="general">General reply</option><option value="documents">Documents</option><option value="newsletter">Newsletter / Updates</option><option value="career">Career / Application</option><option value="service">Service enquiry</option></select></div>
+          </div>
+          <div class="rh-group"><label>Subject</label><input id="crm-mail-subject" maxlength="180"></div>
+          <div class="rh-group"><label>Message</label><textarea id="crm-mail-body" rows="5" maxlength="5000"></textarea></div>
+          <p style="font-size:.8rem;color:var(--txt3);margin:.5rem 0 1rem">Opens your email app with a draft. Attach documents manually before sending. This does not send automatically.</p>
+          <button type="button" class="btn btn-primary" onclick="window.openCrmEmail()"><i class="fas fa-envelope"></i> Open Email Draft</button>
+        </div>
         <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem">
           <input id="admin-client-search" type="search" placeholder="Search customer, phone or service" oninput="renderAdminClients()" style="max-width:360px;padding:.7rem .9rem;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt)">
           <span id="admin-client-count" style="color:var(--txt3);font-size:.85rem">Loading customers…</span>
@@ -2445,8 +2481,8 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         </div>
         <div class="glass" style="padding:1rem;border-radius:var(--r2);overflow-x:auto">
           <table class="table" style="min-width:850px">
-            <thead><tr><th>Customer</th><th>Phone</th><th>Service</th><th>Service date</th><th>Status</th><th>Notes</th></tr></thead>
-            <tbody id="admin-clients-list"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--txt3)">Sign in with the DigiCafe admin account to load customer records.</td></tr></tbody>
+            <thead><tr><th>Customer</th><th>Phone</th><th>Service / Interest</th><th>Service date</th><th>Status</th><th>Notes / Source</th><th>Contact</th></tr></thead>
+            <tbody id="admin-clients-list"><tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--txt3)">Sign in with the DigiCafe admin account to load customer records.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -3467,23 +3503,62 @@ window.renderAdminNewsList = function(){
   `).join('');
 };
 
+// Manual CRM contacts and reusable email drafts
+window._adminManualContacts=window._adminManualContacts||[];
+window.saveManualContact=async function(e){
+ e.preventDefault(); if(!window._isAdmin){showToast('Admin sign-in required');return false;}
+ const name=document.getElementById('mc-name').value.trim(),email=document.getElementById('mc-email').value.trim(),mobile=document.getElementById('mc-phone').value.trim();
+ if(!name||(!email&&!mobile)){showToast('Enter a name and at least an email or phone number.');return false;}
+ try{
+  await addDoc(collection(db,'manualContacts'),{name,email,mobile,source:document.getElementById('mc-source').value,service:document.getElementById('mc-interest').value,notes:document.getElementById('mc-notes').value.trim(),marketingConsent:document.getElementById('mc-consent').checked,consentStatus:document.getElementById('mc-consent').checked?'Consented':'Not recorded',status:'Contact Added',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  e.target.reset();showToast('Contact saved in DigiCafe CRM.');
+ }catch(err){console.error(err);showToast('Could not save contact: '+err.message);} return false;
+};
+window.applyCrmEmailTemplate=function(){
+ const t={
+ general:['Thank you for contacting DigiCafe','Hello,\n\nThank you for contacting DigiCafe. Please find the information below.\n\nRegards,\nDigiCafe Support'],
+ documents:['Documents from DigiCafe','Hello,\n\nPlease find the requested document(s) attached to this email. Kindly review them and let us know if you need clarification.\n\nRegards,\nDigiCafe Support'],
+ newsletter:['DigiCafe Newsletter and Updates','Hello,\n\nHere are the latest updates from DigiCafe.\n\nRegards,\nDigiCafe Team\n\nIf you do not wish to receive further newsletter emails, please let us know.'],
+ career:['DigiCafe Career Update','Hello,\n\nThank you for your interest in career opportunities with DigiCafe. Please find the relevant details below.\n\nRegards,\nDigiCafe Team'],
+ service:['Your DigiCafe Service Enquiry','Hello,\n\nThank you for your enquiry. Please share any required details or documents so we can guide you on the next steps.\n\nRegards,\nDigiCafe Support']
+ }[document.getElementById('crm-mail-template').value]||['',''];
+ document.getElementById('crm-mail-subject').value=t[0];document.getElementById('crm-mail-body').value=t[1];
+};
+window.openCrmEmail=function(){
+ const to=document.getElementById('crm-mail-to').value.trim(),subject=document.getElementById('crm-mail-subject').value.trim(),body=document.getElementById('crm-mail-body').value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){showToast('Enter a valid recipient email.');return;}
+ window.location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+};
+window.useContactForEmail=function(id){
+ const c=(window._adminClients||[]).find(x=>x.id===id);if(!c||!c.email){showToast('No email address saved for this contact.');return;}
+ document.getElementById('crm-mail-to').value=c.email;document.getElementById('crm-mail-template').value='general';window.applyCrmEmailTemplate();
+ document.getElementById('crm-mail-subject').value='Thank you for contacting DigiCafe, '+(c.name||'');
+ document.getElementById('crm-mail-body').value='Hello '+(c.name||'there')+',\n\nThank you for contacting DigiCafe.\n\nRegards,\nDigiCafe Support';
+ document.getElementById('crm-mail-to').scrollIntoView({behavior:'smooth',block:'center'});
+};
+window.useContactForWhatsApp=function(id){
+ const c=(window._adminClients||[]).find(x=>x.id===id),phone=String(c?.mobile||c?.phone||'').replace(/\D/g,'');
+ if(!phone){showToast('No phone number saved.');return;}
+ window.open('https://wa.me/'+phone+'?text='+encodeURIComponent('Hello '+(c.name||'')+', thank you for contacting DigiCafe. How can we help you?'),'_blank','noopener');
+};
+
 // ═══ ADMIN: CUSTOMER CRM (Firestore-backed, admin-only) ═══
 window.renderAdminClients = function(){
   const esc = window.escapeHtml || (v=>String(v ?? ''));
   const body = document.getElementById('admin-clients-list');
   const count = document.getElementById('admin-client-count');
   if (!body) return;
-  if (!window._isAdmin) { body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--txt3)">Admin sign-in required.</td></tr>'; if(count) count.textContent=''; return; }
+  if (!window._isAdmin) { body.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--txt3)">Admin sign-in required.</td></tr>'; if(count) count.textContent=''; return; }
   const term = String(document.getElementById('admin-client-search')?.value || '').toLowerCase().trim();
   const all = window._adminClients || [];
   const rows = all.filter(c => [c.name,c.mobile,c.email,c.service,c.status,c.notes,c.property].some(v=>String(v||'').toLowerCase().includes(term)));
   if (count) count.textContent = rows.length + ' of ' + all.length + ' customers';
-  if (!rows.length) { body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--txt3)">'+(all.length?'No matching customers.':'No customer records yet.')+'</td></tr>'; return; }
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--txt3)">'+(all.length?'No matching customers.':'No customer records yet.')+'</td></tr>'; return; }
   const statuses = ['Newsletter Subscriber','Draft Prepared','In Progress','Completed','Pending Confirmation'];
   body.innerHTML = rows.map(c => {
     const options = statuses.map(st=>'<option value="'+esc(st)+'" '+(c.status===st?'selected':'')+'>'+esc(st)+'</option>').join('');
     const notes = [c.property,c.notes].filter(Boolean).join(' · ');
-    return '<tr><td>'+esc(c.name||'—')+(c.email?'<div style="font-size:.75rem;color:var(--txt3)">'+esc(c.email)+'</div>':'')+'</td><td>'+esc(c.mobile||'—')+'</td><td>'+esc(c.service||'—')+'</td><td>'+esc(c.serviceDate||'—')+'</td><td><select onchange="window._updateClientStatus(\''+esc(c.id)+'\',this.value)" style="max-width:170px;background:var(--surf);color:var(--txt);border:1px solid var(--bdr);border-radius:6px;padding:.35rem">'+options+'</select></td><td style="max-width:330px;white-space:normal">'+esc(notes||'—')+'</td></tr>';
+    return '<tr><td>'+esc(c.name||'—')+(c.email?'<div style="font-size:.75rem;color:var(--txt3)">'+esc(c.email)+'</div>':'')+'</td><td>'+esc(c.mobile||c.phone||'—')+'</td><td>'+esc(c.service||'—')+'</td><td>'+esc(c.serviceDate||'—')+'</td><td><select onchange="window._updateClientStatus(\''+esc(c.id)+'\',this.value)" style="max-width:170px;background:var(--surf);color:var(--txt);border:1px solid var(--bdr);border-radius:6px;padding:.35rem">'+options+'</select></td><td style="max-width:330px;white-space:normal">'+esc(notes||c.source||'—')+'</td><td><div style="display:flex;gap:.35rem;flex-wrap:wrap">'+(c.email?'<button type="button" class="btn btn-primary btn-sm" onclick="window.useContactForEmail(\''+esc(c.id)+'\')">Email</button>':'')+(c.mobile||c.phone?'<button type="button" class="btn btn-ghost btn-sm" onclick="window.useContactForWhatsApp(\''+esc(c.id)+'\')">WhatsApp</button>':'')+'</div></td></tr>';
   }).join('');
 };
 window._updateClientStatus = async function(id,status){
