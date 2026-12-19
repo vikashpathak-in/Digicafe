@@ -948,7 +948,6 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     // Gate the in-browser News/Requests admin UI to the one authorised account.
     window._isAdmin = !!(user && user.email === ADMIN_EMAIL);
     if (window._isAdmin) startAdminListeners(); else stopAdminListeners();
-    if (window.refreshCatalogueAdminGates) window.refreshCatalogueAdminGates();
     if (window.refreshAdminNewsGate) window.refreshAdminNewsGate();
     if (window.refreshAdminRequestsGate) window.refreshAdminRequestsGate();
     if (window.refreshAdminAnnouncementsGate) window.refreshAdminAnnouncementsGate();
