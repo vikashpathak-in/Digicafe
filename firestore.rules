@@ -48,6 +48,52 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Public visitors can submit a service request without signing in.
+    // Only the submitting visitor can create a record; only its owner or an admin can read it.
+    match /serviceRequests/{requestId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'name', 'email', 'mobile', 'category', 'service', 'urgency',
+          'notes', 'userId', 'userEmail', 'status', 'source',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'name', 'email', 'mobile', 'category', 'service', 'urgency',
+          'notes', 'bookingSource', 'userId', 'userEmail', 'status',
+          'source', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.mobile is string
+        && request.resource.data.mobile.size() >= 7
+        && request.resource.data.mobile.size() <= 20
+        && request.resource.data.category is string
+        && request.resource.data.category.size() > 0
+        && request.resource.data.category.size() <= 120
+        && request.resource.data.service is string
+        && request.resource.data.service.size() <= 180
+        && request.resource.data.urgency is string
+        && request.resource.data.urgency.size() <= 40
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 1000
+        && request.resource.data.userEmail is string
+        && request.resource.data.userEmail.size() <= 254
+        && (request.resource.data.userId == null
+          || (signedIn() && request.resource.data.userId == request.auth.uid))
+        && request.resource.data.status == 'Received'
+        && request.resource.data.source == 'DigiCafe Website'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (!('bookingSource' in request.resource.data)
+          || (request.resource.data.bookingSource is string
+            && request.resource.data.bookingSource.size() <= 80));
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
