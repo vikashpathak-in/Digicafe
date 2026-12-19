@@ -1209,27 +1209,26 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 
   window._updateRequestStatus = async function(id, status) {
     if (!window._isAdmin) { showToast('⚠ Admin sign-in required'); return; }
+    const request = (window._adminRequests || []).find(r => r.id === id);
+    if (!request) { showToast('⚠ Request not found. Refresh and try again.'); return; }
+    const previousStatus = request.status || 'Received';
+    if (previousStatus === status) return;
     try {
-      const request = (window._adminRequests || []).find(r => r.id === id);
-      if (!request) { showToast('⚠ Request not found. Refresh and try again.'); return; }
-      const previousStatus = request.status || 'Received';
-      if (previousStatus === status) return;
-      await updateDoc(doc(db, 'serviceRequests', id), { status, updatedAt: serverTimestamp() });
-      const customerEmail = String(request.userEmail || request.email || '').trim();
-      if (customerEmail) {
-        await addDoc(collection(db, 'mail'), {
-          to: [customerEmail],
-          message: {
-            subject: 'DigiCafe service request status updated',
-            text: 'Hello ' + (request.name || 'Customer') + ',\\n\\nThe status of your DigiCafe request has been updated.\\nService: ' + (request.service || request.category || 'DigiCafe service') + '\\nPrevious status: ' + previousStatus + '\\nNew status: ' + status + '\\n\\nYou can sign in to your DigiCafe account to view the latest progress.\\n\\nDigiCafe Support'
-          },
-          createdAt: serverTimestamp()
-        });
-        showToast('✓ Status updated and customer email notification queued');
-      } else {
-        showToast('✓ Status updated. No customer email is recorded for this request.');
-      }
-    } catch (e) { showToast('⚠ Could not update status or queue customer email: ' + e.message); }
+      // Save only the status. Email notifications are sent manually from the
+      // status-specific Email and WhatsApp actions in the admin request row.
+      await updateDoc(doc(db, 'serviceRequests', id), {
+        status,
+        updatedAt: serverTimestamp()
+      });
+      request.status = status;
+      request.updatedAt = new Date();
+      if (window.renderAdminRequests) window.renderAdminRequests();
+      showToast('✓ Request status updated to ' + status);
+    } catch (e) {
+      console.error('Request status update failed:', e);
+      showToast('⚠ Could not update status: ' + e.message);
+      if (window.renderAdminRequests) window.renderAdminRequests();
+    }
   };
 
   // Public catalogue listeners only request published documents.
