@@ -3561,7 +3561,7 @@ window.renderAdminRequests = function(){
 
   if(list){
     if(!rows.length){
-      list.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--txt3);padding:2rem">No service requests yet.</td></tr>';
+      list.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--txt3);padding:2rem">No service requests yet.</td></tr>';
     } else {
       list.innerHTML = rows.map(r=>{
         const dt = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString('en-IN') : '—';
@@ -3575,6 +3575,10 @@ window.renderAdminRequests = function(){
           <td><input type="number" min="0" step="0.01" value="${Number(r.amount||r.totalAmount||0)||''}" placeholder="Set amount" aria-label="Service amount" style="width:105px;padding:.35rem;border:1px solid var(--bdr);border-radius:6px" onchange="window._setRequestAmount('${r.id}',this.value)"></td>
           <td><select onchange="window._updateRequestStatus('${r.id}', this.value)" style="background:${statusBg(r.status)};color:${statusColor(r.status)};border:none;border-radius:4px;padding:.25rem .5rem;font-size:.8rem">${statusOpts}</select></td>
           <td><label class="btn btn-ghost btn-sm" style="cursor:pointer">Upload file<input type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" style="display:none" onchange="window._uploadClientDocument('${r.id}',this)"></label><div style="font-size:.72rem;color:var(--txt3)">${(Array.isArray(r.documents)?r.documents.length:0)} shared</div></td>
+          <td style="min-width:170px"><div style="display:flex;gap:.35rem;flex-wrap:wrap">
+            ${(r.userEmail||r.email)?'<a class="btn btn-primary btn-sm" href="mailto:'+encodeURIComponent(String(r.userEmail||r.email).trim())+'?subject='+encodeURIComponent('DigiCafe service request - '+(r.service||r.category||'Service'))+'&body='+encodeURIComponent('Hello '+(r.name||'')+',\n\nThank you for contacting DigiCafe regarding '+(r.service||r.category||'our service')+'.\n\nRegards,\nDigiCafe Support')+'"> <i class="fas fa-envelope"></i> Email</a>':'<span class="btn btn-ghost btn-sm" style="opacity:.5">No email</span>'}
+            ${(r.mobile||r.phone)?'<a class="btn btn-sm" style="background:#128c7e;color:#fff" target="_blank" rel="noopener" href="https://wa.me/'+String(r.mobile||r.phone).replace(/[^0-9]/g,'')+'?text='+encodeURIComponent('Hello '+(r.name||'')+', this is DigiCafe. We received your request for '+(r.service||r.category||'our service')+'. Please let us know a convenient time to discuss the details.')+'"><i class="fab fa-whatsapp"></i> WhatsApp</a>':'<span class="btn btn-ghost btn-sm" style="opacity:.5">No mobile</span>'}
+          </div></td>
         </tr>`;
       }).join('');
     }
