@@ -741,8 +741,14 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 
   window.saveServiceRequest = async function(requestData) {
     const user = auth.currentUser;
+    // Separate customer-facing reference; keep the Firestore document ID internal.
+    const randomBytes = new Uint8Array(4);
+    crypto.getRandomValues(randomBytes);
+    const shortCode = Array.from(randomBytes, b => b.toString(36).padStart(2,'0')).join('').slice(0,6).toUpperCase();
+    const requestRef = 'DCS-' + new Date().getFullYear() + '-' + shortCode;
     const ref = await addDoc(collection(db, 'serviceRequests'), {
       ...requestData,
+      requestRef,
       userId: user ? user.uid : null,
       userEmail: user ? (user.email || requestData.email || '') : (requestData.email || ''),
       status: 'Received',
@@ -752,9 +758,9 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     });
     try {
       await window.queueAdminEmail('New DigiCafe Service Request - ' + (requestData.service || requestData.category || 'Service'),
-        `New service request\nReference: ${ref.id}\nName: ${requestData.name || '-'}\nMobile: ${requestData.mobile || '-'}\nEmail: ${requestData.email || user?.email || '-'}\nCategory: ${requestData.category || '-'}\nService: ${requestData.service || '-'}\nUrgency: ${requestData.urgency || '-'}\nNotes: ${requestData.notes || '-'}`);
+        `New service request\nReference: ${requestRef}\nName: ${requestData.name || '-'}\nMobile: ${requestData.mobile || '-'}\nEmail: ${requestData.email || user?.email || '-'}\nCategory: ${requestData.category || '-'}\nService: ${requestData.service || '-'}\nUrgency: ${requestData.urgency || '-'}\nNotes: ${requestData.notes || '-'}`);
     } catch (e) { console.warn('Service request email queue unavailable:', e); }
-    return ref.id;
+    return requestRef;
   };
   // Only this email can add/delete News from the in-browser Admin panel.
   // This must ALSO be enforced in your Firestore Security Rules (see chat) —
@@ -3657,7 +3663,7 @@ window.renderAdminRequests = function(){
             ${(()=>{
               const status=String(r.status||'Received');
               const service=r.service||r.category||'DigiCafe service';
-              const ref=r.id;
+              const ref=r.requestRef || ('DCS-' + String(r.id||'').slice(0,6).toUpperCase());
               const messages={
                 'Received':{subject:'We received your DigiCafe request',body:'Thank you for contacting DigiCafe. We have received your request for '+service+'. Our team will review the details and contact you shortly.'},
                 'In Progress':{subject:'Your DigiCafe request is in progress',body:'We are currently working on your request for '+service+'. We will contact you if any information or documents are needed.'},
@@ -3666,7 +3672,7 @@ window.renderAdminRequests = function(){
                 'Cancelled':{subject:'Update on your DigiCafe service request',body:'Your request for '+service+' has been marked as cancelled. If you believe this is incorrect or would like to discuss it, please contact DigiCafe.'}
               };
               const msg=messages[status]||messages['Received'];
-              const full='Hello '+(r.name||'Customer')+',\\n\\n'+msg.body+'\\n\\nRequest reference: '+ref+'\\nCurrent status: '+status+'\\n\\nRegards,\\nDigiCafe Support';
+              const full='Hello '+(r.name||'Customer')+',\\n\\n'+msg.body+'\\n\\nYou can log in to your DigiCafe account to check the latest status and updates:\\n\\nLogin here: https://vikashpathak-in.github.io/Digicafe/\\n\\nPlease log in using your registered account and visit My Requests to view the details.\\n\\nRequest Reference: '+ref+'\\nCurrent Status: '+status+'\\n\\nRegards,\\nDigiCafe Support';
               const email=String(r.userEmail||r.email||'').trim();
               const phone=String(r.mobile||r.phone||'').replace(/[^0-9]/g,'');
               return (email?'<a class="btn btn-primary btn-sm" href="mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(msg.subject)+'&body='+encodeURIComponent(full)+'"><i class="fas fa-envelope"></i> Email</a>':'<span class="btn btn-ghost btn-sm" style="opacity:.5">No email</span>')+
