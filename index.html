@@ -3575,10 +3575,26 @@ window.renderAdminRequests = function(){
           <td><input type="number" min="0" step="0.01" value="${Number(r.amount||r.totalAmount||0)||''}" placeholder="Set amount" aria-label="Service amount" style="width:105px;padding:.35rem;border:1px solid var(--bdr);border-radius:6px" onchange="window._setRequestAmount('${r.id}',this.value)"></td>
           <td><select onchange="window._updateRequestStatus('${r.id}', this.value)" style="background:${statusBg(r.status)};color:${statusColor(r.status)};border:none;border-radius:4px;padding:.25rem .5rem;font-size:.8rem">${statusOpts}</select></td>
           <td><label class="btn btn-ghost btn-sm" style="cursor:pointer">Upload file<input type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" style="display:none" onchange="window._uploadClientDocument('${r.id}',this)"></label><div style="font-size:.72rem;color:var(--txt3)">${(Array.isArray(r.documents)?r.documents.length:0)} shared</div></td>
-          <td style="min-width:170px"><div style="display:flex;gap:.35rem;flex-wrap:wrap">
-            ${(r.userEmail||r.email)?'<a class="btn btn-primary btn-sm" href="mailto:'+encodeURIComponent(String(r.userEmail||r.email).trim())+'?subject='+encodeURIComponent('DigiCafe service request - '+(r.service||r.category||'Service'))+'&body='+encodeURIComponent('Hello '+(r.name||'')+',\n\nThank you for contacting DigiCafe regarding '+(r.service||r.category||'our service')+'.\n\nRegards,\nDigiCafe Support')+'"> <i class="fas fa-envelope"></i> Email</a>':'<span class="btn btn-ghost btn-sm" style="opacity:.5">No email</span>'}
-            ${(r.mobile||r.phone)?'<a class="btn btn-sm" style="background:#128c7e;color:#fff" target="_blank" rel="noopener" href="https://wa.me/'+String(r.mobile||r.phone).replace(/[^0-9]/g,'')+'?text='+encodeURIComponent('Hello '+(r.name||'')+', this is DigiCafe. We received your request for '+(r.service||r.category||'our service')+'. Please let us know a convenient time to discuss the details.')+'"><i class="fab fa-whatsapp"></i> WhatsApp</a>':'<span class="btn btn-ghost btn-sm" style="opacity:.5">No mobile</span>'}
-          </div></td>
+          <td style="min-width:190px"><div style="display:flex;gap:.35rem;flex-wrap:wrap">
+            ${(()=>{
+              const status=String(r.status||'Received');
+              const service=r.service||r.category||'DigiCafe service';
+              const ref=r.id;
+              const messages={
+                'Received':{subject:'We received your DigiCafe request',body:'Thank you for contacting DigiCafe. We have received your request for '+service+'. Our team will review the details and contact you shortly.'},
+                'In Progress':{subject:'Your DigiCafe request is in progress',body:'We are currently working on your request for '+service+'. We will contact you if any information or documents are needed.'},
+                'Under Review':{subject:'Your DigiCafe request is under review',body:'Your request for '+service+' is currently under review. We are checking the details and will update you on the next steps.'},
+                'Completed':{subject:'Your DigiCafe service request is completed',body:'Your request for '+service+' has been marked as completed. Please contact us if you need any clarification or further assistance.'},
+                'Cancelled':{subject:'Update on your DigiCafe service request',body:'Your request for '+service+' has been marked as cancelled. If you believe this is incorrect or would like to discuss it, please contact DigiCafe.'}
+              };
+              const msg=messages[status]||messages['Received'];
+              const full='Hello '+(r.name||'Customer')+',\\n\\n'+msg.body+'\\n\\nRequest reference: '+ref+'\\nCurrent status: '+status+'\\n\\nRegards,\\nDigiCafe Support';
+              const email=String(r.userEmail||r.email||'').trim();
+              const phone=String(r.mobile||r.phone||'').replace(/[^0-9]/g,'');
+              return (email?'<a class="btn btn-primary btn-sm" href="mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(msg.subject)+'&body='+encodeURIComponent(full)+'"><i class="fas fa-envelope"></i> Email</a>':'<span class="btn btn-ghost btn-sm" style="opacity:.5">No email</span>')+
+                (phone?'<a class="btn btn-sm" style="background:#128c7e;color:#fff" target="_blank" rel="noopener" href="https://wa.me/'+phone+'?text='+encodeURIComponent(full)+'"><i class="fab fa-whatsapp"></i> WhatsApp</a>':'<span class="btn btn-ghost btn-sm" style="opacity:.5">No mobile</span>');
+            })()}
+          </div><div style="font-size:.7rem;color:var(--txt3);margin-top:.25rem">Message matches current status</div></td>
         </tr>`;
       }).join('');
     }
