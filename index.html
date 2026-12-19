@@ -1060,12 +1060,12 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
       rows.sort((a,b) => String(b.serviceDate || '').localeCompare(String(a.serviceDate || '')));
       window._adminServiceClients = rows;
-      window._adminClients = [...rows, ...(window._adminNewsletterSubscribers || [])];
+      window._adminClients = [...rows, ...(window._adminNewsletterSubscribers || []), ...(window._adminManualContacts || [])];
       if (window.renderAdminClients) window.renderAdminClients();
     }, err => {
       console.warn('Admin clients sync unavailable:', err.message);
       const list = document.getElementById('admin-clients-list');
-      if (list) list.innerHTML = '<tr><td colspan="6" style="color:var(--red);padding:1.5rem">Could not load customer records. Check Firestore security rules and permissions.</td></tr>';
+      if (list) list.innerHTML = '<tr><td colspan="7" style="color:var(--red);padding:1.5rem">Could not load customer records. Check Firestore security rules and permissions.</td></tr>';
     });
 
     // Keep newsletter subscribers visible in the same Clients directory.
@@ -1074,7 +1074,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       snap.forEach(d => subscribers.push({ id:d.id, ...d.data(), customerId:d.id, service:'Newsletter Subscriber', status:'Subscribed', customerType:'Newsletter Subscriber' }));
       window._adminNewsletterSubscribers = subscribers;
       const serviceClients = window._adminServiceClients || [];
-      window._adminClients = [...serviceClients, ...subscribers];
+      window._adminClients = [...serviceClients, ...subscribers, ...(window._adminManualContacts || [])];
       if (window.renderAdminClients) window.renderAdminClients();
     }, err => console.warn('Newsletter subscriber sync unavailable:', err.message));
     window._adminNewsletterUnsub = _newsletterUnsub;
@@ -3563,8 +3563,12 @@ window.renderAdminClients = function(){
 };
 window._updateClientStatus = async function(id,status){
   if(!window._isAdmin) { showToast('⚠ Admin sign-in required'); return; }
-  try { await updateDoc(doc(db,'clients',id),{status,updatedAt:serverTimestamp()}); showToast('✓ Customer status updated'); }
-  catch(e) { showToast('⚠ Could not update customer: '+e.message); }
+  try {
+    const contact=(window._adminClients||[]).find(x=>x.id===id);
+    const collectionName=contact?.customerType==='Manual Contact'?'manualContacts':'clients';
+    await updateDoc(doc(db,collectionName,id),{status,updatedAt:serverTimestamp()});
+    showToast('✓ Customer status updated');
+  } catch(e) { showToast('⚠ Could not update customer: '+e.message); }
 };
 
 // Import the six Customer Master entries using stable Customer IDs.
