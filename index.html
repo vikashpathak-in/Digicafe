@@ -1232,22 +1232,56 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     } catch (e) { showToast('⚠ Could not update status or queue customer email: ' + e.message); }
   };
 
-  // Admin-managed service catalogue. Built-in services remain as fallback; published custom entries are appended.
-  onSnapshot(collection(db, 'siteServices'), (snap) => {
+  // Public catalogue listeners only request published documents.
+  // Firestore rules do not filter query results, so the published constraint is required.
+  const publicServicesQuery = query(collection(db, 'siteServices'), where('published', '==', true));
+  onSnapshot(publicServicesQuery, (snap) => {
     const custom = [];
-    snap.forEach(d => { const x=d.data(); if(x.published !== false && x.name) custom.push({...x, _firestoreId:d.id, statLabel:x.statLabel||'Available Now', docs:Array.isArray(x.docs)?x.docs:[]}); });
+    snap.forEach(d => {
+      const x = d.data();
+      if (x.name) custom.push({...x, _firestoreId:d.id, statLabel:x.statLabel||'Available Now', docs:Array.isArray(x.docs)?x.docs:[]});
+    });
     window._customServices = custom;
     if (typeof allServices !== 'undefined') {
       allServices = [...allServices.filter(x=>!x._firestoreId), ...custom];
       document.querySelectorAll('.svc-grid').forEach(renderServices);
       if (typeof renderServiceSlider === 'function') renderServiceSlider();
     }
-  }, err => console.warn('Service catalogue sync unavailable:', err.message));
+  }, err => console.warn('Public service catalogue sync unavailable:', err.message));
 
   // ═══ ADMIN SERVICE + COURSE CATALOGUE ═══
   window._adminServiceCatalog = [];
   window._adminCourseCatalog = [];
+  let _adminServiceCatalogUnsub = null;
+  let _adminCourseCatalogUnsub = null;
+
   function adminEscape(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+
+  function startCatalogueAdminListeners() {
+    if (!window._isAdmin || _adminServiceCatalogUnsub || _adminCourseCatalogUnsub) return;
+
+    _adminServiceCatalogUnsub = onSnapshot(collection(db, 'siteServices'), snap => {
+      const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+      window._adminServiceCatalog=rows;
+      if(window.renderAdminServicesList) window.renderAdminServicesList();
+    }, err=>console.warn('Admin service catalogue sync unavailable:', err.message));
+
+    _adminCourseCatalogUnsub = onSnapshot(collection(db, 'courses'), snap => {
+      const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+      window._adminCourseCatalog=rows;
+      if(window.renderAdminCoursesList) window.renderAdminCoursesList();
+    }, err=>console.warn('Admin course catalogue sync unavailable:', err.message));
+  }
+
+  function stopCatalogueAdminListeners() {
+    if (_adminServiceCatalogUnsub) { _adminServiceCatalogUnsub(); _adminServiceCatalogUnsub = null; }
+    if (_adminCourseCatalogUnsub) { _adminCourseCatalogUnsub(); _adminCourseCatalogUnsub = null; }
+    window._adminServiceCatalog = [];
+    window._adminCourseCatalog = [];
+    if(window.renderAdminServicesList) window.renderAdminServicesList();
+    if(window.renderAdminCoursesList) window.renderAdminCoursesList();
+  }
+
   function refreshCatalogueAdminGates() {
     ['services','courses'].forEach(section => {
       const gate=document.getElementById('admin-'+section+'-gate');
@@ -1256,32 +1290,22 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
       if(panel) panel.classList.toggle('hidden',!window._isAdmin);
     });
     if(window._isAdmin) {
+      startCatalogueAdminListeners();
       if(window.renderAdminServicesList) window.renderAdminServicesList();
       if(window.renderAdminCoursesList) window.renderAdminCoursesList();
+    } else {
+      stopCatalogueAdminListeners();
     }
   }
   window.refreshCatalogueAdminGates = refreshCatalogueAdminGates;
 
-  onSnapshot(collection(db, 'siteServices'), snap => {
+  // Public course view is also restricted to published documents.
+  const publicCoursesQuery = query(collection(db, 'courses'), where('published', '==', true));
+  onSnapshot(publicCoursesQuery, snap => {
     const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
-    window._adminServiceCatalog=rows;
-    if(window.renderAdminServicesList) window.renderAdminServicesList();
-    const custom=rows.filter(x=>x.published!==false && x.name).map(x=>({...x,_firestoreId:x.id,statLabel:x.statLabel||'Available Now',docs:Array.isArray(x.docs)?x.docs:[]}));
-    window._customServices=custom;
-    if(typeof allServices!=='undefined') {
-      allServices=[...allServices.filter(x=>!x._firestoreId),...custom];
-      document.querySelectorAll('.svc-grid').forEach(renderServices);
-      if(typeof renderServiceSlider==='function') renderServiceSlider();
-    }
-  }, err=>console.warn('Service catalogue sync unavailable:',err.message));
-
-  onSnapshot(collection(db, 'courses'), snap => {
-    const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
-    window._adminCourseCatalog=rows;
-    window._liveCourses=rows.filter(x=>x.published!==false);
-    if(window.renderAdminCoursesList) window.renderAdminCoursesList();
+    window._liveCourses=rows;
     document.querySelectorAll('#courses-full').forEach(el=>{ if(window.renderCourses) window.renderCourses(el); });
-  }, err=>console.warn('Course catalogue sync unavailable:',err.message));
+  }, err=>console.warn('Public course catalogue sync unavailable:', err.message));
 
   window.saveAdminService = async function(event) {
     event?.preventDefault();

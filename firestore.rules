@@ -94,6 +94,18 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Public catalogue: only explicitly published services are visible.
+    match /siteServices/{serviceId} {
+      allow read: if isAdmin() || resource.data.published == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public catalogue: only explicitly published courses are visible.
+    match /courses/{courseId} {
+      allow read: if isAdmin() || resource.data.published == true;
+      allow create, update, delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
