@@ -50,6 +50,11 @@ service cloud.firestore {
 
     // Public visitors can submit a service request without signing in.
     // Only the submitting visitor can create a record; only its owner or an admin can read it.
+    // Manually added contacts are private CRM records managed only by DigiCafe admins.
+    match /manualContacts/{contactId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
     match /serviceRequests/{requestId} {
       allow create: if request.resource.data.keys().hasAll([
           'name', 'email', 'mobile', 'category', 'service', 'urgency',
