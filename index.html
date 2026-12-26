@@ -1624,6 +1624,48 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 
 <!-- HOME PAGE -->
 <div class="page active" id="page-home" style="padding-top:64px">
+  <style>
+  .dc-festive-wrap{position:relative;overflow:hidden;margin:14px auto 24px;max-width:1240px;padding:0 18px;font-family:Inter,Arial,sans-serif}
+  .dc-festive-card{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:clamp(22px,4vw,38px);color:#fff;background:radial-gradient(circle at 85% 12%,rgba(255,203,92,.26),transparent 28%),linear-gradient(120deg,#102f55 0%,#174ea6 58%,#08745f 100%);box-shadow:0 16px 38px rgba(16,47,85,.2)}
+  .dc-festive-card:before,.dc-festive-card:after{content:"✦  ✧  ·  ✦  ✧  ·  ✦";position:absolute;z-index:-1;color:rgba(255,224,157,.28);font-size:26px;letter-spacing:18px;white-space:nowrap;animation:dcFestiveDrift 18s linear infinite}
+  .dc-festive-card:before{top:12px;right:-35px}.dc-festive-card:after{bottom:12px;left:-35px;animation-direction:reverse}
+  @keyframes dcFestiveDrift{from{transform:translateX(0)}to{transform:translateX(-90px)}}
+  .dc-festive-topline{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#ffe1a1}
+  .dc-festive-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center}
+  .dc-festive-card h2{font-family:Sora,Inter,sans-serif;font-size:clamp(25px,4vw,42px);line-height:1.12;margin:10px 0;color:#fff}
+  .dc-festive-card p{max-width:690px;color:#eaf3ff;line-height:1.65;margin:8px 0 15px}
+  .dc-festive-date{display:inline-block;padding:9px 14px;border-radius:10px;background:#ffcf63;color:#102f55;font-size:clamp(18px,2.8vw,26px);font-weight:900;letter-spacing:.04em}
+  .dc-festive-count{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 4px}
+  .dc-festive-count span{min-width:62px;text-align:center;padding:8px 9px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);border-radius:10px;font-size:11px;color:#eaf3ff}
+  .dc-festive-count b{display:block;font-size:21px;color:#fff;font-variant-numeric:tabular-nums}
+  .dc-festive-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .dc-festive-actions a,.dc-festive-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:12px 16px;text-decoration:none;font:700 14px Inter,Arial,sans-serif;cursor:pointer}
+  .dc-festive-primary{background:#fff;color:#123b68}.dc-festive-secondary{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.4)!important;color:#fff}
+  .dc-festive-note{font-size:11px!important;color:#d8e6f5!important;margin-top:12px!important}
+  @media(max-width:700px){.dc-festive-grid{grid-template-columns:1fr}.dc-festive-card{padding:22px 18px}.dc-festive-card h2{font-size:28px}}
+  @media(prefers-reduced-motion:reduce){.dc-festive-card:before,.dc-festive-card:after{animation:none}}
+  </style>
+  <section class="dc-festive-wrap" id="dc-festive-deadline" aria-label="DigiCafe festive GSTR-9 deadline announcement">
+    <div class="dc-festive-card">
+      <div class="dc-festive-grid">
+        <div>
+          <div class="dc-festive-topline">✦ Season's greetings from DigiCafe ✦</div>
+          <h2>Close the year with your compliance on track.</h2>
+          <p>Make time for your GST annual return. DigiCafe can assist applicable taxpayers with GSTR-9 preparation, books-to-return reconciliation and filing support for FY 2025–26.</p>
+          <div class="dc-festive-date">GSTR-9 DUE · 31 DECEMBER 2026</div>
+          <div class="dc-festive-count" aria-live="polite">
+            <span><b id="dc-festive-days">--</b>Days</span><span><b id="dc-festive-hours">--</b>Hours</span><span><b id="dc-festive-mins">--</b>Minutes</span><span><b id="dc-festive-secs">--</b>Seconds</span>
+          </div>
+          <div class="dc-festive-actions">
+            <a class="dc-festive-primary" href="https://wa.me/918539979271?text=Hi%20DigiCafe%2C%20I%20need%20help%20with%20GSTR-9%20for%20FY%202025-26." target="_blank" rel="noopener noreferrer">Get GSTR-9 assistance ↗</a>
+            <button class="dc-festive-secondary" type="button" id="dc-festive-music" aria-pressed="false">♫ Play festive music</button>
+          </div>
+          <p class="dc-festive-note">For applicable taxpayers only. Confirm the current statutory due date and your filing requirement on the GST portal. Festive music is optional and starts only when you press Play.</p>
+        </div>
+        <div aria-hidden="true" style="font-size:clamp(58px,9vw,112px);text-align:center;filter:drop-shadow(0 8px 16px rgba(0,0,0,.18))">🎄✨</div>
+      </div>
+    </div>
+  </section>
   <section class="dc2-hero">
     <div class="c dc2-hero-grid">
       <div class="dc2-hero-copy">
@@ -4306,5 +4348,41 @@ function closeDigiCafeTemplatePromo(){const el=document.getElementById('digicafe
 <section aria-label="Latest practical guide" style="max-width:1080px;margin:36px auto;padding:22px;border:1px solid #d9e2ec;border-radius:14px;background:#fff;color:#1c2936"><p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700">Latest practical guide · 17 December 2026</p><h2 style="margin:8px 0">A Year-End GST Reconciliation Workpaper: Match Returns, Ledgers and Open Differences</h2><p>Compare sales, purchase/ITC, liability, payments and return records with an evidence-backed exception register.</p><a style="font-weight:700" href="year-end-gst-reconciliation-workpaper-2026-12-17.html">Read the guide →</a> · <a href="blogs.html">Browse all guides</a></section>
 <section aria-label="Latest practical guide" style="max-width:1000px;margin:24px auto;padding:18px 22px;border:1px solid #d7e2ec;border-radius:14px;background:#fff;color:#203040"><p style="font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:#35617e">Latest article · 18 December 2026 · Accounts Payable</p><h2 style="font-size:1.35rem;line-height:1.3;margin:0 0 8px">A Duplicate Invoice Check for Accounts Payable: A Practical Review Before Posting</h2><p style="margin:0 0 12px">Flag possible duplicate invoices and document review evidence.</p><a style="font-weight:700;color:#155da0" href="./ap-invoice-duplicate-check-register-2026-12-18.html">Read the practical guide →</a><p style="margin:10px 0 0;font-size:.9rem;color:#526578">Editorial promise: practical, accurate guidance with clear steps and honest limitations.</p></section>
 <section aria-label="Latest practical article" style="max-width:1000px;margin:24px auto;padding:18px 22px;border:1px solid #d7e2ec;border-radius:14px;background:#fff;color:#203040"><p style="font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:#35617e">Latest article · 19 December 2026 · GST & Compliance</p><h2 style="font-size:1.35rem;line-height:1.3;margin:0 0 8px">Reviewing New GST Portal Advisories: A Practical Change-Control Checklist</h2><p style="margin:0 0 12px">Assess an official GST advisory, confirm applicability, map affected workflows and retain test and approval evidence.</p><a style="font-weight:700;color:#155da0" href="./gst-portal-december-advisories-review-checklist-2026-12-19.html">Read the practical guide →</a><p style="margin:10px 0 0;font-size:.9rem;color:#526578">Editorial promise: Practical accounting, GST, taxation and compliance guidance with clear steps, controls and evidence.</p></section>
-<section aria-label="Latest practical article" style="max-width:1000px;margin:24px auto;padding:18px 22px;border:1px solid #d7e2ec;border-radius:14px;background:#fff;color:#203040"><p style="font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:#35617e">Latest article · 20 December 2026 · GST & Compliance</p><h2 style="font-size:1.35rem;line-height:1.3;margin:0 0 8px">How to Turn a GST Portal Advisory into a Safe Action Plan</h2><p style="margin:0 0 12px">A practical method to verify a GST advisory, identify who it affects, assign an owner and retain evidence before changing a filing process.</p><a style="font-weight:700;color:#155da0" href="./blog-gst-advisory-action-register-2026-12-20.html">Read the practical guide →</a><p style="margin:10px 0 0;font-size:.9rem;color:#526578">Editorial promise: Practical accounting, taxation, GST and compliance guidance with clear steps, controls and evidence.</p></section><section aria-label="Latest article 21 December 2026" style="max-width:1000px;margin:24px auto;padding:18px 22px;border:1px solid #d7e2ec;border-radius:14px;background:#fff;color:#203040"><p style="font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:#35617e">Latest article · 21 December 2026 · GST Compliance</p><h2 style="font-size:1.35rem;line-height:1.3;margin:0 0 8px">Build a GST Return Review Evidence Pack Before Filing</h2><p style="margin:0 0 12px">A practical evidence pack for checking return figures against books, invoices, portal data and payment records before submission.</p><a style="font-weight:700;color:#155da0" href="./blog-gst-return-review-evidence-pack-2026-12-21.html">Read the practical guide →</a><p style="margin:10px 0 0;font-size:.9rem;color:#526578">Editorial promise: Practical accounting, taxation and compliance guidance.</p></section><section aria-label="Latest article 22 December 2026" style="max-width:1000px;margin:24px auto;padding:18px 22px;border:1px solid #d7e2ec;border-radius:14px;background:#fff;color:#203040"><p style="font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:#35617e">Latest article · 22 December 2026 · GST Compliance</p><h2 style="font-size:1.35rem;line-height:1.3;margin:0 0 8px">A Practical GSTR-1 to GSTR-3B Review Before Filing</h2><p style="margin:0 0 12px">Use a clear reconciliation sequence to review GSTR-1, GSTR-2B, books and GSTR-3B, investigate differences and retain evidence before filing.</p><a style="font-weight:700;color:#155da0" href="./blog-gstr1-gstr3b-reconciliation-review-2026-12-22.html">Read the practical guide →</a><p style="margin:10px 0 0;font-size:.9rem;color:#526578">Editorial promise: Practical accounting, GST, tax and compliance guidance.</p></section><section class="daily-article-highlight" style="max-width:1000px;margin:24px auto;padding:18px;border:1px solid #dbe4ee;border-radius:14px"><p>Accounts Payable · Latest article · 24 December 2026</p><h2><a href="./blog-vendor-ledger-reconciliation-excel-exception-log-2026-12-24.html">Vendor Ledger Reconciliation in Excel: Match Invoices, Payments and Open Items</a></h2><p>A practical vendor reconciliation workflow with a fictional example, Excel checks, exception ownership and closure controls.</p><a href="./blog-vendor-ledger-reconciliation-excel-exception-log-2026-12-24.html">Read the practical guide →</a></section></body>
+<section aria-label="Latest practical article" style="max-width:1000px;margin:24px auto;padding:18px 22px;border:1px solid #d7e2ec;border-radius:14px;background:#fff;color:#203040"><p style="font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:#35617e">Latest article · 20 December 2026 · GST & Compliance</p><h2 style="font-size:1.35rem;line-height:1.3;margin:0 0 8px">How to Turn a GST Portal Advisory into a Safe Action Plan</h2><p style="margin:0 0 12px">A practical method to verify a GST advisory, identify who it affects, assign an owner and retain evidence before changing a filing process.</p><a style="font-weight:700;color:#155da0" href="./blog-gst-advisory-action-register-2026-12-20.html">Read the practical guide →</a><p style="margin:10px 0 0;font-size:.9rem;color:#526578">Editorial promise: Practical accounting, taxation, GST and compliance guidance with clear steps, controls and evidence.</p></section><section aria-label="Latest article 21 December 2026" style="max-width:1000px;margin:24px auto;padding:18px 22px;border:1px solid #d7e2ec;border-radius:14px;background:#fff;color:#203040"><p style="font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:#35617e">Latest article · 21 December 2026 · GST Compliance</p><h2 style="font-size:1.35rem;line-height:1.3;margin:0 0 8px">Build a GST Return Review Evidence Pack Before Filing</h2><p style="margin:0 0 12px">A practical evidence pack for checking return figures against books, invoices, portal data and payment records before submission.</p><a style="font-weight:700;color:#155da0" href="./blog-gst-return-review-evidence-pack-2026-12-21.html">Read the practical guide →</a><p style="margin:10px 0 0;font-size:.9rem;color:#526578">Editorial promise: Practical accounting, taxation and compliance guidance.</p></section><section aria-label="Latest article 22 December 2026" style="max-width:1000px;margin:24px auto;padding:18px 22px;border:1px solid #d7e2ec;border-radius:14px;background:#fff;color:#203040"><p style="font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:#35617e">Latest article · 22 December 2026 · GST Compliance</p><h2 style="font-size:1.35rem;line-height:1.3;margin:0 0 8px">A Practical GSTR-1 to GSTR-3B Review Before Filing</h2><p style="margin:0 0 12px">Use a clear reconciliation sequence to review GSTR-1, GSTR-2B, books and GSTR-3B, investigate differences and retain evidence before filing.</p><a style="font-weight:700;color:#155da0" href="./blog-gstr1-gstr3b-reconciliation-review-2026-12-22.html">Read the practical guide →</a><p style="margin:10px 0 0;font-size:.9rem;color:#526578">Editorial promise: Practical accounting, GST, tax and compliance guidance.</p></section><section class="daily-article-highlight" style="max-width:1000px;margin:24px auto;padding:18px;border:1px solid #dbe4ee;border-radius:14px"><p>Accounts Payable · Latest article · 24 December 2026</p><h2><a href="./blog-vendor-ledger-reconciliation-excel-exception-log-2026-12-24.html">Vendor Ledger Reconciliation in Excel: Match Invoices, Payments and Open Items</a></h2><p>A practical vendor reconciliation workflow with a fictional example, Excel checks, exception ownership and closure controls.</p><a href="./blog-vendor-ledger-reconciliation-excel-exception-log-2026-12-24.html">Read the practical guide →</a></section><script id="dc-festive-interactions">
+(function(){
+  const deadline=new Date(2026,11,31,23,59,59).getTime();
+  const pad=n=>String(n).padStart(2,'0');
+  function updateCountdown(){
+    const left=Math.max(0,deadline-Date.now());
+    const vals={days:Math.floor(left/86400000),hours:Math.floor(left%86400000/3600000),mins:Math.floor(left%3600000/60000),secs:Math.floor(left%60000/1000)};
+    Object.keys(vals).forEach(k=>{const el=document.getElementById('dc-festive-'+k);if(el)el.textContent=pad(vals[k]);});
+    if(left===0){const el=document.getElementById('dc-festive-deadline');if(el){const note=el.querySelector('.dc-festive-note');if(note)note.textContent='The displayed deadline has passed. Check the GST portal for current filing instructions and any applicable extensions.';}}
+  }
+  updateCountdown();setInterval(updateCountdown,1000);
+  const btn=document.getElementById('dc-festive-music');
+  if(!btn)return;
+  let ctx=null,timer=null,step=0;
+  const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5];
+  function chime(){
+    if(!ctx||ctx.state!=='running')return;
+    const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
+    osc.type='sine';osc.frequency.setValueAtTime(notes[step%notes.length],now);
+    gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.055,now+.025);gain.gain.exponentialRampToValueAtTime(0.0001,now+.8);
+    osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.85);step++;
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null;}if(ctx&&ctx.state==='running')ctx.suspend();btn.textContent='♫ Play festive music';btn.setAttribute('aria-pressed','false');}
+  btn.addEventListener('click',async function(){
+    try{
+      if(ctx&&ctx.state==='running'){stop();return;}
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContextClass){btn.textContent='Music unavailable in this browser';return;}
+      if(!ctx)ctx=new AudioContextClass();
+      await ctx.resume();chime();timer=setInterval(chime,520);
+      btn.textContent='Ⅱ Pause festive music';btn.setAttribute('aria-pressed','true');
+    }catch(e){btn.textContent='Tap to enable festive music';}
+  });
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&ctx&&ctx.state==='running')stop();});
+})();
+</script>
+</body>
 </html>
