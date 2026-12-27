@@ -896,122 +896,117 @@ async function deleteAdminAnnouncement(id){if(!confirm('Delete this announcement
 // ═══ COMPANY DIRECTORY MANAGEMENT ═══
 async function loadAdminCompanies() {
   const tbody = document.getElementById('admin-companies-list');
+  if (!tbody) return;
   if (!window.db) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--txt3);padding:2rem">Firebase not ready yet — try again in a moment.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5">Firebase is not ready yet. Try again shortly.</td></tr>';
     return;
   }
   try {
     const snap = await window.fsGetDocs(window.fsCollection(window.db, 'companies'));
-    if (snap.empty) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--txt3);padding:2rem">No companies added yet. Use the form above to add your first one.</td></tr>';
+    window._adminCompanies = [];
+    snap.forEach(docSnap => window._adminCompanies.push({id:docSnap.id,...docSnap.data()}));
+    window._adminCompanies.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+    if (!window._adminCompanies.length) {
+      tbody.innerHTML = '<tr><td colspan="5">No companies added yet. Upload an Excel file or add a company above.</td></tr>';
       return;
     }
-    tbody.innerHTML = '';
-    snap.forEach(docSnap => {
-      const c = docSnap.data();
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${escapeHtml(c.name || '')}</td>
-        <td>${escapeHtml(c.registration || '')}</td>
-        <td>${escapeHtml(c.state || '')}</td>
-        <td>${escapeHtml(c.status || '')}</td>
-        <td><button class="btn btn-ghost btn-sm" onclick="deleteAdminCompany('${docSnap.id}')"><i class="fas fa-trash"></i></button></td>
-      `;
-      tbody.appendChild(tr);
-    });
+    tbody.innerHTML = window._adminCompanies.map(c => '<tr><td>'+escapeHtml(c.name||'')+'</td><td>'+escapeHtml(c.registration||'')+'</td><td>'+escapeHtml(c.state||'')+'</td><td>'+escapeHtml(c.status||'')+'</td><td><button class="btn btn-ghost btn-sm" type="button" onclick="viewAdminCompany(\''+c.id+'\')">View details</button> <button class="btn btn-ghost btn-sm" type="button" onclick="deleteAdminCompany(\''+c.id+'\')"><i class="fas fa-trash"></i></button></td></tr>').join('');
   } catch (err) {
     console.error('Failed to load companies:', err);
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--red);padding:2rem">Failed to load: ${escapeHtml(err.message)}</td></tr>`;
+    tbody.innerHTML = '<tr><td colspan="5">Failed to load companies: '+escapeHtml(err.message)+'</td></tr>';
   }
 }
-
 // ═══ BULK IMPORT FROM EXCEL ═══
+function companyHeaderKey(value) {
+  return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
 async function handleImportExcel() {
   const fileInput = document.getElementById('company-import-file');
   const progressEl = document.getElementById('import-progress');
-  const file = fileInput.files[0];
-
-  if (!file) {
-    showToast('⚠ Choose an Excel file first', 'error');
-    return;
-  }
-  if (!window.db) {
-    showToast('⚠ Firebase not ready yet — try again in a moment', 'error');
-    return;
-  }
-
-  progressEl.textContent = 'Reading file...';
-
+  const file = fileInput?.files?.[0];
+  if (!file) { showToast('Choose an Excel file first.', 'error'); return; }
+  if (!window.db) { showToast('Firebase is not ready. Try again shortly.', 'error'); return; }
+  if (typeof XLSX === 'undefined') { showToast('Excel reader is unavailable. Refresh and try again.', 'error'); return; }
+  const button = document.querySelector('button[onclick="handleImportExcel()"]');
+  if (button) { button.disabled = true; button.textContent = 'Reading Excel…'; }
+  if (progressEl) progressEl.textContent = 'Reading spreadsheet…';
   const reader = new FileReader();
-  reader.onload = async (e) => {
+  reader.onerror = () => {
+    if (progressEl) progressEl.textContent = 'Could not read the selected file.';
+    showToast('Could not read the selected Excel file.', 'error');
+    if (button) { button.disabled = false; button.innerHTML = '<i class="fas fa-file-excel"></i> Import from Excel'; }
+  };
+  reader.onload = async event => {
+    let imported = 0, skipped = 0, failed = 0;
     try {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: 'array' });
+      const workbook = XLSX.read(new Uint8Array(event.target.result), {type:'array', cellDates:true});
       const sheetName = workbook.SheetNames.includes('Companies') ? 'Companies' : workbook.SheetNames[0];
-      const sheet = workbook.Sheets[sheetName];
-      // header:1 gives raw rows as arrays, so we control the column mapping ourselves
-      // rather than trusting auto-generated object keys from header text.
-      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-
-      // Row 0 is the header row from the template — skip it.
-      const dataRows = rows.slice(1);
-
-      let imported = 0;
-      let skipped = 0;
-
-      for (let i = 0; i < dataRows.length; i++) {
-        const row = dataRows[i];
-        const name = String(row[0] || '').trim();
-        const registration = String(row[1] || '').trim();
-
-        if (!name || !registration) {
-          skipped++;
-          continue;
-        }
-
-        const directorsRaw = String(row[8] || '').trim();
-        const directors = directorsRaw ? directorsRaw.split(',').map(d => d.trim()).filter(Boolean) : [];
-
-        const companyData = {
-          name,
-          registration,
-          type: String(row[2] || '').trim(),
-          status: String(row[3] || '').trim(),
-          city: String(row[4] || '').trim(),
-          state: String(row[5] || '').trim(),
-          established: String(row[6] || '').trim(),
-          industry: String(row[7] || '').trim(),
-          directors,
-          email: String(row[9] || '').trim(),
-          phone: String(row[10] || '').trim(),
-          website: String(row[11] || '').trim(),
-          employees: String(row[12] || '').trim(),
-          turnover: String(row[13] || '').trim(),
-          source: 'Custom Database',
-          createdAt: window.fsServerTimestamp()
-        };
-
-        progressEl.textContent = `Importing ${i + 1} of ${dataRows.length}...`;
+      if (!sheetName) throw new Error('The workbook has no worksheet.');
+      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {defval:'', raw:false});
+      if (!rows.length) throw new Error('The selected worksheet has no company rows.');
+      const aliases = {
+        name:['name','companyname','entityname','legalname'],
+        registration:['registration','registrationno','registrationnumber','cin','llpin','udyam','gstin'],
+        type:['type','companytype','entitytype'], status:['status','companystatus'],
+        city:['city','locationcity'], state:['state','statename'],
+        established:['established','incorporationdate','dateofincorporation','registrationdate'],
+        industry:['industry','sector','businessactivity'],
+        directors:['directors','partners','directorspartners'],
+        email:['email','emailid','contactemail'], phone:['phone','mobile','contactnumber','phonenumber'],
+        website:['website','url','companywebsite'], employees:['employees','employeecount','numberofemployees'],
+        turnover:['turnover','annualturnover']
+      };
+      const getValue = (row, candidates) => {
+        const key = Object.keys(row).find(k => candidates.includes(companyHeaderKey(k)));
+        return key === undefined ? '' : row[key];
+      };
+      const clean = value => value instanceof Date ? value.toISOString().slice(0,10) : String(value ?? '').trim();
+      for (let index = 0; index < rows.length; index++) {
+        const row = rows[index];
+        const name = clean(getValue(row, aliases.name));
+        const registration = clean(getValue(row, aliases.registration));
+        if (!name || !registration) { skipped++; continue; }
+        const standard = {};
+        Object.entries(aliases).forEach(([field, keys]) => {
+          const value = clean(getValue(row, keys));
+          standard[field] = field === 'directors' ? value.split(/[,;|]/).map(x=>x.trim()).filter(Boolean) : value;
+        });
+        const customFields = {};
+        Object.entries(row).forEach(([header, value]) => {
+          const fieldValue = clean(value);
+          if (header.trim() && fieldValue) customFields[header.trim()] = fieldValue;
+        });
         try {
-          await window.fsAddDoc(window.fsCollection(window.db, 'companies'), companyData);
+          await window.fsAddDoc(window.fsCollection(window.db,'companies'), {
+            ...standard, customFields, source:'Excel Import', importFile:file.name,
+            createdAt:window.fsServerTimestamp(), updatedAt:window.fsServerTimestamp()
+          });
           imported++;
-        } catch (err) {
-          console.error('Row import failed:', name, err);
-          skipped++;
-        }
+        } catch (error) { console.error('Company import row failed:', index + 2, error); failed++; }
+        if (progressEl) progressEl.textContent = 'Processed ' + (index + 1) + ' of ' + rows.length + ' rows. Imported: ' + imported + ', skipped: ' + skipped + ', failed: ' + failed + '.';
       }
-
-      progressEl.textContent = `Done — ${imported} imported, ${skipped} skipped (missing name/registration, or a save error).`;
-      showToast(`✓ Imported ${imported} companies`, 'success');
+      if (progressEl) progressEl.textContent = 'Import complete. ' + imported + ' imported, ' + skipped + ' skipped (missing company name or registration), ' + failed + ' failed.';
+      showToast('Excel import complete: ' + imported + ' companies imported.', failed ? 'error' : 'success');
       fileInput.value = '';
-      loadAdminCompanies();
-    } catch (err) {
-      console.error('Excel import failed:', err);
-      progressEl.textContent = '';
-      showToast('⚠ Could not read this file: ' + err.message, 'error');
+      await loadAdminCompanies();
+    } catch (error) {
+      console.error('Excel import failed:', error);
+      if (progressEl) progressEl.textContent = 'Import stopped: ' + error.message;
+      showToast('Could not import spreadsheet: ' + error.message, 'error');
+    } finally {
+      if (button) { button.disabled = false; button.innerHTML = '<i class="fas fa-file-excel"></i> Import from Excel'; }
     }
   };
   reader.readAsArrayBuffer(file);
+}
+function viewAdminCompany(id) {
+  const row = (window._adminCompanies || []).find(item => item.id === id);
+  if (!row) { showToast('Company record not found. Refresh the list.', 'error'); return; }
+  const lines = Object.entries(row).filter(([key]) => key !== 'id' && key !== 'createdAt' && key !== 'updatedAt')
+    .map(([key,value]) => key === 'customFields' && value && typeof value === 'object'
+      ? Object.entries(value).map(([label,v]) => label + ': ' + String(v)).join('\n')
+      : key + ': ' + (Array.isArray(value) ? value.join(', ') : (value && typeof value === 'object' ? JSON.stringify(value) : String(value ?? ''))));
+  alert('COMPANY DETAILS\n\n' + lines.join('\n'));
 }
 
 async function handleAddCompany(e) {
