@@ -896,23 +896,308 @@ async function deleteAdminAnnouncement(id){if(!confirm('Delete this announcement
 // ═══ COMPANY DIRECTORY MANAGEMENT ═══
 async function loadAdminCompanies() {
   const tbody = document.getElementById('admin-companies-list');
-  if (!tbody) return;
   if (!window.db) {
-    tbody.innerHTML = '<tr><td colspan="5">Firebase is not ready yet. Try again shortly.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--txt3);padding:2rem">Firebase not ready yet — try again in a moment.</td></tr>';
     return;
   }
   try {
     const snap = await window.fsGetDocs(window.fsCollection(window.db, 'companies'));
-    window._adminCompanies = [];
-    snap.forEach(docSnap => window._adminCompanies.push({id:docSnap.id,...docSnap.data()}));
-    window._adminCompanies.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
-    if (!window._adminCompanies.length) {
-      tbody.innerHTML = '<tr><td colspan="5">No companies added yet. Upload an Excel file or add a company above.</td></tr>';
+    if (snap.empty) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--txt3);padding:2rem">No companies added yet. Use the form above to add your first one.</td></tr>';
       return;
     }
-    tbody.innerHTML = window._adminCompanies.map(c => '<tr><td>'+escapeHtml(c.name||'')+'</td><td>'+escapeHtml(c.registration||'')+'</td><td>'+escapeHtml(c.state||'')+'</td><td>'+escapeHtml(c.status||'')+'</td><td><button class="btn btn-ghost btn-sm" type="button" onclick="viewAdminCompany(\''+c.id+'\')">View details</button> <button class="btn btn-ghost btn-sm" type="button" onclick="deleteAdminCompany(\''+c.id+'\')"><i class="fas fa-trash"></i></button></td></tr>').join('');
+    tbody.innerHTML = '';
+    snap.forEach(docSnap => {
+      const c = docSnap.data();
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(c.name || '')}</td>
+        <td>${escapeHtml(c.registration || '')}</td>
+        <td>${escapeHtml(c.state || '')}</td>
+        <td>${escapeHtml(c.status || '')}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="deleteAdminCompany('${docSnap.id}')"><i class="fas fa-trash"></i></button></td>
+      `;
+      tbody.appendChild(tr);
+    });
   } catch (err) {
     console.error('Failed to load companies:', err);
-    tbody.innerHTML = '<tr><td colspan="5">Failed to load companies: '+escapeHtml(err.message)+'</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--red);padding:2rem">Failed to load: ${escapeHtml(err.message)}</td></tr>`;
   }
 }
+
+// ═══ BULK IMPORT FROM EXCEL ═══
+async function handleImportExcel() {
+  const fileInput = document.getElementById('company-import-file');
+  const progressEl = document.getElementById('import-progress');
+  const file = fileInput.files[0];
+
+  if (!file) {
+    showToast('⚠ Choose an Excel file first', 'error');
+    return;
+  }
+  if (!window.db) {
+    showToast('⚠ Firebase not ready yet — try again in a moment', 'error');
+    return;
+  }
+
+  progressEl.textContent = 'Reading file...';
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheetName = workbook.SheetNames.includes('Companies') ? 'Companies' : workbook.SheetNames[0];
+      const sheet = workbook.Sheets[sheetName];
+      // header:1 gives raw rows as arrays, so we control the column mapping ourselves
+      // rather than trusting auto-generated object keys from header text.
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+      // Row 0 is the header row from the template — skip it.
+      const dataRows = rows.slice(1);
+
+      let imported = 0;
+      let skipped = 0;
+
+      for (let i = 0; i < dataRows.length; i++) {
+        const row = dataRows[i];
+        const name = String(row[0] || '').trim();
+        const registration = String(row[1] || '').trim();
+
+        if (!name || !registration) {
+          skipped++;
+          continue;
+        }
+
+        const directorsRaw = String(row[8] || '').trim();
+        const directors = directorsRaw ? directorsRaw.split(',').map(d => d.trim()).filter(Boolean) : [];
+
+        const companyData = {
+          name,
+          registration,
+          type: String(row[2] || '').trim(),
+          status: String(row[3] || '').trim(),
+          city: String(row[4] || '').trim(),
+          state: String(row[5] || '').trim(),
+          established: String(row[6] || '').trim(),
+          industry: String(row[7] || '').trim(),
+          directors,
+          email: String(row[9] || '').trim(),
+          phone: String(row[10] || '').trim(),
+          website: String(row[11] || '').trim(),
+          employees: String(row[12] || '').trim(),
+          turnover: String(row[13] || '').trim(),
+          source: 'Custom Database',
+          createdAt: window.fsServerTimestamp()
+        };
+
+        progressEl.textContent = `Importing ${i + 1} of ${dataRows.length}...`;
+        try {
+          await window.fsAddDoc(window.fsCollection(window.db, 'companies'), companyData);
+          imported++;
+        } catch (err) {
+          console.error('Row import failed:', name, err);
+          skipped++;
+        }
+      }
+
+      progressEl.textContent = `Done — ${imported} imported, ${skipped} skipped (missing name/registration, or a save error).`;
+      showToast(`✓ Imported ${imported} companies`, 'success');
+      fileInput.value = '';
+      loadAdminCompanies();
+    } catch (err) {
+      console.error('Excel import failed:', err);
+      progressEl.textContent = '';
+      showToast('⚠ Could not read this file: ' + err.message, 'error');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+async function handleAddCompany(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  const name = document.getElementById('ca-name').value.trim();
+  const registration = document.getElementById('ca-registration').value.trim();
+  if (!name || !registration) {
+    showToast('⚠ Name and registration number are required', 'error');
+    return false;
+  }
+
+  const directorsRaw = document.getElementById('ca-directors').value.trim();
+  const directors = directorsRaw ? directorsRaw.split(',').map(d => d.trim()).filter(Boolean) : [];
+
+  const companyData = {
+    name,
+    registration,
+    type: document.getElementById('ca-type').value.trim(),
+    status: document.getElementById('ca-status').value,
+    city: document.getElementById('ca-city').value.trim(),
+    state: document.getElementById('ca-state').value.trim(),
+    established: document.getElementById('ca-established').value.trim(),
+    industry: document.getElementById('ca-industry').value.trim(),
+    directors,
+    email: document.getElementById('ca-email').value.trim(),
+    phone: document.getElementById('ca-phone').value.trim(),
+    website: document.getElementById('ca-website').value.trim(),
+    employees: document.getElementById('ca-employees').value.trim(),
+    turnover: document.getElementById('ca-turnover').value.trim(),
+    source: 'Custom Database',
+    createdAt: window.fsServerTimestamp()
+  };
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+  try {
+    await window.fsAddDoc(window.fsCollection(window.db, 'companies'), companyData);
+    showToast('✓ Company added', 'success');
+    e.target.reset();
+    document.getElementById('ca-status').value = 'Active';
+    loadAdminCompanies();
+  } catch (err) {
+    console.error('Add company failed:', err);
+    showToast('⚠ Failed to add company: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-plus"></i> Add Company';
+  }
+  return false;
+}
+
+async function deleteAdminCompany(id) {
+  if (!confirm('Remove this company from the directory?')) return;
+  try {
+    await window.fsDeleteDoc(window.fsDoc(window.db, 'companies', id));
+    showToast('✓ Company removed', 'success');
+    loadAdminCompanies();
+  } catch (err) {
+    console.error('Delete company failed:', err);
+    showToast('⚠ Failed to remove: ' + err.message, 'error');
+  }
+}
+
+// ═══ REQUEST MANAGEMENT (real Firestore data) ═══
+let _allRequests = [];
+
+async function loadRequests() {
+  const tbody = document.getElementById('requests-tbody');
+  if (!window.db) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--txt3)">Firebase not ready yet — try again in a moment.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--txt3)">Loading…</td></tr>';
+
+  try {
+    const q = window.fsQuery(window.fsCollection(window.db, 'serviceRequests'), window.fsOrderBy('createdAt', 'desc'));
+    const snap = await window.fsGetDocs(q);
+    _allRequests = [];
+    snap.forEach(docSnap => _allRequests.push({ id: docSnap.id, ...docSnap.data() }));
+  } catch (err) {
+    console.error('Failed to load requests:', err);
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--red)">Failed to load: ${escapeHtml(err.message)}</td></tr>`;
+    return;
+  }
+
+  renderRequests();
+  populateServiceFilter();
+}
+
+function populateServiceFilter() {
+  const select = document.getElementById('service-filter');
+  const current = select.value;
+  const services = [...new Set(_allRequests.map(r => r.service || r.category).filter(Boolean))].sort();
+  select.innerHTML = '<option value="">All Services</option>' +
+    services.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  select.value = current; // preserve selection across refreshes where possible
+}
+
+function renderRequests() {
+  const tbody = document.getElementById('requests-tbody');
+  const statusFilter = document.getElementById('status-filter').value;
+  const serviceFilter = document.getElementById('service-filter').value;
+
+  let filtered = _allRequests.filter(r => {
+    if (statusFilter && r.status !== statusFilter) return false;
+    if (serviceFilter && r.service !== serviceFilter) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--txt3)">No requests found</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(req => {
+    let dateStr = '-';
+    if (req.createdAt && typeof req.createdAt.toDate === 'function') {
+      dateStr = req.createdAt.toDate().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    const status = req.status || 'Received';
+    return `
+    <tr>
+      <td><strong>${escapeHtml(req.name || 'Unknown')}</strong><br><span style="font-size:.75rem;color:var(--txt3)">${escapeHtml(req.userEmail || req.email || '-')}</span></td>
+      <td>${escapeHtml(req.service || req.category || '-')}</td>
+      <td>${dateStr}</td>
+      <td>
+        <select onchange="updateRequestStatus('${req.id}', this.value)" style="padding:.4rem .6rem;background:var(--bg2);border:1px solid var(--bdr);color:var(--txt);border-radius:6px;font-size:.8rem;font-weight:700;cursor:pointer;min-width:110px">
+          <option value="Received" ${status==='Received'?'selected':''}>⏳ Received</option>
+          <option value="In Progress" ${status==='In Progress'?'selected':''}>⚙️ In Progress</option>
+          <option value="Completed" ${status==='Completed'?'selected':''}>✅ Completed</option>
+          <option value="On Hold" ${status==='On Hold'?'selected':''}>⏸️ On Hold</option>
+        </select>
+      </td>
+      <td><span style="font-size:.75rem;color:var(--txt3)">${escapeHtml(req.urgency || '-')}</span></td>
+      <td>
+        <button class="btn btn-sm" style="background:rgba(59,130,246,.2);color:var(--blue2);border:none;cursor:pointer" onclick="showRequestDetails('${req.id}')"><i class="fas fa-eye"></i> View</button>
+      </td>
+    </tr>
+  `;
+  }).join('');
+}
+
+async function updateRequestStatus(id, status) {
+  try {
+    await window.fsUpdateDoc(window.fsDoc(window.db, 'serviceRequests', id), {
+      status,
+      updatedAt: window.fsServerTimestamp()
+    });
+    const req = _allRequests.find(r => r.id === id);
+    if (req) req.status = status;
+    showToast(`✓ Status updated to: ${status}`, 'success');
+  } catch (err) {
+    console.error('Status update failed:', err);
+    showToast('⚠ Failed to update status: ' + err.message, 'error');
+    loadRequests(); // reload to reflect the real state, since the dropdown may now be wrong
+  }
+}
+
+function showRequestDetails(id) {
+  const req = _allRequests.find(r => r.id === id);
+  if (!req) return;
+  const lines = [
+    `Name: ${req.name || '-'}`,
+    `Mobile: ${req.mobile || '-'}`,
+    `Email: ${req.userEmail || req.email || '-'}`,
+    `Category: ${req.category || '-'}`,
+    `Service: ${req.service || '-'}`,
+    `Urgency: ${req.urgency || '-'}`,
+    `Notes: ${req.notes || '-'}`
+  ];
+  alert(lines.join('\n'));
+}
+
+function refreshRequests() {
+  loadRequests();
+  showToast('✓ Requests refreshed', 'success');
+}
+
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
