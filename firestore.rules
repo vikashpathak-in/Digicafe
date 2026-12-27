@@ -111,6 +111,25 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // Public website identity/settings: readable by visitors, writable only by admins.
+    match /settings/{settingId} {
+      allow read: if settingId == 'public' || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Announcements are displayed on the public customer dashboard.
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Company directory entries are searchable on the public website.
+    // Only admins can add, edit or remove directory records.
+    match /companies/{companyId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
