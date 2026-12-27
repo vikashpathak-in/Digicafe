@@ -204,20 +204,20 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
       <div style="font-weight:900;font-size:1.1rem;margin-bottom:2rem;color:var(--txt)">Admin Panel</div>
       <h4>Dashboard</h4>
       <div class="admin-nav">
-        <a onclick="showAdminPage('overview')" class="active"><i class="fas fa-chart-line"></i> Overview</a>
+        <a onclick="showAdminPage('overview', this)" class="active"><i class="fas fa-chart-line"></i> Overview</a>
       </div>
       <h4>Management</h4>
       <div class="admin-nav">
-        <a onclick="showAdminPage('clients')"><i class="fas fa-users"></i> Clients</a>
-        <a onclick="showAdminPage('companies')"><i class="fas fa-building"></i> Company Directory</a>
-        <a onclick="showAdminPage('services')"><i class="fas fa-cogs"></i> Services</a>
-        <a onclick="showAdminPage('news')"><i class="fas fa-bullhorn"></i> Announcements</a>
-        <a onclick="showAdminPage('settings')"><i class="fas fa-sliders-h"></i> Website Settings</a>
-        <a onclick="showAdminPage('payments')"><i class="fas fa-credit-card"></i> Payments</a>
+        <a onclick="showAdminPage('clients', this)"><i class="fas fa-users"></i> Clients</a>
+        <a onclick="showAdminPage('companies', this)"><i class="fas fa-building"></i> Company Directory</a>
+        <a onclick="showAdminPage('services', this)"><i class="fas fa-cogs"></i> Services</a>
+        <a onclick="showAdminPage('news', this)"><i class="fas fa-bullhorn"></i> Announcements</a>
+        <a onclick="showAdminPage('settings', this)"><i class="fas fa-sliders-h"></i> Website Settings</a>
+        <a onclick="showAdminPage('payments', this)"><i class="fas fa-credit-card"></i> Payments</a>
       </div>
       <h4>Operations</h4>
       <div class="admin-nav">
-        <a onclick="showAdminPage('requests')"><i class="fas fa-tasks"></i> Requests</a>
+        <a onclick="showAdminPage('requests', this)"><i class="fas fa-tasks"></i> Requests</a>
         <a href="ngo-admin.html"><i class="fas fa-hand-holding-heart"></i> NGO Enquiries</a>
       </div>
       <h4>Tools</h4>
@@ -706,20 +706,19 @@ function closeAdminMenu() {
   document.getElementById('admin-menu-toggle').setAttribute('aria-expanded', 'false');
   document.getElementById('admin-sidebar-backdrop').classList.remove('visible');
 }
-function showAdminPage(section) {
+function showAdminPage(section, navItem) {
+  const page = document.getElementById('admin-' + section);
+  if (!page) { showToast('This dashboard section is unavailable.', 'error'); return; }
   document.querySelectorAll('.admin-content').forEach(x => x.classList.remove('active'));
-  document.getElementById('admin-' + section).classList.add('active');
+  page.classList.add('active');
   document.querySelectorAll('.admin-sidebar a').forEach(a => a.classList.remove('active'));
-  if (typeof event !== 'undefined' && event.target) event.target.closest('a')?.classList.add('active');
+  if (navItem) navItem.classList.add('active');
   closeAdminMenu();
-  
-  if(section === 'requests') {
-    loadRequests();
-  }
-  if(section === 'companies') { loadAdminCompanies(); }
-  if(section === 'services') { loadAdminServices(); }
-  if(section === 'news') { loadAdminAnnouncements(); }
-  if(section === 'settings') { loadAdminSettings(); }
+  if (section === 'requests') loadRequests();
+  if (section === 'companies') loadAdminCompanies();
+  if (section === 'services') loadAdminServices();
+  if (section === 'news') loadAdminAnnouncements();
+  if (section === 'settings') loadAdminSettings();
 }
 
 // ═══ WEBSITE SETTINGS ═══
