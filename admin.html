@@ -278,7 +278,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
           <h3 class="s" style="font-weight:800;margin-bottom:.75rem;font-size:1.1rem">Bulk Import from Excel</h3>
           <p style="color:var(--txt3);font-size:.9rem;margin-bottom:1.25rem">
             Upload a spreadsheet with one company per row. Columns must match the template exactly —
-            <a href="companies-import-template.xlsx" download style="color:var(--blue2)">download the template here</a> to get the right format.
+            <button type="button" class="btn btn-ghost btn-sm" onclick="downloadCompanyTemplate()">Download Excel template</button> to get the right format.
           </p>
           <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
             <input type="file" id="company-import-file" accept=".xlsx,.xls" style="color:var(--txt2)">
@@ -917,6 +917,16 @@ async function loadAdminCompanies() {
   }
 }
 // ═══ BULK IMPORT FROM EXCEL ═══
+function downloadCompanyTemplate() {
+  if (typeof XLSX === 'undefined') { showToast('Excel tools are not ready. Refresh and try again.', 'error'); return; }
+  const headers = ['Company Name','Registration Number','Type','Status','City','State','Established','Industry','Directors / Partners','Email','Phone','Website','Employees','Turnover','GSTIN','PAN','Registered Address','Pincode','ROC','Authorised Capital','Paid-up Capital'];
+  const example = ['Example Private Limited','U12345KA2020PTC000001','Private Limited','Active','Bengaluru','Karnataka','01/08/2020','Information Technology','Director One, Director Two','contact@example.com','9876543210','https://example.com','1-10','Not Disclosed','','','','','','',''];
+  const ws = XLSX.utils.aoa_to_sheet([headers,example]);
+  ws['!cols'] = headers.map(h=>({wch:Math.max(16,h.length+3)}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Companies');
+  XLSX.writeFile(wb,'DigiCafe-Companies-Import-Template.xlsx');
+}
 function companyHeaderKey(value) {
   return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
 }
