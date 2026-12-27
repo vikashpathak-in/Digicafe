@@ -356,6 +356,37 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);line-h
       <div class="admin-content" id="admin-news">
         <div class="s" style="font-size:1.6rem;font-weight:900;margin-bottom:1rem">📢 Announcements & News</div>
         <p style="color:var(--txt3);margin-bottom:1.25rem">Publish announcements that appear in the DigiCafe customer dashboard.</p>
+
+        <!-- BLOG AUDIT: stays inside the existing Announcements & News section -->
+        <section style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:1.5rem;margin-bottom:1.5rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+            <div><h3 class="s" style="font-size:1.1rem;margin-bottom:.35rem">Blog article verification</h3>
+              <p style="color:var(--txt3);font-size:.85rem">Checks the existing blogs.html index and verifies each linked article file. This is a read-only check and does not publish, edit or delete articles.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="blog-audit-run" onclick="runBlogAudit()"><i class="fas fa-shield-check"></i> Verify articles</button>
+          </div>
+          <div id="blog-audit-summary" aria-live="polite" style="display:flex;gap:.75rem;flex-wrap:wrap;margin:1rem 0;color:var(--txt2);font-size:.85rem">
+            <span>Run verification to check the current blog index.</span>
+          </div>
+          <div style="overflow:auto">
+            <table class="table" style="margin:0">
+              <thead><tr><th>Category</th><th>Article</th><th>File check</th></tr></thead>
+              <tbody id="blog-audit-results"><tr><td colspan="3" style="color:var(--txt3)">No verification run yet.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:1.25rem;margin-bottom:1.5rem">
+          <h3 class="s" style="font-size:1rem;margin-bottom:.4rem">GST research: official reference sources</h3>
+          <p style="color:var(--txt3);font-size:.82rem;margin-bottom:.8rem">Use primary government sources when checking GST changes. Confirm the notification, effective date and applicability before publishing an article.</p>
+          <div style="display:flex;gap:.65rem;flex-wrap:wrap">
+            <a class="btn btn-ghost btn-sm" href="https://www.gst.gov.in/" target="_blank" rel="noopener noreferrer"><i class="fas fa-landmark"></i> GST Portal</a>
+            <a class="btn btn-ghost btn-sm" href="https://cbic-gst.gov.in/" target="_blank" rel="noopener noreferrer"><i class="fas fa-file-alt"></i> CBIC GST</a>
+            <a class="btn btn-ghost btn-sm" href="https://gstcouncil.gov.in/" target="_blank" rel="noopener noreferrer"><i class="fas fa-building-columns"></i> GST Council</a>
+          </div>
+          <p style="color:var(--txt4);font-size:.76rem;margin-top:.75rem">The links are research references only. The dashboard does not claim that a GST update is verified until the underlying official notification or circular has been reviewed.</p>
+        </section>
+
         <form id="announcement-form" onsubmit="return saveAdminAnnouncement(event)" style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r2);padding:1.5rem;margin-bottom:1.5rem">
           <input type="hidden" id="announcement-edit-id">
           <div class="form-group"><label>Title *</label><input id="announcement-title" required></div>
@@ -756,6 +787,93 @@ async function saveWebsiteSettings(event) {
     showToast('Could not save settings: ' + err.message, 'error');
   }
   return false;
+}
+
+// ═══ BLOG ARTICLE VERIFICATION (read-only; no publishing or Firestore writes) ═══
+async function runBlogAudit() {
+  const button = document.getElementById('blog-audit-run');
+  const summary = document.getElementById('blog-audit-summary');
+  const body = document.getElementById('blog-audit-results');
+  if (!button || !summary || !body) return;
+  button.disabled = true;
+  button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking…';
+  summary.textContent = 'Reading the existing blog index…';
+  body.innerHTML = '<tr><td colspan="3" style="color:var(--txt3)">Checking article links…</td></tr>';
+
+  try {
+    const response = await fetch('./blogs.html', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not load blogs.html (HTTP ' + response.status + ').');
+    const html = await response.text();
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    const cards = Array.from(parsed.querySelectorAll('#articles .item'));
+    if (!cards.length) throw new Error('No article cards were found in blogs.html. The existing index structure may have changed.');
+
+    const articles = cards.map(card => {
+      const link = card.querySelector('h2 a[href], a[href]');
+      return {
+        title: (card.querySelector('h2')?.textContent || link?.textContent || '').trim(),
+        category: (card.querySelector('.pill')?.textContent || card.dataset.category || 'Uncategorised').trim(),
+        href: link?.getAttribute('href') || ''
+      };
+    });
+    const seenTitles = new Set();
+    const seenLinks = new Set();
+    let duplicateTitles = 0, duplicateLinks = 0;
+    articles.forEach(article => {
+      const titleKey = article.title.toLowerCase();
+      const linkKey = article.href.split('#')[0].toLowerCase();
+      if (titleKey && seenTitles.has(titleKey)) duplicateTitles++;
+      if (linkKey && seenLinks.has(linkKey)) duplicateLinks++;
+      if (titleKey) seenTitles.add(titleKey);
+      if (linkKey) seenLinks.add(linkKey);
+    });
+
+    let checked = 0, broken = 0;
+    const results = [];
+    for (let start = 0; start < articles.length; start += 5) {
+      const batch = articles.slice(start, start + 5);
+      const checkedBatch = await Promise.all(batch.map(async article => {
+        if (!article.href) return {...article, status:'Missing article link'};
+        try {
+          const url = new URL(article.href, window.location.href);
+          if (url.origin !== window.location.origin) return {...article, status:'External link not checked'};
+          const fileResponse = await fetch(url.href, { method:'HEAD', cache:'no-store' });
+          return {...article, status:fileResponse.ok ? 'OK' : 'HTTP ' + fileResponse.status};
+        } catch (error) {
+          return {...article, status:'Check failed'};
+        }
+      }));
+      results.push(...checkedBatch);
+      checked += checkedBatch.length;
+      broken += checkedBatch.filter(x => x.status !== 'OK' && x.status !== 'External link not checked').length;
+      summary.textContent = 'Checked ' + checked + ' of ' + articles.length + ' article links…';
+    }
+
+    body.innerHTML = results.map(article => {
+      const good = article.status === 'OK';
+      const statusColor = good ? 'var(--green)' : 'var(--gold2)';
+      return '<tr><td>' + escapeHtml(article.category) + '</td><td>' +
+        (article.href ? '<a href="' + escapeHtml(article.href) + '" target="_blank" rel="noopener noreferrer" style="color:var(--blue2)">' + escapeHtml(article.title || article.href) + '</a>' : escapeHtml(article.title || 'Untitled')) +
+        '</td><td><span style="font-weight:700;color:' + statusColor + '">' + escapeHtml(article.status) + '</span></td></tr>';
+    }).join('');
+
+    const duplicates = duplicateTitles + duplicateLinks;
+    summary.innerHTML =
+      '<span><strong>' + articles.length + '</strong> articles in index</span>' +
+      '<span><strong style="color:var(--green)">' + (articles.length - broken) + '</strong> links OK / unchecked external</span>' +
+      '<span><strong style="color:' + (broken ? 'var(--red)' : 'var(--green)') + '">' + broken + '</strong> issues</span>' +
+      '<span><strong>' + duplicateTitles + '</strong> duplicate titles</span>' +
+      '<span><strong>' + duplicateLinks + '</strong> duplicate file links</span>' +
+      '<span style="color:var(--txt4)">Checked ' + new Date().toLocaleString('en-IN') + '</span>';
+    showToast(broken || duplicates ? 'Blog verification finished. Review the flagged items.' : 'Blog article links checked successfully.', broken || duplicates ? 'info' : 'success');
+  } catch (error) {
+    summary.textContent = 'Verification could not finish: ' + error.message;
+    body.innerHTML = '<tr><td colspan="3" style="color:var(--red)">' + escapeHtml(error.message) + '</td></tr>';
+    showToast('Blog verification failed: ' + error.message, 'error');
+  } finally {
+    button.disabled = false;
+    button.innerHTML = '<i class="fas fa-shield-check"></i> Verify articles';
+  }
 }
 
 // ═══ ADMIN CONTENT MANAGEMENT ═══
