@@ -151,3 +151,49 @@ body.digicafe-public{background:#f5f8fc!important;color:#24364b!important}
 .digicafe-public :is(input,select,textarea){color:#24364b!important}
 .digicafe-public :is(input,select,textarea)::placeholder{color:#718198!important}
 .digicafe-public :is(.btn-primary,.button,.btn-success,.dc2-hero-copy) :is(span,strong,i){color:inherit}
+
+
+/* Site-wide colour and typography separation: readable text on light surfaces */
+:root{
+  --dc-ink:#202b38;
+  --dc-muted:#596675;
+  --dc-navy:#183653;
+  --dc-blue:#2868a8;
+}
+body.digicafe-public{
+  color:#202b38!important;
+  background:#f5f7fa!important;
+}
+.digicafe-public :is(p,li,label,small,span,.muted,.note,.intro,.d-desc,.t-desc,.s-desc,.n-desc,.n-date,.dc-announcement-date){
+  color:#596675;
+}
+.digicafe-public :is(h1,h2,h3,h4,h5,h6,.d-title,.d-uname,.kpi-val,.s-title,.t-name,.n-title,.dc-announcement-title){
+  color:#183653;
+}
+.digicafe-public a:not(.btn):not(.button){
+  color:#2868a8;
+}
+.digicafe-public a:not(.btn):not(.button):hover{
+  color:#174b7e;
+}
+.digicafe-public :is(.nav-center a,.side-nav a){
+  color:#34465a!important;
+}
+.digicafe-public :is(.nav-center a:hover,.nav-center a.active,.side-nav a:hover,.side-nav a.active){
+  color:#174b7e!important;
+}
+.digicafe-public :is(.btn-primary,.button,.btn-success,.c-btn){
+  color:#fff!important;
+}
+.digicafe-public :is(.btn-primary,.button,.btn-success,.c-btn) :is(span,strong,i){
+  color:inherit!important;
+}
+.digicafe-public :is(input,select,textarea){
+  color:#202b38!important;
+}
+.digicafe-public :is(input,select,textarea)::placeholder{
+  color:#788493!important;
+}
+.digicafe-public :is(.card,.panel,.glass,.news-card,.tool-card,.course-card,.workspace,.callout,.service-card,.feature-card,.svc-card,.service-modal-box,.dc-prompt-card,.dc-announcement-card,.kpi){
+  color:#202b38;
+}
