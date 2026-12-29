@@ -183,6 +183,9 @@
     addDigiCafeSocialLinks();
     window.setInterval(() => { const current = indiaNow(); applyTheme(current, FESTIVALS[current.date] || null); }, 10 * 60 * 1000);
 
+    // DigiCafe uses compliance due-date alerts only; suppress shared greetings here.
+    if (/\/Digicafe\/?$/i.test(location.pathname)) return;
+
     const hasExistingGreeting = !!document.querySelector(
       '#dc-morning-popup, #tasteHubPromo, #greeting-backdrop, #dt-popup-backdrop'
     );
