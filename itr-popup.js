@@ -93,7 +93,7 @@
 
   function launch() {
     try { if(sessionStorage.getItem(key)==='1') return; } catch (_) {}
-    const greeting = document.querySelector('#dc-morning-popup.open,#vx-shared-greeting');
+    const greeting = document.querySelector('#dc-morning-popup.open,#vx-shared-greeting,#dc-gstr9-popup.open');
     if (greeting) { window.setTimeout(launch,1800); return; }
     overlay.classList.add('open');
     overlay.querySelector('.dc-itr-close')?.focus();
