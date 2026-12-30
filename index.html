@@ -1114,6 +1114,81 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     if (window.renderAdminClients) window.renderAdminClients();
   }
 
+  // Save manually entered CRM contacts to the private manualContacts collection.
+  window.saveManualContact = async function(event) {
+    if (event) event.preventDefault();
+    const form = document.getElementById('admin-manual-contact-form');
+    const submitButton = form?.querySelector('button[type="submit"]');
+    if (!form) return false;
+    if (!window._isAdmin || !auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+      showToast('⚠ Sign in with the DigiCafe admin account to add contacts.');
+      return false;
+    }
+
+    const name = (document.getElementById('mc-name')?.value || '').trim();
+    const email = (document.getElementById('mc-email')?.value || '').trim().toLowerCase();
+    const phone = (document.getElementById('mc-phone')?.value || '').trim();
+    const source = document.getElementById('mc-source')?.value || 'Other';
+    const interest = document.getElementById('mc-interest')?.value || 'General Enquiry';
+    const notes = (document.getElementById('mc-notes')?.value || '').trim();
+    const marketingConsent = !!document.getElementById('mc-consent')?.checked;
+
+    if (!name) {
+      document.getElementById('mc-name')?.focus();
+      showToast('Please enter the contact name.');
+      return false;
+    }
+    if (!email && !phone) {
+      showToast('Please enter an email address or phone number.');
+      return false;
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      document.getElementById('mc-email')?.focus();
+      showToast('Please enter a valid email address.');
+      return false;
+    }
+
+    const originalButtonHtml = submitButton?.innerHTML;
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    }
+
+    try {
+      const contactData = {
+        name,
+        email,
+        mobile: phone,
+        source,
+        purpose: interest,
+        notes,
+        marketingConsent,
+        status: 'Active',
+        customerType: 'Manual Contact',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        createdBy: auth.currentUser.uid,
+        createdByEmail: auth.currentUser.email
+      };
+      const savedContact = await addDoc(collection(db, 'manualContacts'), contactData);
+      form.reset();
+      showToast('✓ Contact saved successfully.');
+      console.info('DigiCafe CRM contact saved:', savedContact.id);
+    } catch (error) {
+      console.error('DigiCafe CRM contact save failed:', error);
+      const message = error?.code === 'permission-denied'
+        ? 'Permission denied. Sign in with digicafe.admin@gmail.com and check published Firestore rules.'
+        : 'Could not save contact. Please check your connection and try again.';
+      showToast('⚠ ' + message);
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalButtonHtml || '<i class="fas fa-user-plus"></i> Save Contact';
+      }
+    }
+    return false;
+  };
+
   window.renderClientDocuments = async function(rows) {
     const target = document.getElementById('client-documents-list');
     if (!target) return;
