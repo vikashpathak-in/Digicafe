@@ -3516,17 +3516,11 @@ window.renderAdminNewsList = function(){
   `).join('');
 };
 
-// Manual CRM contacts and reusable email drafts
+// Manual CRM contacts and reusable email drafts.
+// The Firebase-module handler above owns window.saveManualContact. Do not
+// redefine it here: this classic script cannot access the module-scoped
+// Firestore imports (addDoc, collection, db, serverTimestamp).
 window._adminManualContacts=window._adminManualContacts||[];
-window.saveManualContact=async function(e){
- e.preventDefault(); if(!window._isAdmin){showToast('Admin sign-in required');return false;}
- const name=document.getElementById('mc-name').value.trim(),email=document.getElementById('mc-email').value.trim(),mobile=document.getElementById('mc-phone').value.trim();
- if(!name||(!email&&!mobile)){showToast('Enter a name and at least an email or phone number.');return false;}
- try{
-  await addDoc(collection(db,'manualContacts'),{name,email,mobile,source:document.getElementById('mc-source').value,service:document.getElementById('mc-interest').value,notes:document.getElementById('mc-notes').value.trim(),marketingConsent:document.getElementById('mc-consent').checked,consentStatus:document.getElementById('mc-consent').checked?'Consented':'Not recorded',status:'Contact Added',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
-  e.target.reset();showToast('Contact saved in DigiCafe CRM.');
- }catch(err){console.error(err);showToast('Could not save contact: '+err.message);} return false;
-};
 window.applyCrmEmailTemplate=function(){
  const t={
  general:['Thank you for contacting DigiCafe','Hello,\n\nThank you for contacting DigiCafe. Please find the information below.\n\nRegards,\nDigiCafe Support'],
