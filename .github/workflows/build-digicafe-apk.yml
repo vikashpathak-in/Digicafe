@@ -1,7 +1,7 @@
 name: Build DigiCafe Android APK
 on:
   push:
-    branches: [feature/digicafe-android-apk]
+    branches: [main, feature/digicafe-android-apk]
   pull_request:
     paths:
       - 'android-apk/**'
