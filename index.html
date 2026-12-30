@@ -4247,4 +4247,19 @@ function closeDigiCafeTemplatePromo(){const el=document.getElementById('digicafe
 
 <script src="/Digicafe/itr-popup.js?v=1" defer></script>
 
+
+<script>
+// Register the DigiCafe PWA service worker for the GitHub Pages project scope.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/Digicafe/sw.js', { scope: '/Digicafe/' })
+      .then(function (registration) {
+        console.info('DigiCafe PWA service worker registered:', registration.scope);
+      })
+      .catch(function (error) {
+        console.error('DigiCafe PWA service worker registration failed:', error);
+      });
+  });
+}
+</script>
 </body></html>
