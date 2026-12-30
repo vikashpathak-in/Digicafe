@@ -1,0 +1,21 @@
+/* DigiCafe focused platform navigation and responsive layout */
+#nav{background:#082b5c!important;border-bottom:1px solid #214a7c!important}
+#nav .nav-center a{color:#eaf2ff!important;font-weight:650}
+#nav .nav-center a:hover,#nav .nav-center a.active{background:#174b7d!important;color:#fff!important}
+#nav .nav-right .btn-ghost{color:#fff!important;border-color:#9bb4d1!important}
+.dc-mobile-group-label{padding:13px 18px 5px;color:#9eb5d0;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+#page-services .sh p,#page-digital .sh p{max-width:760px}
+.dc2-featured .dc2-focus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){
+ #nav .nav-wrap{height:60px;padding:0 12px}
+ #nav .nav-center{display:none}
+ #nav .nav-right{gap:.45rem}
+ #nav .nav-right .btn{padding:.45rem .65rem;font-size:.75rem}
+ #nav .logo img{width:32px!important;height:32px!important}
+ #nav .logo strong{font-size:1rem!important}
+ .dc2-featured .dc2-focus-grid{grid-template-columns:1fr}
+}
+@media(min-width:761px) and (max-width:1120px){
+ #nav .nav-center{gap:0;margin:0 .35rem}
+ #nav .nav-center a{font-size:.68rem;padding:.4rem .35rem}
+}
