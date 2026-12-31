@@ -1494,7 +1494,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 <meta property="og:description" content="DigiCafe offers Income Tax filing, GST, TDS, MCA/ROC, accounting, bookkeeping, company registration and business compliance support in India.">
 <meta property="og:url" content="https://vikashpathak-in.github.io/Digicafe/">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="css/digicafe-refresh.css?v=3">
+<link rel="stylesheet" href="css/digicafe-refresh.css?v=4">
 
 <link rel="manifest" href="/Digicafe/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/Digicafe/icons/digicafe-icon.svg">
@@ -1607,6 +1607,43 @@ body.digicafe-public{font-size:16px;line-height:1.65}
 @media(min-width:1025px){.nav-center{margin:0 .5rem}.nav-center a{font-size:.73rem;padding:.42rem .42rem}}
 @media(max-width:1200px) and (min-width:1025px){.logo img{width:34px!important;height:34px!important}.logo strong{font-size:.98rem!important}.logo small{font-size:.45rem!important}.nav-center a{font-size:.68rem;padding:.38rem .3rem}}
 </style></style>
+
+<style id="digicafe-final-typography-fix">
+/* Final typography correction: consistent, legible text across the public website */
+html{font-size:16px}
+body.digicafe-public{
+  font-family:Inter,Arial,sans-serif!important;
+  font-size:16px!important;
+  line-height:1.7!important;
+  color:#202b38!important;
+  -webkit-text-size-adjust:100%;
+}
+body.digicafe-public :is(p,li,dd,dt,blockquote){
+  font-size:1rem!important;
+  line-height:1.7!important;
+}
+body.digicafe-public :is(label,small,.muted,.note,.intro,.d-desc,.t-desc,.s-desc,.n-desc,.dc-announcement-date){
+  color:#526174!important;
+  line-height:1.55;
+}
+body.digicafe-public :is(h1,h2,h3,h4,h5,h6){
+  font-family:Sora,Inter,Arial,sans-serif!important;
+  line-height:1.25!important;
+  color:#183653;
+}
+body.digicafe-public :is(input,select,textarea,button){
+  font-family:Inter,Arial,sans-serif;
+}
+body.digicafe-public :is(input,select,textarea){font-size:16px!important}
+#nav .nav-center a{font-size:.82rem!important;font-weight:650!important;color:#263f5c!important}
+#nav .logo{font-family:Sora,Inter,Arial,sans-serif!important}
+@media(max-width:600px){
+  body.digicafe-public{font-size:16px!important;line-height:1.65!important}
+  body.digicafe-public :is(p,li){font-size:.98rem!important;line-height:1.65!important}
+  #nav .nav-center a{font-size:.9rem!important}
+}
+</style>
+
 </head>
 <body class="digicafe-public">
 <!-- New Year 2027 countdown and site-specific greeting -->
