@@ -1608,7 +1608,7 @@ body.digicafe-public{font-size:16px;line-height:1.65}
 @media(max-width:1200px) and (min-width:1025px){.logo img{width:34px!important;height:34px!important}.logo strong{font-size:.98rem!important}.logo small{font-size:.45rem!important}.nav-center a{font-size:.68rem;padding:.38rem .3rem}}
 </style></style>
 
-<style id="digicafe-final-typography-fix">
+<style id="digicafe-final-typography-fix-v2">
 /* Final typography correction: consistent, legible text across the public website */
 html{font-size:16px}
 body.digicafe-public{
@@ -1641,6 +1641,21 @@ body.digicafe-public :is(input,select,textarea){font-size:16px!important}
   body.digicafe-public{font-size:16px!important;line-height:1.65!important}
   body.digicafe-public :is(p,li){font-size:.98rem!important;line-height:1.65!important}
   #nav .nav-center a{font-size:.9rem!important}
+}
+</style>
+
+
+<style id="digicafe-desktop-nav-ticker-size-fix">
+/* Desktop screenshot correction: make navigation and scrolling updates comfortably readable */
+@media(min-width:1025px){
+  #nav .nav-center a{font-size:15px!important;line-height:1.35!important;padding:10px 8px!important;font-weight:650!important}
+  #nav .logo strong{font-size:1.15rem!important}
+}
+.ticker-wrap{padding:12px 0!important;min-height:42px}
+.ticker-track span{font-size:15px!important;line-height:1.5!important;font-weight:600!important;color:#34465a!important}
+@media(max-width:1024px){
+  #nav .nav-center a{font-size:15px!important}
+  .ticker-track span{font-size:14px!important}
 }
 </style>
 
