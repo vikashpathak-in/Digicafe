@@ -1659,6 +1659,13 @@ body.digicafe-public :is(input,select,textarea){font-size:16px!important}
 }
 </style>
 
+
+<style id="digicafe-hide-unavailable-company-search">
+/* Temporarily hide Company Search navigation until the search module is restored */
+#nav .nav-center a[data-p="company"],
+#mobile-nav a[onclick*="showPage('company')"]{display:none!important}
+</style>
+
 </head>
 <body class="digicafe-public">
 <!-- New Year 2027 countdown and site-specific greeting -->
