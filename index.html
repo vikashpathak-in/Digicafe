@@ -1842,6 +1842,20 @@ body.digicafe-public :is(input,select,textarea){font-size:16px!important}
 .ny27-note{color:#526477!important;font-size:11px!important}
 .ny27-primary{background:#123b59!important;color:#fff!important}
 .ny27-secondary{background:#fff!important;color:#183c59!important;border:1px solid #cbd6df!important}
+
+/* Enforce popup contrast even if site-wide theme rules override component styles */
+#ny27-overlay #ny27-card .ny27-top{background:#0b2945!important;background-image:linear-gradient(125deg,#071b32 0%,#123c59 58%,#18546a 100%)!important;color:#ffffff!important}
+#ny27-overlay #ny27-card .ny27-top .ny27-kicker{color:#ffe09a!important}
+#ny27-overlay #ny27-card .ny27-top h2{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important;visibility:visible!important}
+#ny27-overlay #ny27-card .ny27-top p:not(.ny27-kicker){color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important;visibility:visible!important}
+#ny27-overlay #ny27-card .ny27-content{background:#ffffff!important;color:#172b40!important}
+#ny27-overlay #ny27-card .ny27-section h3{color:#102f4a!important;-webkit-text-fill-color:#102f4a!important}
+#ny27-overlay #ny27-card .ny27-change b{color:#123b59!important;-webkit-text-fill-color:#123b59!important}
+#ny27-overlay #ny27-card .ny27-change span{color:#344b60!important;-webkit-text-fill-color:#344b60!important;opacity:1!important}
+#ny27-overlay #ny27-card .ny27-date strong{color:#8a641f!important;-webkit-text-fill-color:#8a641f!important}
+#ny27-overlay #ny27-card .ny27-date span{color:#263f56!important;-webkit-text-fill-color:#263f56!important;opacity:1!important}
+#ny27-overlay #ny27-card .ny27-note{color:#45596d!important;-webkit-text-fill-color:#45596d!important;opacity:1!important}
+#ny27-overlay #ny27-card #ny27-close{background:#ffe09a!important;color:#102b43!important;-webkit-text-fill-color:#102b43!important}
 </style>
 <div id="ny27-overlay" role="dialog" aria-modal="true" aria-labelledby="ny27-title">
  <div id="ny27-card">
@@ -1886,7 +1900,7 @@ body.digicafe-public :is(input,select,textarea){font-size:16px!important}
  const close=document.getElementById('ny27-close');
  const done=document.getElementById('ny27-done');
  if(!overlay||!close||!done)return;
- const key='digicafe_newyear_updates_due_dates_2027_v1';
+ const key='digicafe_newyear_updates_due_dates_2027_v2';
  function dismiss(){overlay.classList.remove('ny27-open');try{localStorage.setItem(key,'1')}catch(e){}}
  close.addEventListener('click',dismiss);
  done.addEventListener('click',dismiss);
