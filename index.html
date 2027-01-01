@@ -1890,7 +1890,7 @@ body.digicafe-public :is(input,select,textarea){font-size:16px!important}
         <button type="button" class="btn btn-ghost btn-full" onclick="signInWithGoogle()"><i class="fab fa-google"></i> Sign in with Google</button>
         <div style="font-size:.78rem;text-align:center;margin-top:.8rem;color:var(--txt3)">New here? <a href="#" onclick="document.getElementById('nav-auth-panel').classList.remove('open');showPage('login');return false" style="color:var(--blue)">Create account</a></div>
       </div>
-      <button class="hamburger" onclick="toggleMobileNav()" aria-label="Menu"><i class="fas fa-bars"></i></button>
+      <button class="hamburger dc-sidebar-toggle" onclick="toggleDigiSidebar()" aria-label="Open navigation" aria-controls="dc-sidebar"><i class="fas fa-bars"></i></button>
     </div>
   </div>
   <div class="mobile-nav" id="mobile-nav">
@@ -1917,6 +1917,38 @@ body.digicafe-public :is(input,select,textarea){font-size:16px!important}
     <a onclick="showPage('login');toggleMobileNav()" style="font-weight:700">Log In</a>
   </div>
 </nav>
+<!-- DigiCafe premium navigation sidebar -->
+<aside id="dc-sidebar" class="dc-sidebar" aria-label="Main navigation">
+  <div class="dc-sidebar-heading"><span>MENU</span><button type="button" onclick="toggleDigiSidebar(false)" aria-label="Close navigation"><i class="fas fa-xmark"></i></button></div>
+  <div class="dc-side-group"><span class="dc-side-label">OVERVIEW</span><a class="dc-side-link active" data-side="home" onclick="showPage('home');toggleDigiSidebar(false)"><i class="fas fa-house"></i>Home</a></div>
+  <div class="dc-side-group"><span class="dc-side-label">SERVICES</span>
+    <a class="dc-side-link" data-side="services" onclick="showPage('services');toggleDigiSidebar(false)"><i class="fas fa-briefcase"></i>Services</a>
+    <a class="dc-side-link" data-side="digital" onclick="showPage('digital');toggleDigiSidebar(false)"><i class="fas fa-globe"></i>Digital Assistance</a>
+    <a class="dc-side-link" href="ai-tools.html"><i class="fas fa-robot"></i>AI Tools</a>
+  </div>
+  <div class="dc-side-group"><span class="dc-side-label">BUSINESS TOOLS</span>
+    <a class="dc-side-link" href="business-apps.html"><i class="fas fa-layer-group"></i>Business Apps</a>
+    <a class="dc-side-link" href="smart-accounting.html"><i class="fas fa-calculator"></i>Smart Accounting</a>
+    <a class="dc-side-link" href="excel-store.html"><i class="fas fa-file-excel"></i>Excel Store</a>
+    <a class="dc-side-link" href="professional-templates.html"><i class="fas fa-folder-open"></i>Professional Templates</a>
+    <a class="dc-side-link" data-side="tools" onclick="showPage('tools');toggleDigiSidebar(false)"><i class="fas fa-calculator"></i>Calculators</a>
+    <a class="dc-side-link" data-side="company" onclick="showPage('company');toggleDigiSidebar(false)"><i class="fas fa-magnifying-glass"></i>Company Search</a>
+  </div>
+  <div class="dc-side-group"><span class="dc-side-label">LEARN &amp; UPDATES</span>
+    <a class="dc-side-link" data-side="news" onclick="showPage('news');toggleDigiSidebar(false)"><i class="fas fa-newspaper"></i>News</a>
+    <a class="dc-side-link" href="daily-updates.html"><i class="fas fa-calendar-days"></i>Daily Updates</a>
+    <a class="dc-side-link" data-side="knowledge" onclick="showPage('knowledge');toggleDigiSidebar(false)"><i class="fas fa-book-open"></i>Knowledge Centre</a>
+    <a class="dc-side-link" data-side="courses" onclick="showPage('courses');toggleDigiSidebar(false)"><i class="fas fa-graduation-cap"></i>Courses</a>
+  </div>
+  <div class="dc-side-group"><span class="dc-side-label">OTHER</span>
+    <a class="dc-side-link" href="careers.html"><i class="fas fa-user-tie"></i>Careers</a>
+    <a class="dc-side-link" href="ngo-services.html"><i class="fas fa-hand-holding-heart"></i>NGO Services</a>
+    <a class="dc-side-link" href="https://forms.gle/qrjWPZEvHohxQqDT9" target="_blank" rel="noopener"><i class="fas fa-handshake"></i>Collaborate</a>
+    <a class="dc-side-link" href="https://wa.me/918539979271" target="_blank" rel="noopener"><i class="fas fa-headset"></i>Contact</a>
+  </div>
+</aside>
+<div id="dc-sidebar-backdrop" class="dc-sidebar-backdrop" onclick="toggleDigiSidebar(false)"></div>
+
 <!-- DigiCafe subscriber announcement flash -->
 <div class="dc-subscribe-flash" id="dc-subscribe-flash" role="region" aria-label="DigiCafe subscription announcement">
   <p><strong>📢 Stay informed with DigiCafe.</strong> Get GST, tax, compliance reminders and useful business updates by email.</p>
@@ -2027,6 +2059,43 @@ nav .nav-right .btn{border-radius:8px}
  #page-home .dc2-panel-row small{font-size:.72rem}
 }
 
+
+/* DigiCafe premium sidebar layout */
+.nav-center{display:none!important}
+.dc-sidebar-toggle{display:inline-flex!important;align-items:center;justify-content:center;border:1px solid #d9e0e7;background:#fff;color:#17324d;border-radius:9px;width:40px;height:40px;cursor:pointer;margin-right:auto;margin-left:1rem}
+.nav-wrap{max-width:none;padding:0 24px}
+.nav-right{margin-left:auto}
+.dc-sidebar{position:fixed;z-index:999;top:64px;left:0;bottom:0;width:264px;overflow-y:auto;padding:22px 15px 34px;background:#142b43;color:#e8edf2;box-shadow:8px 0 28px rgba(12,30,48,.12);transition:transform .25s ease}
+.dc-sidebar-heading{display:flex;align-items:center;justify-content:space-between;padding:0 9px 15px;color:#d6b66b;font-size:.72rem;font-weight:800;letter-spacing:.14em}
+.dc-sidebar-heading button{border:0;background:transparent;color:#dbe4ec;font-size:1rem;cursor:pointer;padding:5px}
+.dc-side-group{padding:9px 0 13px;border-top:1px solid rgba(255,255,255,.10)}
+.dc-side-label{display:block;padding:3px 10px 8px;color:#d6b66b;font-size:.64rem;font-weight:800;letter-spacing:.11em}
+.dc-side-link{display:flex;align-items:center;gap:12px;padding:9px 11px;margin:2px 0;border-radius:8px;color:#dce5ed;text-decoration:none;font-size:.82rem;font-weight:550;cursor:pointer;transition:background .18s,color .18s}
+.dc-side-link i{width:17px;text-align:center;color:#c9ad70;font-size:.88rem}
+.dc-side-link:hover,.dc-side-link.active{background:rgba(214,182,107,.14);color:#fff}
+.dc-sidebar-backdrop{display:none}
+body.dc-sidebar-collapsed .dc-sidebar{transform:translateX(-100%)}
+body.dc-sidebar-collapsed .page{margin-left:0}
+body:not(.dc-sidebar-collapsed) .page{margin-left:264px}
+#page-home .dc2-service-browser,#page-home .dc2-schemes{display:none!important}
+#page-home .dc2-hero{min-height:0;padding-top:92px}
+#page-home .dc2-hero-grid{padding-top:44px;padding-bottom:42px}
+@media(max-width:1024px){
+  body:not(.dc-sidebar-collapsed) .page,body.dc-sidebar-collapsed .page{margin-left:0}
+  .dc-sidebar{transform:translateX(-100%);width:min(290px,84vw);top:64px}
+  body.dc-sidebar-mobile-open .dc-sidebar{transform:translateX(0)}
+  .dc-sidebar-backdrop{position:fixed;inset:64px 0 0;background:rgba(8,20,34,.48);z-index:998}
+  body.dc-sidebar-mobile-open .dc-sidebar-backdrop{display:block}
+  .dc-sidebar-toggle{margin-left:1rem}
+}
+@media(max-width:600px){
+  .nav-wrap{height:60px;padding:0 12px}
+  .nav-right{gap:.4rem}
+  #nav-auth-user{display:none!important}
+  .nav-right .btn{padding:.42rem .65rem;font-size:.74rem}
+  .dc-sidebar{top:60px}
+  .dc-sidebar-backdrop{inset:60px 0 0}
+}
 </style>
 
 <!-- SCROLLING UPDATES TICKER -->
@@ -3244,6 +3313,7 @@ function updateNav(){
     loginBtn.setAttribute('onclick', window._firebaseUser ? "showPage('dashboard')" : 'toggleNavAuthPanel(event)');
   }
   if (startBtn) startBtn.style.display = onLoginPage ? 'none' : (window._firebaseUser ? 'none' : '');
+  document.querySelectorAll('.dc-side-link[data-side]').forEach(x=>x.classList.toggle('active',x.dataset.side===active));
 }
 
 function goHome(){showPage('home')}
@@ -4237,6 +4307,12 @@ window.addEventListener('scroll',()=>{
 // ═══ MOBILE NAV (Digital Assistance Centre update) ═══
 function toggleMobileNav(){
   document.getElementById('mobile-nav').classList.toggle('open');
+}
+function toggleDigiSidebar(force){
+  const mobile=window.matchMedia('(max-width: 1024px)').matches;
+  const open=typeof force==='boolean'?force:!(mobile?document.body.classList.contains('dc-sidebar-mobile-open'):document.body.classList.contains('dc-sidebar-collapsed'));
+  if(mobile){document.body.classList.toggle('dc-sidebar-mobile-open',open);}
+  else{document.body.classList.toggle('dc-sidebar-collapsed',!open);}
 }
 
 // ═══ QUICK SELECTOR / SCROLL TO SERVICE ═══
