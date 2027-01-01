@@ -2172,6 +2172,19 @@ body:not(.dc-sidebar-collapsed) .page{margin-left:264px}
  #dc-sidebar .dc-side-group{padding:4px 0 5px!important}
  #dc-sidebar .dc-side-link{padding:5px 8px!important;min-height:24px!important}
 }
+
+/* Fit every sidebar entry within shorter desktop displays */
+@media(min-width:1025px){
+  #dc-sidebar.dc-sidebar{
+    top:64px!important;height:calc(100dvh - 64px)!important;max-height:calc(100dvh - 64px)!important;
+    overflow:hidden!important;padding:5px 9px 6px!important;
+  }
+  #dc-sidebar .dc-sidebar-heading{padding:0 6px 3px!important;min-height:18px!important;font-size:10px!important}
+  #dc-sidebar .dc-side-group{padding:2px 0 3px!important}
+  #dc-sidebar .dc-side-label{font-size:9px!important;line-height:1!important;padding:1px 7px 2px!important;letter-spacing:.08em!important}
+  #dc-sidebar .dc-side-link{font-size:11px!important;line-height:1.05!important;min-height:19px!important;padding:3px 7px!important;gap:7px!important;margin:0!important}
+  #dc-sidebar .dc-side-link i{font-size:10px!important;width:13px!important}
+}
 </style>
 
 <!-- SCROLLING UPDATES TICKER -->
