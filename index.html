@@ -2099,6 +2099,13 @@ body:not(.dc-sidebar-collapsed) .page{margin-left:264px}
 
 /* User request: remove the Core Services block from the homepage only. */
 #page-home .dc2-featured{display:none!important}
+
+/* Refined compact typography and fixed navigation */
+.dc-sidebar{position:fixed;top:64px;left:0;bottom:0;width:252px;overflow-y:auto}
+.dc-side-link{font-size:.75rem;line-height:1.35;padding:8px 10px;gap:10px}
+.dc-side-label{font-size:.59rem;letter-spacing:.10em;padding:3px 9px 7px}
+.dc-sidebar-heading{font-size:.68rem;padding-bottom:12px}
+@media(max-width:1024px){.dc-sidebar{width:min(276px,84vw)}}
 </style>
 
 <!-- SCROLLING UPDATES TICKER -->
