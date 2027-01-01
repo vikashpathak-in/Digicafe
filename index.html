@@ -1793,6 +1793,16 @@ body.digicafe-public :is(input,select,textarea){font-size:16px!important}
 #mobile-nav a[onclick*="showPage('company')"]{display:none!important}
 </style>
 
+<style id="digicafe-narrower-desktop-sidebar">
+@media(min-width:1025px){
+  #dc-sidebar.dc-sidebar{width:224px!important;padding-left:9px!important;padding-right:9px!important}
+  body:not(.dc-sidebar-collapsed) .page{margin-left:224px!important}
+  body.dc-sidebar-collapsed .page{margin-left:0!important}
+  #dc-sidebar .dc-side-link{font-size:12px!important;gap:8px!important;padding-left:7px!important;padding-right:7px!important}
+  #dc-sidebar .dc-side-link i{width:14px!important;flex:0 0 14px!important}
+  #dc-sidebar .dc-sidebar-heading{padding-left:6px!important;padding-right:6px!important}
+}
+</style>
 </head>
 <body class="digicafe-public">
 <!-- DigiCafe New Year, website updates and compliance reminder popup -->
