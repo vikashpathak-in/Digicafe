@@ -665,6 +665,51 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 @media(max-width:900px){#page-home .dc2-hero-grid{grid-template-columns:1fr;gap:30px;padding-top:20px;padding-bottom:45px}#page-home .dc2-hero-panel{max-width:680px}#page-home .dc2-focus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#page-home .dc2-scheme-grid{grid-template-columns:1fr}}
 @media(max-width:600px){#page-home .dc2-hero{padding-top:88px}#page-home .dc2-hero-grid{padding-bottom:32px}#page-home .dc2-hero-copy h1{font-size:2.35rem}#page-home .dc2-hero-copy>p{font-size:.94rem}#page-home .dc2-actions{align-items:stretch;flex-direction:column}#page-home .dc2-actions .btn,#page-home .dc2-whatsapp{justify-content:center;width:100%}#page-home .dc2-trust{gap:9px 14px}#page-home .dc2-panel-head h2{font-size:1.1rem}#page-home .dc2-heading{align-items:flex-start;flex-direction:column}#page-home .dc2-heading>.btn{align-self:flex-start}#page-home .dc2-focus-grid{grid-template-columns:1fr;gap:12px}#page-home .dc2-focus-card{min-height:0}#page-home .dc2-focus-card p{min-height:0}#page-home .dc2-scheme-grid{padding:22px;gap:22px}#page-home .dc2-consult-inner{align-items:flex-start;flex-direction:column;padding:24px}#page-home .dc2-hero-strip .c{flex-direction:column;gap:5px}}
 
+
+/* Portfolio-inspired DigiCafe home: editorial layout, featured work and capability cards */
+#page-home .dc2-hero{padding-top:112px;background:linear-gradient(135deg,#f7f9fc 0%,#eef4fb 55%,#e8f1fb 100%)}
+#page-home .dc2-hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:5vw;padding-top:48px;padding-bottom:76px}
+#page-home .dc2-kicker{padding:8px 12px;border:1px solid #d4e1ef;border-radius:30px;background:rgba(255,255,255,.72);font-size:.68rem;letter-spacing:.1em}
+#page-home .dc2-hero-copy h1{max-width:760px;font-size:clamp(2.7rem,5.4vw,4.65rem);line-height:1.04;letter-spacing:-.065em;margin:24px 0 20px}
+#page-home .dc2-hero-copy h1 em{color:#286fc0}
+#page-home .dc2-hero-copy>p{max-width:570px;font-size:1rem}
+#page-home .dc2-trust{padding-top:17px;border-top:1px solid #d7e2ee;max-width:590px}
+#page-home .dc2-hero-panel{padding:25px;border-radius:14px;box-shadow:0 30px 70px rgba(20,48,80,.12);transform:rotate(.5deg)}
+#page-home .dc2-panel-head{padding-bottom:14px;border-bottom:1px solid #e7edf4}
+#page-home .dc2-panel-row{padding:16px 8px}
+#page-home .dc2-hero-strip{background:#132f50;color:#e4eef9;border:0;padding:15px 0}
+#page-home .dc2-featured.sec{padding:86px 0 76px}
+#page-home .dc2-heading{align-items:end;margin-bottom:34px}
+#page-home .dc2-heading h2{max-width:680px;font-size:clamp(2rem,3.6vw,2.9rem)}
+#page-home .dc2-heading small{font-size:.67rem;letter-spacing:.16em}
+#page-home .dc2-focus-grid{gap:18px}
+#page-home .dc2-focus-card{position:relative;min-height:238px;padding:25px;border-radius:12px;border-color:#e2e8f0;box-shadow:none}
+#page-home .dc2-focus-card:after{content:"↗";position:absolute;right:22px;top:22px;color:#9aaabd;font-size:1.1rem}
+#page-home .dc2-focus-card:hover{transform:translateY(-3px);border-color:#8db4df;box-shadow:0 16px 34px rgba(19,47,80,.08)}
+#page-home .dc2-focus-card>small{display:block;margin-top:5px;letter-spacing:.14em}
+#page-home .dc2-focus-card h3{font-size:1.08rem;margin:11px 0 8px}
+#page-home .dc2-focus-card p{font-size:.84rem;line-height:1.75}
+#page-home .dc2-focus-card>b{margin-top:18px}
+#page-home .dc2-service-browser.sec{padding:82px 0;background:#f4f7fb}
+#page-home .dc2-schemes.sec{padding:82px 0}
+#page-home .dc2-scheme-grid{background:#142f50;border:0;border-radius:14px;color:#fff;padding:42px}
+#page-home .dc2-scheme-grid small{color:#9fc8ef}
+#page-home .dc2-scheme-grid h2{color:#fff}
+#page-home .dc2-scheme-grid h2 em{color:#8fc4f6}
+#page-home .dc2-scheme-grid p{color:#d0dceb}
+#page-home .dc2-scheme-grid .btn{background:#fff;color:#173e67}
+#page-home .dc2-scheme-list button{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.08);color:#fff}
+#page-home .dc2-scheme-list button>i:first-child{color:#9fc8ef}
+#page-home .dc2-scheme-list button small{color:#c3d3e5}
+#page-home .dc2-scheme-list button>i:last-child{color:#b6c9dc}
+#page-home .dc2-consult.sec{padding:0 0 72px}
+#page-home .dc2-consult-inner{background:#edf4fb;color:#173454;border:1px solid #dce7f2;border-radius:14px}
+#page-home .dc2-consult-inner small{color:#2869a6}
+#page-home .dc2-consult-inner p{color:#63788f}
+#page-home .dc2-consult-btn{background:#146fc1;color:#fff}
+@media(max-width:900px){#page-home .dc2-hero-grid{grid-template-columns:1fr;gap:32px}#page-home .dc2-hero-panel{transform:none}#page-home .dc2-focus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#page-home .dc2-hero{padding-top:92px}#page-home .dc2-hero-grid{padding-top:25px;padding-bottom:42px}#page-home .dc2-hero-copy h1{font-size:2.65rem}#page-home .dc2-heading{margin-bottom:24px}#page-home .dc2-focus-grid{grid-template-columns:1fr}#page-home .dc2-focus-card{min-height:0;padding:22px}#page-home .dc2-scheme-grid{padding:25px 20px}#page-home .dc2-consult-inner{padding:23px}}
+
 </style>
 
 <!-- Firebase SDK -->
