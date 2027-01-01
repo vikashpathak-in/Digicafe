@@ -2141,6 +2141,25 @@ body:not(.dc-sidebar-collapsed) .page{margin-left:264px}
   .dc-side-link{font-size:.69rem!important;line-height:1.15!important;padding:5px 9px!important;gap:9px!important;margin:1px 0!important}
   .dc-side-link i{font-size:.76rem!important;width:15px!important}
 }
+
+/* Final desktop sidebar fit: no independent scrollbar */
+@media(min-width:1025px){
+  #dc-sidebar.dc-sidebar{
+    position:fixed!important;top:64px!important;bottom:0!important;height:calc(100vh - 64px)!important;
+    max-height:calc(100vh - 64px)!important;overflow:hidden!important;overflow-y:hidden!important;
+    scrollbar-width:none!important;padding:8px 10px 10px!important;
+  }
+  #dc-sidebar.dc-sidebar::-webkit-scrollbar{display:none!important;width:0!important}
+  #dc-sidebar .dc-sidebar-heading{padding:0 7px 5px!important;min-height:22px!important}
+  #dc-sidebar .dc-side-group{padding:3px 0 4px!important}
+  #dc-sidebar .dc-side-label{font-size:10px!important;line-height:1.05!important;padding:2px 8px 3px!important}
+  #dc-sidebar .dc-side-link{font-size:12px!important;line-height:1.1!important;padding:4px 8px!important;min-height:23px!important;gap:8px!important;margin:0!important}
+  #dc-sidebar .dc-side-link i{font-size:12px!important;width:14px!important}
+}
+@media(max-width:1024px){
+  #dc-sidebar.dc-sidebar{overflow-y:auto!important;scrollbar-width:none!important}
+  #dc-sidebar.dc-sidebar::-webkit-scrollbar{display:none!important}
+}
 </style>
 
 <!-- SCROLLING UPDATES TICKER -->
