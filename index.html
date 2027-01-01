@@ -2160,6 +2160,18 @@ body:not(.dc-sidebar-collapsed) .page{margin-left:264px}
   #dc-sidebar.dc-sidebar{overflow-y:auto!important;scrollbar-width:none!important}
   #dc-sidebar.dc-sidebar::-webkit-scrollbar{display:none!important}
 }
+
+/* Improve sidebar visibility and prevent menu items from appearing faded */
+#dc-sidebar.dc-sidebar{background:#102a45!important;color:#f5f7fa!important;opacity:1!important}
+#dc-sidebar .dc-side-label{color:#e8c879!important;opacity:1!important;font-weight:800!important}
+#dc-sidebar .dc-side-link{color:#f3f6fa!important;opacity:1!important;font-size:13px!important;font-weight:600!important}
+#dc-sidebar .dc-side-link i{color:#e8c879!important;opacity:1!important}
+#dc-sidebar .dc-side-link:hover,#dc-sidebar .dc-side-link.active{background:rgba(232,200,121,.2)!important;color:#fff!important}
+#dc-sidebar .dc-sidebar-heading{color:#f0cb75!important}
+@media(min-width:1025px){
+ #dc-sidebar .dc-side-group{padding:4px 0 5px!important}
+ #dc-sidebar .dc-side-link{padding:5px 8px!important;min-height:24px!important}
+}
 </style>
 
 <!-- SCROLLING UPDATES TICKER -->
