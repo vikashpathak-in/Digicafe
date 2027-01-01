@@ -1795,57 +1795,86 @@ body.digicafe-public :is(input,select,textarea){font-size:16px!important}
 
 </head>
 <body class="digicafe-public">
-<!-- New Year 2027 countdown and site-specific greeting -->
+<!-- DigiCafe New Year, website updates and compliance reminder popup -->
 <style>
-#ny27-countdown{position:relative;z-index:10000;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;background:#155e75;color:#fff;font:600 14px/1.4 system-ui,sans-serif;text-align:center}
-#ny27-countdown strong{font-weight:850;letter-spacing:.02em}
-#ny27-countdown .ny27-clock{font-variant-numeric:tabular-nums;white-space:nowrap}
-#ny27-overlay{position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(10,18,28,.68)}
+#ny27-countdown{display:none!important}
+#ny27-overlay{position:fixed;inset:0;z-index:30000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,20,34,.72);backdrop-filter:blur(4px)}
 #ny27-overlay.ny27-open{display:flex}
-#ny27-card{position:relative;width:min(480px,100%);padding:30px 24px;border-radius:22px;background:#fff;color:#182536;text-align:center;box-shadow:0 22px 70px rgba(0,0,0,.28);font-family:system-ui,sans-serif}
-#ny27-card .ny27-kicker{margin:0 0 8px;color:#155e75;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-#ny27-card h2{margin:0 0 10px;font-size:clamp(30px,7vw,42px);line-height:1.1}
-#ny27-card p{margin:0 auto 18px;max-width:390px;line-height:1.65;color:#465365}
-#ny27-card .ny27-tag{font-weight:700;color:#155e75}
-#ny27-close{border:0;border-radius:999px;padding:11px 22px;background:#155e75;color:#fff;font-weight:750;cursor:pointer}
-@media(prefers-reduced-motion:no-preference){#ny27-card{animation:ny27-pop .35s ease-out}@keyframes ny27-pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}}
+#ny27-card{position:relative;width:min(620px,100%);max-height:min(88vh,820px);overflow:auto;border:1px solid rgba(214,182,107,.55);border-radius:18px;background:#fff;color:#18324c;box-shadow:0 24px 80px rgba(0,0,0,.32);font-family:Inter,system-ui,sans-serif}
+.ny27-top{padding:22px 24px 18px;background:linear-gradient(120deg,#102a45,#1b4860);color:#fff}
+.ny27-top .ny27-kicker{margin:0 0 7px;color:#e6c47d;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.ny27-top h2{margin:0 0 7px;color:#fff;font-size:clamp(23px,5vw,31px);line-height:1.15}
+.ny27-top p{margin:0;color:#e1e9ef;font-size:13px;line-height:1.55}
+#ny27-close{position:absolute;top:13px;right:14px;width:32px;height:32px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.ny27-content{padding:18px 22px 20px}
+.ny27-section{margin:0 0 17px}
+.ny27-section h3{margin:0 0 9px;color:#173650;font-size:14px}
+.ny27-changes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ny27-change{padding:10px;border:1px solid #e6ebef;border-radius:10px;background:#f8fafb}
+.ny27-change b{display:block;margin-bottom:4px;color:#173650;font-size:11px}
+.ny27-change span{display:block;color:#637487;font-size:10px;line-height:1.45}
+.ny27-dates{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ny27-date{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid #e8edf1;border-radius:9px}
+.ny27-date strong{flex:0 0 48px;color:#98743a;font-size:12px}
+.ny27-date span{color:#45596c;font-size:11px;line-height:1.35}
+.ny27-note{margin:10px 0 0;color:#748292;font-size:10px;line-height:1.5}
+.ny27-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:15px}
+.ny27-actions a,.ny27-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 13px;border-radius:8px;font-size:11px;font-weight:750;text-decoration:none;cursor:pointer}
+.ny27-primary{border:0;background:#173b56;color:#fff}
+.ny27-secondary{border:1px solid #dce3e9;background:#fff;color:#28445d}
+@media(max-width:520px){#ny27-card{max-height:90vh}.ny27-top{padding:20px 18px 16px}.ny27-content{padding:15px}.ny27-changes{grid-template-columns:1fr}.ny27-dates{grid-template-columns:1fr 1fr}.ny27-date{gap:6px;padding:7px}.ny27-date strong{flex-basis:42px;font-size:11px}.ny27-date span{font-size:10px}}
 </style>
-<div id="ny27-countdown" role="status" aria-live="polite">
- <strong>🎉 Happy New Year 2027</strong>
- <span id="ny27-message">New Year countdown</span>
- <span class="ny27-clock" id="ny27-clock">Loading…</span>
-</div>
 <div id="ny27-overlay" role="dialog" aria-modal="true" aria-labelledby="ny27-title">
  <div id="ny27-card">
-  <p class="ny27-kicker">DigiCafe wishes you</p>
-  <h2 id="ny27-title">Happy New Year 2027! 🎉</h2>
-  <p class="ny27-tag">A smarter year for business, finance and compliance.</p>
-  <p>May 2027 bring clarity to your finances, confidence in your decisions and steady growth to your business.</p>
-  <button id="ny27-close" type="button">Thank you</button>
+  <div class="ny27-top">
+   <button id="ny27-close" type="button" aria-label="Close popup">×</button>
+   <p class="ny27-kicker">A new year with DigiCafe</p>
+   <h2 id="ny27-title">Happy New Year 2027! 🎉</h2>
+   <p>Wishing you a year of clear decisions, smoother business operations and steady progress.</p>
+  </div>
+  <div class="ny27-content">
+   <section class="ny27-section">
+    <h3>What's new at DigiCafe</h3>
+    <div class="ny27-changes">
+     <div class="ny27-change"><b>Cleaner website</b><span>Simplified navigation and a more focused homepage.</span></div>
+     <div class="ny27-change"><b>Business resources</b><span>Quick access to services, AI tools and Excel resources.</span></div>
+     <div class="ny27-change"><b>Useful updates</b><span>News, learning content and compliance information in dedicated sections.</span></div>
+    </div>
+   </section>
+   <section class="ny27-section">
+    <h3>January 2027 compliance dates</h3>
+    <div class="ny27-dates">
+     <div class="ny27-date"><strong>11 Jan</strong><span>GSTR-1, monthly filers<br/>December 2026</span></div>
+     <div class="ny27-date"><strong>13 Jan</strong><span>GSTR-1, QRMP filers<br/>Oct–Dec 2026</span></div>
+     <div class="ny27-date"><strong>18 Jan</strong><span>CMP-08<br/>Oct–Dec 2026</span></div>
+     <div class="ny27-date"><strong>20 Jan</strong><span>GSTR-3B, monthly filers<br/>December 2026</span></div>
+     <div class="ny27-date"><strong>22/24 Jan</strong><span>GSTR-3B, QRMP<br/>State-wise due date</span></div>
+     <div class="ny27-date"><strong>31 Jan</strong><span>Quarterly TDS statement<br/>Oct–Dec 2026</span></div>
+    </div>
+    <p class="ny27-note">Dates shown are standard due dates and may change by government notification. Applicability depends on your registration, filing frequency and state. Please verify on the relevant official portal before filing.</p>
+   </section>
+   <div class="ny27-actions">
+    <a class="ny27-secondary" href="https://www.gst.gov.in/" target="_blank" rel="noopener">GST Portal ↗</a>
+    <a class="ny27-secondary" href="https://www.incometax.gov.in/" target="_blank" rel="noopener">Income Tax Portal ↗</a>
+    <button id="ny27-done" class="ny27-primary" type="button">Continue to DigiCafe</button>
+   </div>
+  </div>
  </div>
 </div>
 <script>
 (function(){
- const target=Date.parse('2027-01-01T00:00:00+05:30');
- const popupStart=Date.parse('2027-01-01T08:00:00+05:30');
- const popupEnd=Date.parse('2027-01-02T00:00:00+05:30');
- const clock=document.getElementById('ny27-clock'),message=document.getElementById('ny27-message'),overlay=document.getElementById('ny27-overlay'),close=document.getElementById('ny27-close');
- if(!clock||!message||!overlay||!close)return;
- const storageKey='ny27_popup_seen_digicafe_20270101';
- function tick(){
-  const now=Date.now(),diff=target-now;
-  if(diff>0){
-   const d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),m=Math.floor(diff%3600000/60000),sec=Math.floor(diff%60000/1000);
-   message.textContent='The new year begins in';
-   clock.textContent=d+'d '+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m '+String(sec).padStart(2,'0')+'s';
-  }else{message.textContent='Wishing you a bright and successful year!';clock.textContent='2027 is here ✨';}
-  if(now>=popupStart&&now<popupEnd){let seen=false;try{seen=localStorage.getItem(storageKey)==='1'}catch(e){}if(!seen)overlay.classList.add('ny27-open');}
- }
- function dismiss(){overlay.classList.remove('ny27-open');try{localStorage.setItem(storageKey,'1')}catch(e){}}
+ const overlay=document.getElementById('ny27-overlay');
+ const close=document.getElementById('ny27-close');
+ const done=document.getElementById('ny27-done');
+ if(!overlay||!close||!done)return;
+ const key='digicafe_newyear_updates_due_dates_2027_v1';
+ function dismiss(){overlay.classList.remove('ny27-open');try{localStorage.setItem(key,'1')}catch(e){}}
  close.addEventListener('click',dismiss);
+ done.addEventListener('click',dismiss);
  overlay.addEventListener('click',e=>{if(e.target===overlay)dismiss()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('ny27-open'))dismiss()});
- tick();setInterval(tick,1000);
+ let seen=false;try{seen=localStorage.getItem(key)==='1'}catch(e){}
+ if(!seen){setTimeout(()=>overlay.classList.add('ny27-open'),900)}
 })();
 </script>
 
