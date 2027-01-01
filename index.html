@@ -2185,6 +2185,30 @@ body:not(.dc-sidebar-collapsed) .page{margin-left:264px}
   #dc-sidebar .dc-side-link{font-size:11px!important;line-height:1.05!important;min-height:19px!important;padding:3px 7px!important;gap:7px!important;margin:0!important}
   #dc-sidebar .dc-side-link i{font-size:10px!important;width:13px!important}
 }
+
+/* Sidebar navigation: allow vertical scrolling from top to bottom */
+#dc-sidebar.dc-sidebar{
+  position:fixed!important;
+  top:64px!important;
+  bottom:0!important;
+  height:calc(100vh - 64px)!important;
+  max-height:calc(100vh - 64px)!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain;
+  scrollbar-width:thin!important;
+  scrollbar-color:#c9ad70 #17324d!important;
+  -webkit-overflow-scrolling:touch;
+}
+#dc-sidebar.dc-sidebar::-webkit-scrollbar{display:block!important;width:7px!important}
+#dc-sidebar.dc-sidebar::-webkit-scrollbar-track{background:#17324d!important}
+#dc-sidebar.dc-sidebar::-webkit-scrollbar-thumb{background:#c9ad70!important;border-radius:8px!important}
+@media(max-width:1024px){
+  #dc-sidebar.dc-sidebar{height:calc(100vh - 64px)!important;max-height:calc(100vh - 64px)!important}
+}
+@media(max-width:600px){
+  #dc-sidebar.dc-sidebar{top:60px!important;height:calc(100vh - 60px)!important;max-height:calc(100vh - 60px)!important}
+}
 </style>
 
 <!-- SCROLLING UPDATES TICKER -->
