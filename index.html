@@ -2104,6 +2104,27 @@ body:not(.dc-sidebar-collapsed) .page{margin-left:264px}
 
 /* Homepage visual cleanup: remove promotional and scrolling strips */
 #dc-subscribe-flash,.ticker-wrap{display:none!important}
+
+/* Compact homepage: concise hero, smaller type and no oversized service panel */
+#page-home .dc2-hero{min-height:0!important;padding:0!important}
+#page-home .dc2-hero-grid{display:block!important;max-width:900px!important;padding:54px 28px 42px!important}
+#page-home .dc2-hero-copy{max-width:720px!important}
+#page-home .dc2-kicker{font-size:.68rem!important;letter-spacing:.08em!important;padding:.35rem .7rem!important}
+#page-home .dc2-hero-copy h1{font-size:clamp(1.85rem,3.2vw,2.65rem)!important;line-height:1.16!important;max-width:700px!important;margin:.85rem 0!important}
+#page-home .dc2-hero-copy p{font-size:.92rem!important;line-height:1.65!important;max-width:650px!important;margin:0 0 1.2rem!important}
+#page-home .dc2-actions{gap:.65rem!important;margin:.9rem 0!important}
+#page-home .dc2-actions .btn{font-size:.82rem!important;padding:.58rem .95rem!important}
+#page-home .dc2-whatsapp{font-size:.82rem!important;padding:.55rem .85rem!important}
+#page-home .dc2-trust,#page-home .dc2-hero-panel,#page-home .dc2-hero-strip{display:none!important}
+#page-home .dc2-featured,#page-home .dc2-service-browser,#page-home .dc2-schemes,#page-home .dc2-consult{display:none!important}
+#page-home .dc2-disclaimer{font-size:.68rem!important;line-height:1.5!important;max-width:900px;margin:0 auto 18px!important;padding:0 28px!important}
+#dc-subscribe-flash,.ticker-wrap{display:none!important}
+@media(max-width:600px){
+ #page-home .dc2-hero-grid{padding:38px 20px 28px!important}
+ #page-home .dc2-hero-copy h1{font-size:1.85rem!important}
+ #page-home .dc2-hero-copy p{font-size:.84rem!important}
+ #page-home .dc2-actions{flex-wrap:wrap!important}
+}
 </style>
 
 <!-- SCROLLING UPDATES TICKER -->
