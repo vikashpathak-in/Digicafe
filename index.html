@@ -4829,4 +4829,41 @@ function closeDigiCafeTemplatePromo(){const el=document.getElementById('digicafe
   body.dc-sidebar-collapsed .page{margin-left:0!important}
 }
 </style>
+
+<script id="digicafe-pwa-update-prompt">
+(function(){
+ if(!('serviceWorker' in navigator)) return;
+ const SW_URL='/Digicafe/sw.js';
+ let updatePromptShown=false;
+ function askToUpdate(reg){
+   if(updatePromptShown || !reg.waiting) return;
+   updatePromptShown=true;
+   const accept=window.confirm('A new DigiCafe app update is available. Update now? The app will reload once the update is ready.');
+   if(accept){
+     const worker=reg.waiting;
+     worker.postMessage('SKIP_WAITING');
+     worker.addEventListener('statechange',function(){
+       if(worker.state==='activated') window.location.reload();
+     });
+   } else {
+     updatePromptShown=false;
+   }
+ }
+ window.addEventListener('load',function(){
+   navigator.serviceWorker.register(SW_URL,{scope:'/Digicafe/'}).then(function(reg){
+     if(reg.waiting && navigator.serviceWorker.controller) askToUpdate(reg);
+     reg.addEventListener('updatefound',function(){
+       const worker=reg.installing;
+       if(!worker) return;
+       worker.addEventListener('statechange',function(){
+         if(worker.state==='installed' && navigator.serviceWorker.controller) askToUpdate(reg);
+       });
+     });
+     document.addEventListener('visibilitychange',function(){
+       if(document.visibilityState==='visible') reg.update().catch(function(){});
+     });
+   }).catch(function(err){console.warn('DigiCafe app update check failed',err);});
+ });
+})();
+</script>
 </body></html>
