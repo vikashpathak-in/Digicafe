@@ -1,5 +1,5 @@
 /* DigiCafe service worker: network-first pages, cache-first static assets */
-const CACHE_NAME = "digicafe-pwa-v2";
+const CACHE_NAME = "digicafe-pwa-v3";
 const BASE = "/Digicafe/";
 const OFFLINE_URL = BASE + "offline.html";
 
@@ -7,7 +7,6 @@ self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll([BASE, OFFLINE_URL]))
-      .then(() => self.skipWaiting())
   );
 });
 
