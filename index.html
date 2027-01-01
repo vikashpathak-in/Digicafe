@@ -2209,6 +2209,30 @@ body:not(.dc-sidebar-collapsed) .page{margin-left:264px}
 @media(max-width:600px){
   #dc-sidebar.dc-sidebar{top:60px!important;height:calc(100vh - 60px)!important;max-height:calc(100vh - 60px)!important}
 }
+
+/* Minimal premium footer replacing the oversized multi-column footer */
+footer.dc-compact-footer{
+  display:block!important;
+  margin:0!important;
+  padding:18px 24px!important;
+  background:linear-gradient(110deg,#0b2037,#173d55)!important;
+  border-top:1px solid rgba(218,184,119,.45)!important;
+  color:#e8edf2!important;
+}
+.dc-compact-footer-inner{
+  max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:center;
+  gap:14px 22px;flex-wrap:wrap;text-align:center;font-size:12px;line-height:1.5;
+}
+.dc-footer-brand{font-family:Georgia,serif;font-size:17px;font-weight:700;letter-spacing:.02em;color:#f1c879}
+.dc-footer-tagline{color:#d8e1e9}
+.dc-compact-footer a{color:#f1c879;text-decoration:none;font-weight:650}
+.dc-compact-footer a:hover{text-decoration:underline}
+.dc-footer-copy{color:#c2ced9}
+@media(max-width:600px){
+ footer.dc-compact-footer{padding:15px 12px!important}
+ .dc-compact-footer-inner{gap:7px 12px;font-size:11px}
+ .dc-footer-brand{font-size:15px}
+}
 </style>
 
 <!-- SCROLLING UPDATES TICKER -->
@@ -3191,53 +3215,14 @@ body:not(.dc-sidebar-collapsed) .page{margin-left:264px}
 </div>
 
 <!-- FOOTER -->
-<footer>
-  <div class="c">
-    <div class="foot-grid">
-      <div>
-        <div class="logo s" style="font-size:1.3rem">DigiCafe</div>
-        <p style="font-size:.85rem;color:var(--txt2);margin:1rem 0">Tax, accounting and business compliance support in India. Clear guidance, transparent scope and practical assistance.</p>
-        <div style="display:flex;gap:.75rem">
-          <button class="btn btn-primary btn-sm" onclick="showPage('login')"><i class="fas fa-phone"></i> Support</button>
-          <a href="https://wa.me/918539979271" target="_blank" class="btn btn-sm" style="background:#25D366;color:#fff"><i class="fab fa-whatsapp"></i> WhatsApp</a>
-        </div>
-      </div>
-      <div>
-        <h4>Services</h4>
-        <a onclick="showPage('services')">All Services</a>
-        <a onclick="showPage('services')">Income Tax</a>
-        <a onclick="showPage('services')">GST</a>
-        <a onclick="showPage('services')">Company Reg</a>
-      </div>
-      <div>
-        <h4>Learning</h4>
-        <a onclick="showPage('courses')">Courses</a>
-        <a onclick="showPage('knowledge')">Knowledge Base</a>
-        <a onclick="showPage('news')">News</a>
-        <a href="https://forms.gle/LhxnpuAmMBbeMXps6" target="_blank" rel="noopener noreferrer" style="font-weight:800">Subscribe to DigiCafe</a>
-        <a href="daily-updates.html">Daily Updates</a>
-        <a onclick="showPage('ai')">AI Tools</a>
-      </div>
-      <div>
-        <h4>Company</h4>
-        <a onclick="showPage('home')">About Us</a>
-        <a href="https://forms.gle/qrjWPZEvHohxQqDT9" target="_blank" rel="noopener">Collaborate With Us</a>
-        <a onclick="showPage('home')">Contact</a>
-        <a href="useful-websites.html">Useful Websites</a>
-        <a href="privacy.html">Privacy Policy</a>
-        <a href="terms.html">Terms of Use</a>
-      </div>
-      <div>
-        <h4>DigiCafe Newsletter</h4>
-        <p style="font-size:.82rem;color:var(--txt2);margin:.5rem 0">Receive practical updates on GST, Income Tax, MCA/ROC, accounting, Excel and business compliance by email.</p>
-        <a class="btn btn-primary btn-sm" href="https://forms.gle/LhxnpuAmMBbeMXps6" target="_blank" rel="noopener noreferrer">Subscribe to Newsletter</a>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <p>© <span id="digicafe-year">2026</span> DigiCafe Compliance & Digital Solutions · MSME: UDYAM-KR-02-0041919</p>
-      <p>By Vikash Pathak · Bengaluru, India · <a href="mailto:digicafe.admin@gmail.com" style="color:var(--blue2)">digicafe.admin@gmail.com</a> · <a onclick="showPage('admin');showAdmin('news')" style="color:var(--txt3);cursor:pointer" title="Admin sign-in required">Admin</a></p>
-    </div>
-  </div></footer>
+<footer class="dc-compact-footer" aria-label="DigiCafe footer">
+  <div class="dc-compact-footer-inner">
+    <span class="dc-footer-brand">DigiCafe</span>
+    <span class="dc-footer-tagline">Your Service, Our Solution</span>
+    <a href="mailto:digicafe.admin@gmail.com">Contact DigiCafe</a>
+    <span class="dc-footer-copy">© <span id="digicafe-year">2027</span> DigiCafe · Bengaluru, India</span>
+  </div>
+</footer>
 
 
 <!-- Greeting, festival and AI-introduction popups removed. Only compliance due-date notifications remain. -->
