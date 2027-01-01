@@ -2272,6 +2272,22 @@ body.digicafe-public footer.dc-compact-footer{order:4;flex:0 0 auto}
 @media(min-width:1025px){
   #nav .dc-sidebar-toggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
 }
+
+/* Compact in-house DigiCafe promotion strip */
+#dc-home-promo{max-width:1120px;margin:22px auto 18px;padding:0 24px;color:#172b42}
+.dc-home-promo-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:12px}
+.dc-home-promo-head span:first-child{font-size:10px;font-weight:800;letter-spacing:.13em;color:#9a783e}
+.dc-home-promo-head h2{margin:4px 0;font-size:clamp(17px,2vw,21px);line-height:1.25;color:#17324d}
+.dc-home-promo-head p{margin:0;font-size:12px;line-height:1.5;color:#647386}
+.dc-home-promo-note{font-size:11px;color:#8b6b37;white-space:nowrap;padding-bottom:3px}
+.dc-home-promo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dc-home-promo-card{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 13px;border:1px solid #e5e9ed;border-radius:11px;background:#fff;text-decoration:none;color:#18334f;box-shadow:0 3px 12px rgba(18,42,65,.045);transition:border-color .18s,transform .18s}
+.dc-home-promo-card:hover{border-color:#c9ad70;transform:translateY(-2px)}
+.dc-home-promo-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:9px;background:#f5f0e5;color:#9a783e;font-size:15px}
+.dc-home-promo-card b{display:block;font-size:12px;line-height:1.35}
+.dc-home-promo-card small{display:block;margin-top:3px;font-size:10px;line-height:1.4;color:#718093}
+.dc-home-promo-arrow{margin-left:auto;flex:0 0 auto;font-size:11px;color:#9a783e}
+@media(max-width:760px){#dc-home-promo{margin:16px auto;padding:0 16px}.dc-home-promo-grid{grid-template-columns:1fr}.dc-home-promo-head{align-items:start}.dc-home-promo-note{display:none}}
 </style>
 
 <!-- SCROLLING UPDATES TICKER -->
@@ -2344,6 +2360,18 @@ body.digicafe-public footer.dc-compact-footer{order:4;flex:0 0 auto}
 
   <section class="dc2-consult sec"><div class="c dc2-consult-inner"><div><small>PERSONALISED ASSISTANCE</small><h2>Need clarity before you proceed?</h2><p>Tell us about your requirement. We will review it, explain the available support and confirm the applicable fee before starting.</p></div><a href="https://wa.me/918539979271" target="_blank" rel="noopener" class="dc2-consult-btn"><i class="fab fa-whatsapp"></i> Request assistance</a></div></section>
 
+
+  <section id="dc-home-promo" aria-label="Explore DigiCafe">
+    <div class="dc-home-promo-head">
+      <div><span>FROM DIGICAFE</span><h2>Explore our digital solutions</h2><p>Useful services and tools to make everyday business tasks simpler.</p></div>
+      <span class="dc-home-promo-note">Discover more <i class="fas fa-arrow-right"></i></span>
+    </div>
+    <div class="dc-home-promo-grid">
+      <a class="dc-home-promo-card" href="services.html" onclick="event.preventDefault();showPage('services')"><span class="dc-home-promo-icon"><i class="fas fa-briefcase"></i></span><span><b>Business Services</b><small>Tax, GST, accounting and compliance assistance</small></span><i class="fas fa-arrow-up-right-from-square dc-home-promo-arrow"></i></a>
+      <a class="dc-home-promo-card" href="ai-tools.html"><span class="dc-home-promo-icon"><i class="fas fa-wand-magic-sparkles"></i></span><span><b>AI Tools</b><small>Explore practical tools for everyday work</small></span><i class="fas fa-arrow-up-right-from-square dc-home-promo-arrow"></i></a>
+      <a class="dc-home-promo-card" href="excel-store.html"><span class="dc-home-promo-icon"><i class="fas fa-file-excel"></i></span><span><b>Excel Store</b><small>Discover useful spreadsheet resources</small></span><i class="fas fa-arrow-up-right-from-square dc-home-promo-arrow"></i></a>
+    </div>
+  </section>
 
   <p class="dc2-disclaimer">DigiCafe is an independent assistance service and is not a government department or authority. Statutory filings, registrations, professional certifications and approvals are subject to applicable rules and the relevant authority. Professional or authorised services are coordinated where required.</p>
 </div>
