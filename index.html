@@ -2254,6 +2254,19 @@ body.digicafe-public footer.dc-compact-footer{order:4;flex:0 0 auto}
  #nav .nav-wrap{height:60px!important;min-height:60px!important}
  #nav .logo img{width:36px!important;height:36px!important;flex-basis:36px!important}
 }
+
+/* Persistent site chrome: keep header and desktop navigation visible across page changes */
+#nav{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:10020!important;display:block!important;visibility:visible!important;opacity:1!important}
+#dc-sidebar.dc-sidebar{position:fixed!important;top:64px!important;left:0!important;bottom:0!important;z-index:10010!important;display:block!important;visibility:visible!important;opacity:1!important}
+#dc-sidebar-backdrop{z-index:10005!important}
+@media(min-width:1025px){
+ body:not(.dc-sidebar-collapsed) .page{margin-left:264px!important}
+ body.dc-sidebar-collapsed .page{margin-left:0!important}
+}
+@media(max-width:1024px){
+ #nav{z-index:10020!important}
+ #dc-sidebar.dc-sidebar{z-index:10010!important}
+}
 </style>
 
 <!-- SCROLLING UPDATES TICKER -->
@@ -4429,9 +4442,15 @@ function toggleMobileNav(){
 }
 function toggleDigiSidebar(force){
   const mobile=window.matchMedia('(max-width: 1024px)').matches;
-  const open=typeof force==='boolean'?force:!(mobile?document.body.classList.contains('dc-sidebar-mobile-open'):document.body.classList.contains('dc-sidebar-collapsed'));
-  if(mobile){document.body.classList.toggle('dc-sidebar-mobile-open',open);}
-  else{document.body.classList.toggle('dc-sidebar-collapsed',!open);}
+  if(mobile){
+    const open=typeof force==='boolean'?force:!document.body.classList.contains('dc-sidebar-mobile-open');
+    document.body.classList.toggle('dc-sidebar-mobile-open',open);
+    return;
+  }
+  // Desktop navigation stays visible when a page link is selected.
+  if(force===false) return;
+  if(force===true){document.body.classList.remove('dc-sidebar-collapsed');return;}
+  document.body.classList.toggle('dc-sidebar-collapsed');
 }
 
 // ═══ QUICK SELECTOR / SCROLL TO SERVICE ═══
