@@ -2233,6 +2233,27 @@ footer.dc-compact-footer{
  .dc-compact-footer-inner{gap:7px 12px;font-size:11px}
  .dc-footer-brand{font-size:15px}
 }
+
+/* Keep the brand header visible above the New Year announcement */
+#nav{z-index:10020!important;top:0!important}
+#nav .nav-wrap{min-height:64px!important;height:64px!important}
+#nav .logo{display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;align-items:center!important;position:relative!important;z-index:10021!important}
+#nav .logo img{display:block!important;visibility:visible!important;opacity:1!important;width:42px!important;height:42px!important;flex:0 0 42px!important}
+#nav .logo span,#nav .logo strong,#nav .logo small{visibility:visible!important;opacity:1!important}
+#ny27-countdown{z-index:999!important;position:relative!important}
+.dc-compact-footer{width:100%;margin-top:auto!important}
+body.digicafe-public{min-height:100vh;display:flex;flex-direction:column}
+body.digicafe-public #ny27-countdown{order:0;flex:0 0 auto}
+body.digicafe-public #nav{order:1}
+body.digicafe-public #dc-sidebar,body.digicafe-public #dc-sidebar-backdrop{order:2}
+body.digicafe-public .page.active{order:3;flex:1 0 auto;min-height:calc(100vh - 160px)}
+body.digicafe-public footer.dc-compact-footer{order:4;flex:0 0 auto}
+.dc-compact-footer-inner{gap:14px 22px}
+@media(max-width:600px){
+ body.digicafe-public .page.active{min-height:calc(100vh - 135px)}
+ #nav .nav-wrap{height:60px!important;min-height:60px!important}
+ #nav .logo img{width:36px!important;height:36px!important;flex-basis:36px!important}
+}
 </style>
 
 <!-- SCROLLING UPDATES TICKER -->
@@ -3219,7 +3240,7 @@ footer.dc-compact-footer{
   <div class="dc-compact-footer-inner">
     <span class="dc-footer-brand">DigiCafe</span>
     <span class="dc-footer-tagline">Your Service, Our Solution</span>
-    <a href="mailto:digicafe.admin@gmail.com">Contact DigiCafe</a>
+    <a href="useful-websites.html">Useful Websites</a>
     <span class="dc-footer-copy">© <span id="digicafe-year">2027</span> DigiCafe · Bengaluru, India</span>
   </div>
 </footer>
