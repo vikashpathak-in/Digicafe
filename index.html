@@ -2267,6 +2267,11 @@ body.digicafe-public footer.dc-compact-footer{order:4;flex:0 0 auto}
  #nav{z-index:10020!important}
  #dc-sidebar.dc-sidebar{z-index:10010!important}
 }
+
+/* Remove redundant header menu icon on desktop; fixed left sidebar is the navigation */
+@media(min-width:1025px){
+  #nav .dc-sidebar-toggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
+}
 </style>
 
 <!-- SCROLLING UPDATES TICKER -->
