@@ -1962,10 +1962,10 @@ body.digicafe-public :is(input,select,textarea){font-size:16px!important}
       <li><a href="smart-accounting.html">Smart Accounting</a></li>
       <li><a href="excel-store.html">Excel Store</a></li>
       <li><a href="professional-templates.html">Professional Templates</a></li>
-      <li class="nav-hideable"><a onclick="showPage('services')" data-p="services">Services</a></li>
+      <li class="nav-hideable"><a onclick="showPage('services')" data-p="services">Business Services</a></li>
       <li class="nav-hideable"><a onclick="showPage('tools')" data-p="tools">Calculators</a></li>
       <li><a onclick="showPage('company')" data-p="company">Company Search</a></li>
-      <li><a onclick="showPage('digital')" data-p="digital">Digital Assistance</a></li>
+      <li><a onclick="showPage('digital')" data-p="digital">Digital &amp; Citizen Services</a></li>
       <li><a href="careers.html">Careers</a></li>
       <li><a href="ngo-services.html">NGO Services</a></li>
     </ul>
@@ -2019,8 +2019,8 @@ body.digicafe-public :is(input,select,textarea){font-size:16px!important}
   <div class="dc-sidebar-heading"><span>MENU</span></div>
   <div class="dc-side-group"><span class="dc-side-label">OVERVIEW</span><a class="dc-side-link active" data-side="home" onclick="showPage('home');toggleDigiSidebar(false)"><i class="fas fa-house"></i>Home</a></div>
   <div class="dc-side-group"><span class="dc-side-label">SERVICES</span>
-    <a class="dc-side-link" data-side="services" onclick="showPage('services');toggleDigiSidebar(false)"><i class="fas fa-briefcase"></i>Services</a>
-    <a class="dc-side-link" data-side="digital" onclick="showPage('digital');toggleDigiSidebar(false)"><i class="fas fa-globe"></i>Digital Assistance</a>
+    <a class="dc-side-link" data-side="services" onclick="showPage('services');toggleDigiSidebar(false)"><i class="fas fa-briefcase"></i>Business Services</a>
+    <a class="dc-side-link" data-side="digital" onclick="showPage('digital');toggleDigiSidebar(false)"><i class="fas fa-globe"></i>Digital &amp; Citizen Services</a>
     <a class="dc-side-link" href="ai-tools.html"><i class="fas fa-robot"></i>AI Tools</a>
   </div>
   <div class="dc-side-group"><span class="dc-side-label">BUSINESS TOOLS</span>
@@ -3759,6 +3759,33 @@ window.submitPortalServiceBooking = async function(event){
   return false;
 };
 
+function openDacServiceModal(card){
+  if(!card) return;
+  const modal=document.getElementById('service-modal');
+  const name=card.querySelector('.dac-name')?.textContent?.trim() || 'DigiCafe Service';
+  const category=card.closest('.dac-cat')?.querySelector('.dac-cat-head h3')?.textContent?.trim() || 'Digital Assistance';
+  const desc=card.querySelector('.s-desc')?.textContent?.trim() || 'DigiCafe assistance for this service.';
+  const price=card.querySelector('.sb-price')?.textContent?.trim() || 'Price on Request';
+  document.getElementById('sm-icon').textContent=card.querySelector('.s-icon')?.textContent?.trim() || '📋';
+  document.getElementById('sm-name').textContent=name;
+  document.getElementById('sm-category').textContent=category;
+  document.getElementById('sm-desc').textContent=desc;
+  document.getElementById('sm-price').textContent=price;
+  document.getElementById('sm-docs').innerHTML='<li>Share the service details and relevant documents after DigiCafe confirms the requirements.</li><li>Do not share OTPs, passwords or sensitive login credentials.</li><li>Final requirements and charges will be confirmed before work starts.</li>';
+  const user=window._firebaseAuth?.currentUser || window._currentFirebaseUser;
+  const nameField=document.getElementById('sm-booking-name');
+  const emailField=document.getElementById('sm-booking-email');
+  if(nameField) nameField.value=user?.displayName || '';
+  if(emailField) emailField.value=user?.email || '';
+  const status=document.getElementById('sm-booking-status');
+  if(status) status.textContent='Submit your request online. You do not need to sign in.';
+  const button=document.getElementById('sm-booking-submit');
+  if(button){button.disabled=false;button.textContent='Submit Online Request';}
+  const portal=document.getElementById('sm-portal-wrap');
+  if(portal) portal.innerHTML='<span style="font-size:.85rem;color:var(--txt3)">DigiCafe will share the appropriate official portal or next steps after reviewing your request.</span>';
+  modal.classList.add('open');
+}
+
 function closeServiceModal(){
   document.getElementById('service-modal').classList.remove('open');
 }
@@ -4607,8 +4634,8 @@ function enableServiceCards(){
     card.setAttribute('tabindex','0');
     card.style.cursor='pointer';
     card.title='Click to request this service';
-    const open=()=>openServiceRequest(name,category);
-    card.addEventListener('click',open);
+    const open=()=>openDacServiceModal(card);
+    card.addEventListener('click',e=>{ if(e.target.closest('a,button')) return; open(); });
     card.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
   });
 }
@@ -4777,19 +4804,32 @@ function closeDigiCafeTemplatePromo(){const el=document.getElementById('digicafe
 (function () {
   function addWhatsAppServiceLinks() {
     document.querySelectorAll('.dac-card').forEach(function (card) {
-      if (card.querySelector('.dac-whatsapp-link')) return;
       var title = card.querySelector('.dac-name');
       if (!title) return;
       var serviceName = title.textContent.trim();
-      var message = 'Hi DigiCafe, I need assistance with: ' + serviceName + '. Please share the required documents, process and service charges.';
-      var link = document.createElement('a');
-      link.className = 'dac-whatsapp-link';
-      link.href = 'https://wa.me/918539979271?text=' + encodeURIComponent(message);
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.style.cssText = 'display:inline-flex;align-items:center;gap:.45rem;margin-top:.85rem;padding:.55rem .8rem;border-radius:9px;background:#25D366;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none';
-      link.innerHTML = '<i class="fab fa-whatsapp"></i> Enquire on WhatsApp';
-      card.appendChild(link);
+      if (!card.querySelector('.dac-whatsapp-link')) {
+        var message = 'Hi DigiCafe, I need assistance with: ' + serviceName + '. Please share the required documents, process and service charges.';
+        var link = document.createElement('a');
+        link.className = 'dac-whatsapp-link';
+        link.href = 'https://wa.me/918539979271?text=' + encodeURIComponent(message);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:.45rem;margin:.85rem .35rem 0 0;padding:.55rem .8rem;border-radius:9px;background:#25D366;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none';
+        link.innerHTML = '<i class="fab fa-whatsapp"></i> WhatsApp Request';
+        card.appendChild(link);
+      }
+      if (!card.querySelector('.dac-online-request')) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'dac-online-request';
+        button.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:.45rem;margin:.85rem 0 0;padding:.55rem .8rem;border:0;border-radius:9px;background:#245f9e;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer';
+        button.innerHTML = '<i class="fas fa-clipboard-list"></i> Online Request';
+        button.addEventListener('click', function(event) {
+          event.stopPropagation();
+          openDacServiceModal(card);
+        });
+        card.appendChild(button);
+      }
     });
   }
   if (document.readyState === 'loading') {
